@@ -1,0 +1,33 @@
+name: 开发任务
+description: 为烽火相望创建有范围和验收标准的任务
+title: "[Txx] "
+body:
+  - type: dropdown
+    id: role
+    attributes:
+      label: 负责人角色
+      options:
+        - A zz 系统与界面
+        - B roxyMg 行为与关卡
+        - A+B 集成与试玩
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 实现范围与依赖
+      description: 写清允许修改的模块、依赖任务和预期行为
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收条件
+      value: "- [ ] 工程可导入\n- [ ] 目标行为可复现\n- [ ] 关键边界通过\n- [ ] 无新增报错"
+    validations:
+      required: true
+  - type: textarea
+    id: ai_help
+    attributes:
+      label: 需要 Codex 协作的部分
+      description: 如实现、排错、接口审查、运行验证；可以留空

@@ -1,0 +1,95 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/dev/foundation_lab.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/game_session.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/dev/foundation_ground.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/actors/player.tscn" id="4"]
+
+[node name="FoundationLab" type="Node"]
+script = ExtResource("1")
+
+[node name="GameSession" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Ground" type="Node2D" parent="World"]
+script = ExtResource("3")
+
+[node name="Player" parent="World" instance=ExtResource("4")]
+position = Vector2(448, 400)
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="Interface"]
+offset_left = 48.0
+offset_top = 30.0
+offset_right = 850.0
+offset_bottom = 85.0
+theme_override_colors/font_color = Color(0.94, 0.87, 0.68, 1)
+theme_override_font_sizes/font_size = 36
+text = "烽火相望"
+
+[node name="Subtitle" type="Label" parent="Interface"]
+offset_left = 50.0
+offset_top = 92.0
+offset_right = 875.0
+offset_bottom = 132.0
+theme_override_colors/font_color = Color(0.61, 0.72, 0.68, 1)
+theme_override_font_sizes/font_size = 18
+text = "开发验证场景  /  M0 工程基础  /  WASD 移动"
+
+[node name="Panel" type="PanelContainer" parent="Interface"]
+offset_left = 916.0
+offset_top = 48.0
+offset_right = 1232.0
+offset_bottom = 640.0
+
+[node name="Content" type="VBoxContainer" parent="Interface/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Heading" type="Label" parent="Interface/Panel/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "回合流程验证"
+
+[node name="PhaseLabel" type="Label" parent="Interface/Panel/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "第 1 / 5 日"
+
+[node name="MaterialsLabel" type="Label" parent="Interface/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.83, 0.57, 1)
+theme_override_font_sizes/font_size = 22
+text = "工料  12"
+
+[node name="NextPhase" type="Button" parent="Interface/Panel/Content"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "开始夜晚"
+
+[node name="ClearNight" type="Button" parent="Interface/Panel/Content"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+disabled = true
+text = "测试：报告本夜敌军已清空"
+
+[node name="ResetRun" type="Button" parent="Interface/Panel/Content"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "重置验证"
+
+[node name="Note" type="Label" parent="Interface/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.71, 0.72, 1)
+text = "这是开发工具，不是正式关卡。\n建造、联网、敌军与乡民\n将在后续里程碑中接入。"
+
+[node name="Footer" type="Label" parent="Interface"]
+offset_left = 48.0
+offset_top = 659.0
+offset_right = 1216.0
+offset_bottom = 700.0
+theme_override_colors/font_color = Color(0.55, 0.65, 0.61, 1)
+text = "下一目标：一座传警哨、一座弓弩阵地、一条进攻路线与一批乡民的完整回合。"

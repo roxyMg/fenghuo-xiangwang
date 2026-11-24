@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SessionRules" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/session_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+total_nights = 5
+initial_materials = 12
+daily_materials = 6
+grid_size = 32
+total_villagers = 12
+rescue_goal = 8

@@ -1,0 +1,14 @@
+# Godot generated files
+.godot/
+/builds/
+*.tmp
+
+# Local MCP tools, bridge captures and machine-specific connection settings
+.tools/
+.mcp/
+.codex/config.toml
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.bak
