@@ -4,7 +4,9 @@
 
 当前处于 **M0 工程基础完成，M1 最小闭环待开发**。主场景是开发验证工具，可验证 WASD 移动、白天 → 夜晚 → 黎明、五夜流程和工料结算；还没有建造、战斗、传警网络或乡民系统。
 
-GitHub：[代码仓库](https://github.com/roxyMg/fenghuo-xiangwang) · [开发任务](https://github.com/roxyMg/fenghuo-xiangwang/issues) · [里程碑](https://github.com/roxyMg/fenghuo-xiangwang/milestones)
+GitHub：[代码仓库](https://github.com/roxyMg/fenghuo-xiangwang) · [开发看板](https://github.com/users/roxyMg/projects/2) · [开发任务](https://github.com/roxyMg/fenghuo-xiangwang/issues) · [里程碑](https://github.com/roxyMg/fenghuo-xiangwang/milestones)
+
+仓库与看板均为私有，A、B 已具有相应开发权限。看板已导入 12 项任务，按 Todo → In Progress → Done 推进。当前先做 [T01 灰盒地图](https://github.com/roxyMg/fenghuo-xiangwang/issues/2)，A 同步准备 [T02 网格建造](https://github.com/roxyMg/fenghuo-xiangwang/issues/3) 和 [T03 传警网络](https://github.com/roxyMg/fenghuo-xiangwang/issues/4) 的独立验证场景。
 
 ## 从这里开始
 
