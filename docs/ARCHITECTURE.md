@@ -5,17 +5,26 @@
 ## 已实现的基础
 
 ```text
-FoundationLab                    开发验证入口，后续不进入发布版本
+YongchangMapLab                  当前 F5 默认开发入口，后续不进入发布版本
 ├── GameSession                  阶段、日数、工料的唯一写入者
-├── World
-│   ├── Ground                   占位网格，仅用于验证显示
-│   └── Player                   独立 CharacterBody2D 场景
-└── Interface                    开发按钮与状态读数
+├── WorldTint                    按阶段调整地图昼夜色调
+├── Level                        可复用永昌堡地图，不依赖验证 UI
+├── Player                       独立 CharacterBody2D 场景
+├── MapCamera                    地图查看与角色跟随
+└── Interface                    独立 CanvasLayer，不受昼夜色调影响
+    ├── MapOverlay               地图说明、地形与路线预演
+    └── ReviewUI/SessionDebugPanel  回合按钮与状态读数
 
 SessionRules Resource            五夜、初始工料、每日收入、网格尺寸与接应目标
 ```
 
 `GameSession` 合并了原 GDD 中 GameManager、DayNightManager 和轻量 ResourceManager 的状态职责，减少三个管理器互相推进阶段的问题。这是实现拆分调整，玩法不变。当前无全局 Autoload；重开可销毁本局场景并重建，不让节点引用跨局残留。
+
+地图入口使用共享的 `GameSession`，回合控件独立为 `scenes/dev/session_debug_panel.tscn`，由地图将本局实例传入。控件只调用阶段接口并监听状态信号，不另存一份日数或工料。“测试：本夜已清空”只供手动验证；接入 WaveManager 后应由真实清场条件调用 `report_night_cleared()`。
+
+`scenes/dev/` 精简为地图入口和回合控件两个场景。旧 `foundation_lab.tscn`、对应控制脚本与占位网格已移除，避免维护两套同用途的入口。回合规则可通过 `tests/test_game_session.gd` 独立检查，无需加载整张地图；地图接入通过 `tests/test_yongchang_session.gd` 检查。
+
+路线预演默认跟随 `GameSession.day`，固定夜次只是查看器选项，不推动回合、资源或真实刷怪。重置整局重新载入地图入口，连同玩家、镜头、选择格与预演选项一起复位；Home 仅将玩家归位并切至东门视角。
 
 已实现的调用：`start_night()`、`report_night_cleared()`、`advance_day()`、`try_spend_materials(amount)`、`reset_run()`；请求成功返回 true，非法阶段或资源不足返回 false。外部代码通过 `phase_changed(phase, day)`、`materials_changed(amount)` 更新表现，不直接修改字段。
 
@@ -84,5 +93,11 @@ Game                             A 负责装配、依赖注入和重开
 完成首个闭环后再引入 `BuildingDefinition`、`EnemyDefinition`、`NightDefinition`：用稳定字符串 ID 标识类型；数值、预制场景和波次放在 `data/`，运行中的血量/连接/进度放在实例上。第一版不引入外部数据库或复杂表格导入器。
 
 美术尺寸先确定：逻辑格 32，角色碰撞与显示分开；精灵可换，角色根节点和交互接口保持稳定。地图使用 TileMapLayer 后，仍通过 Level 接口提供建造数据，不让 BuildManager 依赖某一张图层的节点路径。
+
+### 已交付的 T01 地图接口
+
+`scenes/levels/yongchang_graybox.tscn` 已提供 `world_to_cell`、`cell_to_world`、`is_buildable`，网格原点为地图本地 (0,0)，坐标转换的输入输出为全局世界坐标。32 单位一格；示意比例为一格 8m。`TerrainMask` 是带地形与禁建数据的 TileMapLayer；墙、水、路、桥、湿地、山麓、中枢预留位和图外均不能建造。
+
+`Routes/` 的原生 Path2D、`Markers/` 的出生点/检查点/门/入堡点可独立引用；新增 `get_route`、`get_marker`、`route_is_available` 和精确几何查询 `is_walkable`。此图尚未注册真实信号中枢或接入 GateController；水闸碰撞和陆门开口只是静态几何。五夜配置仅用于预览，不驱动 GameSession。完整坐标、接口和历史推演边界见 [地图说明](YONGCHANG_MAP.md)。
 
 关于自定义配置资源，见 Godot 官方[Resources](https://docs.godotengine.org/en/stable/tutorials/scripting/resources.html)。

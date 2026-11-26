@@ -2,6 +2,9 @@ name: 开发任务
 description: 为烽火相望创建有范围和验收标准的任务
 title: "[Txx] "
 body:
+  - type: markdown
+    attributes:
+      value: 按 docs/DEVELOPMENT_STANDARD.md 填写。一张任务指定一位主要负责人，共享文件同一轮只由一方编辑；A+B 任务拆清各自交付。
   - type: dropdown
     id: role
     attributes:
@@ -13,19 +16,32 @@ body:
     validations:
       required: true
   - type: textarea
+    id: editor
+    attributes:
+      label: 主要负责人、复核人与本轮编辑者
+      description: 写明谁交付、谁复核；涉及共享场景时列出本轮唯一编辑者。AI 协作也列入范围。
+    validations:
+      required: true
+  - type: textarea
     id: scope
     attributes:
       label: 实现范围与依赖
-      description: 写清允许修改的模块、依赖任务和预期行为
+      description: 写清允许修改的模块/文件、依赖任务、预期行为，以及本次不涉及的范围
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
       label: 验收条件
-      value: "- [ ] 工程可导入\n- [ ] 目标行为可复现\n- [ ] 关键边界通过\n- [ ] 无新增报错"
+      description: 补充具体操作和预期结果；文档任务可写链接与内容检查，不必运行游戏
+      value: "- [ ] 具体目标行为可复现（补充步骤）\n- [ ] 相关检查与失败边界通过\n- [ ] 代码/场景改动可导入且无新增报错\n- [ ] 另一位成员复核，合并后主分支验证通过"
     validations:
       required: true
+  - type: textarea
+    id: shared_changes
+    attributes:
+      label: 接口、共享场景或素材变化
+      description: 写明受影响的调用方、节点/路径或生成文件；没有则写无。新增验证场景请说明保留理由。
   - type: textarea
     id: ai_help
     attributes:

@@ -1,5 +1,6 @@
 param(
-    [string]$GodotPath = $env:GODOT_PATH
+    [string]$GodotPath = $env:GODOT_PATH,
+    [switch]$RebuildMap
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,6 +21,7 @@ function Invoke-GodotCheck {
 
     $taskStdout = Join-Path $taskLogDir "$Name.stdout.log"
     $taskStderr = Join-Path $taskLogDir "$Name.stderr.log"
+    $Arguments += @('--log-file', "`"$(Join-Path $taskLogDir "$Name.engine.log")`"")
     # Steam distributes a GUI executable: PowerShell's call operator may return
     # before it exits. Wait explicitly and use the process's real exit code.
     $taskProcess = Start-Process -FilePath $GodotPath -ArgumentList $Arguments `
@@ -36,5 +38,16 @@ function Invoke-GodotCheck {
 }
 
 # Regenerate imported resources and class metadata on a fresh checkout.
+if ($RebuildMap) {
+    & python (Join-Path $taskProjectRoot 'tools\generate_yongchang_layout.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Map layout generation failed.' }
+}
 Invoke-GodotCheck -Name 'import' -Arguments @('--headless', '--path', "`"$taskProjectRoot`"", '--editor', '--import')
+if ($RebuildMap) {
+    Invoke-GodotCheck -Name 'map-bake' -Arguments @('--headless', '--path', "`"$taskProjectRoot`"", '--script', 'res://tools/bake_yongchang_map.gd')
+}
 Invoke-GodotCheck -Name 'session' -Arguments @('--headless', '--path', "`"$taskProjectRoot`"", '--script', 'res://tests/test_game_session.gd')
+if (Test-Path -LiteralPath (Join-Path $taskProjectRoot 'scenes\levels\yongchang_graybox.tscn')) {
+    Invoke-GodotCheck -Name 'map' -Arguments @('--headless', '--path', "`"$taskProjectRoot`"", '--script', 'res://tests/test_yongchang_map.gd')
+    Invoke-GodotCheck -Name 'map-session' -Arguments @('--headless', '--path', "`"$taskProjectRoot`"", '--script', 'res://tests/test_yongchang_session.gd')
+}

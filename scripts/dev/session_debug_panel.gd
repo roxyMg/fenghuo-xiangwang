@@ -1,0 +1,55 @@
+class_name SessionDebugPanel
+extends PanelContainer
+## Developer controls for an existing GameSession; never creates its own session.
+
+signal restart_requested
+
+@onready var phase_label: Label = $Content/Status/PhaseLabel
+@onready var materials_label: Label = $Content/Status/MaterialsLabel
+@onready var next_button: Button = $Content/NextPhase
+@onready var clear_button: Button = $Content/ClearNight
+
+var session: GameSession
+
+
+func _ready() -> void:
+	next_button.pressed.connect(_on_next_phase)
+	clear_button.pressed.connect(_on_clear_night)
+	$Content/ResetRun.pressed.connect(func(): restart_requested.emit())
+
+
+func bind_session(value: GameSession) -> void:
+	if is_instance_valid(session):
+		session.phase_changed.disconnect(_on_phase_changed)
+		session.materials_changed.disconnect(_on_materials_changed)
+	session = value
+	session.phase_changed.connect(_on_phase_changed)
+	session.materials_changed.connect(_on_materials_changed)
+	_on_phase_changed(session.phase, session.day)
+	_on_materials_changed(session.materials)
+
+
+func _on_next_phase() -> void:
+	if session.phase == GameSession.Phase.PREPARATION:
+		session.start_night()
+	elif session.phase == GameSession.Phase.DAWN:
+		session.advance_day()
+
+
+func _on_clear_night() -> void:
+	session.report_night_cleared()
+
+
+func _on_phase_changed(phase: int, day: int) -> void:
+	var names := ["白天部署", "夜间守备", "黎明结算", "流程完成"]
+	phase_label.text = "第 %d / %d 日 · %s" % [day, session.rules.total_nights, names[phase]]
+	clear_button.disabled = phase != GameSession.Phase.NIGHT
+	next_button.disabled = phase not in [GameSession.Phase.PREPARATION, GameSession.Phase.DAWN]
+	match phase:
+		GameSession.Phase.PREPARATION: next_button.text = "开始夜晚"
+		GameSession.Phase.FINISHED: next_button.text = "流程已完成"
+		_: next_button.text = "确认黎明结算"
+
+
+func _on_materials_changed(amount: int) -> void:
+	materials_label.text = "工料 %d  /  开发回合验证" % amount
