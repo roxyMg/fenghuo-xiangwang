@@ -204,6 +204,24 @@ MCP 已可用于运行游戏、模拟按键、读节点和截图。先用 `get_u
 
 逐张目视核对过全部6张精灵图与宗祠、城门、敌台、民居和三种村庄的成图，修正过手臂交叉、派生色值缺前缀、默认值合并顺序、瓦垄受光线出界、屋脊半径、茅草屋脊与草丛绘制顺序等问题。成品是扁平矢量风，与参考图的手绘水彩存在观感差距；动作帧只有首尾两帧；东西向房屋未单独制作。风格、角色比例、接入方式与盐业形制待用户和 A/B 验收。
 
+### 素材 v0.2 改版验证记录
+
+2026年12月1日，Godot 4.7.2 / Compatibility：ZCode 按用户提供的第二张参考图（Gemini 生成的素材设定图，存于工作区根目录、不入库）把全部生成素材改版为 v0.2。本轮只改 `tools/art/` 三个绘制器与 `tools/bake_art_sprites.gd` 的素材表并重新烘焙：人物收瘦、铁盔红缨、暗铁扎甲，士兵改为长枪与腰刀（弓手移除）；建筑换深青屋顶与分段脊饰、奶油墙、朱红门扇；敌台改为石台木楼塔（楼屋立面曾误画在屋顶之后，已修正为前沿并加高）；道具调色，新增帆式风车与篱笆，盐田村加入风车。删除已不生成的 `soldier_archer_sheet.png` 及其 `.import`。未改玩法脚本、场景、地图与 F5 入口，素材仍未接入游戏。
+
+本轮完整 `tools/check.ps1 -GodotPath <本机路径>` **1523项通过、0失败、退出0、21份检查stderr均空**，素材检查由 695 项增至 703 项（新增风车与篱笆两张）。原生OpenGL重截三张查看室图：[人物](media/art_sprites_20261201/lab_characters.png)、[建筑与道具](media/art_sprites_20261201/lab_sprites.png)、[城门分层](media/art_sprites_20261201/lab_gates.png)，已目视检查。规格变化见[精灵图说明](ART_SPRITES.md)。风格、比例与史实形制待用户和 A/B 验收；改版前截图与记录保留在 `docs/media/art_sprites_20261130/`。
+
+### 素材接入运行时验证记录
+
+2026年12月1日，Godot 4.7.2 / Compatibility：ZCode 把 v0.2 素材接进 F5 入口（此前只有美术查看室可见）。新增 `tools/bake_art_map_overlay.gd` 与生成场景 `scenes/levels/yongchang_art_overlay.tscn`（105 节点：16 房屋、12 敌台、宗祠整院、31 道具、44 块田地 UV 平铺）；`yongchang_map_lab.gd` 在紧凑图挂载叠层并隐藏灰盒村庄/宗祠视觉/敌台占位；`player_controller.gd`、`follower.gd`、`villager.gd` 挂精灵并按朝向播动画，血条保留；`gate_controller.gd` 装三层门素材并按开合/破损换图；`defense_building.gd` 增加 `draw_body` 开关供 `PlatformBattery` 关闭占位塔身。修复过打包场景缺 `owner` 导致叠层为空的问题。
+
+本轮完整 `tools/check.ps1` **1523项通过、0失败、退出0、21份检查stderr均空**；原生OpenGL四视角实机截图[全图](media/art_integration_20261201/game_overview.png)、[东村](media/art_integration_20261201/game_east_village.png)、[东门](media/art_integration_20261201/game_gate_east.png)、[宗祠](media/art_integration_20261201/game_refuge.png)已目视检查：村庄/敌台/城门/宗祠/田地为素材，角色精灵按朝向播放，驻军蓝点与射程环保留。墙体、水面、道路、桥梁仍为灰盒；敌军红球与自建四类塔不变；角色与房屋暂无 Y-sort 遮挡。游戏平衡、手感与长期回归待 A/B 与用户验收。
+
+### 操作教程验证记录
+
+2026年12月1日，Godot 4.7.2 / Compatibility：ZCode 在 F5 入口加入游戏内操作教程（demo 演示用）。`yongchang_map_lab.gd` 新增 `_build_tutorial()`：居中面板按“巡查镜头 / 白天布防 / 传警情报 / 随从指令 / 夜间守备 / 接应结算 / 调试重开”七节列出全部操作；启动时自动弹出，页脚“操作指南 [F1]”按钮与 F1 键随时开关，内容与 [试玩说明](COMBAT_PROTOTYPE.md) 一致。面板创建于战斗状态条之后，保证盖在全部 HUD 之上；曾修正小节间距与关闭按钮重叠、面板层级被战斗条盖住两个排版问题。
+
+本轮完整 `tools/check.ps1` **1523项通过、0失败、退出0、21份检查stderr均空**。原生OpenGL验证：启动面板自动显示，`_toggle_tutorial()` 与 F1 键事件均能正确开关，[面板截图](media/art_integration_20261201/tutorial_open.png)已目视检查（七节与关闭按钮完整可读）。教程属入口开发界面，未改玩法逻辑，不进发布 HUD 的要求不变。
+
 ## 发布检查
 
 赛事材料、AtomGit 对应版本、公开日志与最终锁定流程按 [提交清单](SUBMISSION.md) 执行；这里的工程导出检查只是其中一部分。代码或素材使用了 AI 时同步 [声明记录](../AI_AND_ASSET_DECLARATION.md)。

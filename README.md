@@ -25,7 +25,7 @@ GitHub：[代码仓库](https://github.com/roxyMg/fenghuo-xiangwang) · [开发�
 3. 开发前阅读 [开发规范](docs/DEVELOPMENT_STANDARD.md)，修改系统前查 [架构与接口约定](docs/ARCHITECTURE.md)，执行步骤见 [开发工作流](docs/WORKFLOW.md)。AI 协作另读取根目录 [AGENTS.md](AGENTS.md)。
 4. 玩法基线保存在 [GDD v0.2](docs/GDD_V0_2.md)。新增玩法先讨论，不在实现时悄悄扩充范围。
 5. 参赛交付按 [赛事提交清单](docs/SUBMISSION.md) 准备，AI 使用与赛前内容登记在 [声明记录](AI_AND_ASSET_DECLARATION.md)，素材明细在 [素材来源](docs/ASSET_SOURCES.md)。
-6. 程序生成的人物精灵图、建筑与道具见 [精灵图说明](docs/ART_SPRITES.md)；在 Godot 里按 F6 打开 `scenes/dev/art_lab.tscn` 查看。
+6. 程序生成的人物精灵图、建筑与道具见 [精灵图说明](docs/ART_SPRITES.md)，已接入 F5 运行时；启动会自动弹出游戏内操作指南，F1 或页脚按钮随时开关，完整操作见 [试玩说明](docs/COMBAT_PROTOTYPE.md)。
 
 官网要求 AtomGit 仓库与对应版本材料，GitHub 用于日常协作。当前尚未建立 AtomGit 交付记录，也未生成正式发行包；正式声明模板开放后需进一步核对。具体要求与材料状态以提交清单为准。
 
