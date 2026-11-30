@@ -45,6 +45,7 @@ const AWNING_SHADE := "#c2b598"
 const FLAG_RED := "#b5432e"
 const FLAG_RED_LIGHT := "#d06a4b"
 const IRON := "#5f6368"
+const ROPE := "#b9a26f"
 
 const DEFAULT_HOUSE := {
 	"wall_height": 26.0, "roof_rise": 11.0, "overhang": 5.0, "hip": 0.0, "roof": "tile",
@@ -386,6 +387,153 @@ func _merlons_along_y(c: SvgCanvas, x: float, y_from: float, y_to: float) -> voi
 	while y < y_to - 9.0:
 		c.rect(x + 1.0, y, 3.0, 8.0, "#c9c6ae", INK, 0.4)
 		y += 13.0
+
+
+func arrow_tower(c: SvgCanvas, rng: RandomNumberGenerator) -> void:
+	# Ground arrow tower: a small stone base, a timber cabin with a red lattice front and a
+	# tiled hip roof; the bowman reads from the open deck.
+	var size := 32.0
+	var base := 9.0
+	var upper := 13.0
+	var rise := 8.0
+	var over := 5.0
+	var x0 := -size * 0.5
+	var x1 := size * 0.5
+	c.soft_shadow(PackedVector2Array([Vector2(x0, -size), Vector2(x1, -size), Vector2(x1, 0), Vector2(x0, 0)]),
+		Vector2(7, 7), 0.26)
+	_stone_face(c, PackedVector2Array([Vector2(x1 - 2.5, -size - base), Vector2(x1 - 2.5, -base),
+		Vector2(x1, 0), Vector2(x1, -size)]), rng, false, 4.0)
+	_stone_face(c, PackedVector2Array([Vector2(x0 - 2.5, -base), Vector2(x1 - 2.5, -base),
+		Vector2(x1, 0), Vector2(x0, 0)]), rng, true, 4.0)
+	_walkway(c, Rect2(x0 - 2.5, -size - base, size + 2.5, size), rng)
+	var storey := Rect2(x0 + 5.0, -size - base, size - 10.0, size * 0.75)
+	var facade_y: float = storey.end.y - upper
+	c.rect(storey.position.x, facade_y, storey.size.x, upper, PLASTER, INK, 0.75)
+	c.rect(storey.position.x + 3.5, facade_y + 2.6, storey.size.x - 7.0, upper - 5.2, LACQUER, INK, 0.5)
+	c.rect(storey.position.x + 5.0, facade_y + 4.0, storey.size.x - 10.0, upper - 8.0, PAPER, "", 0.0, 0.9)
+	var bands := maxi(1, int((storey.size.x - 10.0) / 5.0))
+	for i in range(1, bands):
+		var lx: float = storey.position.x + 5.0 + (storey.size.x - 10.0) * float(i) / float(bands)
+		c.line(Vector2(lx, facade_y + 4.0), Vector2(lx, facade_y + upper - 4.0), LACQUER_LIGHT, 0.45, 0.9)
+	var ridge := storey.position.y + storey.size.y * 0.5 - upper
+	_roof_pair(c, storey.get_center().x - 1.5, storey.size.x * 0.5, over, 0.0,
+		storey.position.y - upper - over, ridge, storey.end.y - upper + over, rng)
+
+
+func signal_tower(c: SvgCanvas, rng: RandomNumberGenerator) -> void:
+	# Signal relay: a tall pole with a red banner and a lit brazier, on a small stone base.
+	c.ground_shadow(Vector2(3, 0), 15.0, 5.0, 0.26)
+	_stone_face(c, PackedVector2Array([Vector2(9.0, -14.0), Vector2(9.0, -6.0),
+		Vector2(11.5, 0), Vector2(11.5, -14.0)]), rng, false, 3.0)
+	_stone_face(c, PackedVector2Array([Vector2(-11.5, -6.0), Vector2(9.0, -6.0),
+		Vector2(11.5, 0), Vector2(-9.0, 0)]), rng, true, 3.0)
+	c.outlined_line(Vector2(0, -6), Vector2(0, -44), WOOD_DARK, 2.2)
+	c.outlined_line(Vector2(-9, -12), Vector2(0, -34), WOOD_DARK, 1.2)
+	c.outlined_line(Vector2(9, -12), Vector2(0, -34), WOOD_DARK, 1.2)
+	c.hand_line(Vector2(-9, -38), Vector2(9, -38), WOOD_DARK, 1.4, rng, 0.2)
+	# Brazier: iron basket over a small flame.
+	c.polygon(PackedVector2Array([Vector2(-4.5, -40.5), Vector2(4.5, -40.5), Vector2(3.0, -45.0),
+		Vector2(-3.0, -45.0)]), IRON, INK, 0.5)
+	for flame in [Vector2(-1.8, -49.5), Vector2(1.4, -48.2)]:
+		c.polygon(PackedVector2Array([flame + Vector2(-1.6, 0), flame + Vector2(0.2, -4.6),
+			flame + Vector2(1.6, -0.6)]), "#e09b3c", "#8a4a1e", 0.5)
+	c.polygon(PackedVector2Array([Vector2(0, -44.5), Vector2(3.0, -45.8), Vector2(5.2, -43.4)]),
+		"#f0c46a", "#8a4a1e", 0.4)
+	# Banner hangs from the cross arm.
+	var banner := PackedVector2Array([Vector2(2.2, -36.6), Vector2(16.0, -35.2),
+		Vector2(15.4, -25.0), Vector2(2.2, -26.8)])
+	c.blob(banner, FLAG_RED, rng, 0.3, INK, 0.6)
+	c.polyline(PackedVector2Array([Vector2(4.4, -31.0), Vector2(13.6, -30.4)]), FLAG_RED_LIGHT, 0.8, 0.8)
+
+
+func sentry_tower(c: SvgCanvas, rng: RandomNumberGenerator) -> void:
+	# Scouting outpost: a thatched lookout hut on four posts with a small teal pennant.
+	c.ground_shadow(Vector2(3, 0), 16.0, 6.0, 0.26)
+	for point in [Vector2(-11, 0), Vector2(-3, 0), Vector2(5, 0), Vector2(12, 0)]:
+		c.outlined_line(point, point + Vector2(0, -24), WOOD_DARK, 1.7)
+	c.hand_line(Vector2(-12, -16), Vector2(12, -16), WOOD_DARK, 1.1, rng, 0.2)
+	c.hand_line(Vector2(-11, -24), Vector2(12, -24), WOOD_LIGHT, 4.2, rng, 0.2)
+	c.hand_line(Vector2(-11, -24), Vector2(12, -24), WOOD_DARK, 1.4, rng, 0.2)
+	for x in [-8.0, 0.0, 8.0]:
+		c.line(Vector2(x, -24), Vector2(x, -27), WOOD_DARK, 0.9)
+	c.polyline(PackedVector2Array([Vector2(-13, -27), Vector2(13, -27)]), WOOD_DARK, 1.5)
+	# Thatch cone: a bell-shaped roof from a narrow apex down to the eave ring.
+	var bell := PackedVector2Array([Vector2(0, -41), Vector2(-4, -40), Vector2(-9, -36),
+		Vector2(-12.5, -31), Vector2(-13.5, -27), Vector2(13.5, -27), Vector2(12.5, -31),
+		Vector2(9, -36), Vector2(4, -40)])
+	c.blob(bell, STRAW, rng, 0.4, INK, 0.8)
+	c.polyline(PackedVector2Array([Vector2(-11.5, -29.5), Vector2(0, -30.5), Vector2(11.5, -29.5)]),
+		STRAW_DARK, 0.9, 0.8)
+	for i in range(5):
+		var t := float(i) / 4.0
+		c.line(Vector2(-10 + 20 * t, -29.5), Vector2(-2 + 4 * t, -39.5), STRAW_DARK, 0.5, 0.6)
+	c.circle(Vector2(0, -41), 1.4, WOOD_DARK, INK, 0.5)
+	c.outlined_line(Vector2(13, -30), Vector2(13, -40), WOOD_DARK, 1.0)
+	c.polygon(PackedVector2Array([Vector2(13.2, -40), Vector2(22.0, -38.4), Vector2(13.2, -36.6)]),
+		"#6bc6d1", INK, 0.45)
+
+
+func barricade(c: SvgCanvas, rng: RandomNumberGenerator) -> void:
+	# Wooden abatis after the 纪效新书 reference: crossed logs with sharpened stakes.
+	c.ground_shadow(Vector2(3, 0), 17.0, 5.0, 0.26)
+	for frame: Vector2 in [Vector2(-7, -6), Vector2(7, -6)]:
+		for direction: float in [-1.0, 1.0]:
+			var a: Vector2 = frame + Vector2(-6 * direction, 6)
+			var b: Vector2 = frame + Vector2(6 * direction, -10)
+			c.outlined_line(a, b, WOOD, 3.0)
+			c.polygon(PackedVector2Array([b, b + Vector2(-1.6 * direction, 3.2),
+				b + Vector2(1.6 * direction, 3.2)]), WOOD_DARK, INK, 0.4)
+	c.hand_line(Vector2(-15, -2), Vector2(15, -2), WOOD_DARK, 3.4, rng, 0.2)
+	c.hand_line(Vector2(-13, -8), Vector2(13, -8), WOOD, 2.6, rng, 0.2)
+	# A couple of bound spears bristling upward.
+	for spear: Vector2 in [Vector2(-3, -10), Vector2(4, -12)]:
+		c.outlined_line(spear, spear + Vector2(2.4, -7), WOOD_LIGHT, 1.3)
+		c.polygon(PackedVector2Array([spear + Vector2(2.4, -7), spear + Vector2(1.2, -10.4),
+			spear + Vector2(3.6, -9.0)]), IRON, INK, 0.4)
+	for rope_at: Vector2 in [Vector2(-6, -3), Vector2(6, -3)]:
+		c.line(rope_at + Vector2(-2.4, 0), rope_at + Vector2(2.4, 0), ROPE, 1.0)
+
+
+func wall_tile(c: SvgCanvas, vertical: bool, at: Vector2, rng: RandomNumberGenerator) -> void:
+	# 32x32 stone strip tile. The horizontal version carries its coping along the top edge;
+	# the vertical one along the left edge, so 16-unit strips sample the right band.
+	c.rect(at.x, at.y, 32.0, 32.0, c.linear_gradient(Vector2(0, 0), Vector2(1, 1), [
+		[0.0, WALL_FACE, 1.0], [1.0, WALL_FACE_DARK, 1.0]]))
+	var serial := 0
+	if not vertical:
+		var y := at.y + 4.0
+		while y < at.y + 32.0:
+			c.line(Vector2(at.x, y), Vector2(at.x + 32.0, y), STONE_LINE, 0.55, 0.55)
+			var x := at.x + (8.0 if int((y - at.y) / 6.0) % 2 == 1 else 0.0)
+			while x < at.x + 32.0:
+				var w := 12.0 + fposmod(serial * 5.7, 6.0)
+				c.line(Vector2(x, y - 6.0), Vector2(minf(x, at.x + 32.0), y), STONE_LINE, 0.5, 0.4)
+				x += w
+				serial += 1
+			y += 6.0
+		c.rect(at.x, at.y, 32.0, 3.4, WALL_TOP_LIGHT, INK, 0.5)
+		c.rect(at.x, at.y + 3.4, 32.0, 1.2, WALL_FACE_DARK, "", 0.0, 0.6)
+		var mx := at.x + 2.0
+		while mx < at.x + 32.0:
+			c.rect(mx, at.y - 0.5, 6.0, 2.6, "#c9c6ae", INK, 0.45)
+			mx += 13.0
+	else:
+		var x := at.x + 4.0
+		while x < at.x + 32.0:
+			c.line(Vector2(x, at.y), Vector2(x, at.y + 32.0), STONE_LINE, 0.55, 0.55)
+			var y := at.y + (8.0 if int((x - at.x) / 6.0) % 2 == 1 else 0.0)
+			while y < at.y + 32.0:
+				var h := 12.0 + fposmod(serial * 5.7, 6.0)
+				c.line(Vector2(x - 6.0, y), Vector2(x, minf(y, at.y + 32.0)), STONE_LINE, 0.5, 0.4)
+				y += h
+				serial += 1
+			x += 6.0
+		c.rect(at.x, at.y, 3.4, 32.0, WALL_TOP_LIGHT, INK, 0.5)
+		c.rect(at.x + 3.4, at.y, 1.2, 32.0, WALL_FACE_DARK, "", 0.0, 0.6)
+		var my := at.y + 2.0
+		while my < at.y + 32.0:
+			c.rect(at.x - 0.5, my, 2.6, 6.0, "#c9c6ae", INK, 0.45)
+			my += 13.0
 
 
 func bastion(c: SvgCanvas, size: float, rng: RandomNumberGenerator) -> void:

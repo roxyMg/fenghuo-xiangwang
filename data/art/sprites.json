@@ -72,6 +72,9 @@
       },
       "soldier_swordsman": {
         "sheet": "res://assets/art/actors/soldier_swordsman_sheet.png"
+      },
+      "wokou_raider": {
+        "sheet": "res://assets/art/actors/wokou_raider_sheet.png"
       }
     }
   },
@@ -120,6 +123,36 @@
       "size": [
         208.0,
         456.0
+      ]
+    },
+    "arrow_tower": {
+      "anchor": [
+        96.0,
+        352.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/buildings/arrow_tower.png",
+      "size": [
+        216.0,
+        384.0
+      ]
+    },
+    "barricade": {
+      "anchor": [
+        104.0,
+        216.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/buildings/barricade.png",
+      "size": [
+        224.0,
+        248.0
       ]
     },
     "baskets": {
@@ -497,6 +530,21 @@
         208.0
       ]
     },
+    "outpost_tower": {
+      "anchor": [
+        104.0,
+        328.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/buildings/outpost_tower.png",
+      "size": [
+        264.0,
+        360.0
+      ]
+    },
     "salt_stack": {
       "anchor": [
         96.0,
@@ -540,6 +588,21 @@
       "size": [
         352.0,
         376.0
+      ]
+    },
+    "signal_tower": {
+      "anchor": [
+        104.0,
+        336.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/buildings/signal_tower.png",
+      "size": [
+        272.0,
+        368.0
       ]
     },
     "straw_rack": {
@@ -642,6 +705,36 @@
         32.0
       ],
       "path": "res://assets/art/props/tile_vegetable.png",
+      "size": [
+        128.0,
+        128.0
+      ]
+    },
+    "tile_wall_h": {
+      "anchor": [
+        0.0,
+        0.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/props/tile_wall_h.png",
+      "size": [
+        128.0,
+        128.0
+      ]
+    },
+    "tile_wall_v": {
+      "anchor": [
+        0.0,
+        0.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/props/tile_wall_v.png",
       "size": [
         128.0,
         128.0

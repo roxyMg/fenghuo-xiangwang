@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=175 format=3]
+[gd_resource type="SpriteFrames" load_steps=204 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/actors/civilian_indigo_sheet.png" id="1_civilian_indigo"]
 [ext_resource type="Texture2D" path="res://assets/art/actors/civilian_ochre_sheet.png" id="30_civilian_ochre"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/actors/civilian_porter_sheet.png" id="88_civilian_porter"]
 [ext_resource type="Texture2D" path="res://assets/art/actors/soldier_spearman_sheet.png" id="117_soldier_spearman"]
 [ext_resource type="Texture2D" path="res://assets/art/actors/soldier_swordsman_sheet.png" id="146_soldier_swordsman"]
+[ext_resource type="Texture2D" path="res://assets/art/actors/wokou_raider_sheet.png" id="175_wokou_raider"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2"]
 atlas = ExtResource("1_civilian_indigo")
@@ -677,6 +678,118 @@ region = Rect2(960, 672, 192, 224)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_174"]
 atlas = ExtResource("146_soldier_swordsman")
+region = Rect2(1152, 672, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_176"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(0, 0, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_177"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(192, 0, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_178"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(384, 0, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_179"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(576, 0, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_180"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(768, 0, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_181"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(960, 0, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_182"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(1152, 0, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_183"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(0, 224, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_184"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(192, 224, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_185"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(384, 224, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_186"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(576, 224, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_187"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(768, 224, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_188"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(960, 224, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_189"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(1152, 224, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_190"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(0, 448, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_191"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(192, 448, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_192"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(384, 448, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_193"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(576, 448, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_194"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(768, 448, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_195"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(960, 448, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_196"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(1152, 448, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_197"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(0, 672, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_198"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(192, 672, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_199"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(384, 672, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_200"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(576, 672, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_201"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(768, 672, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_202"]
+atlas = ExtResource("175_wokou_raider")
+region = Rect2(960, 672, 192, 224)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_203"]
+atlas = ExtResource("175_wokou_raider")
 region = Rect2(1152, 672, 192, 224)
 
 [resource]
@@ -1543,5 +1656,149 @@ animations = [{
 }],
 "loop": false,
 "name": &"soldier_swordsman_action_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_176")
+}],
+"loop": true,
+"name": &"wokou_raider_idle_down",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_177")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_178")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_179")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_180")
+}],
+"loop": true,
+"name": &"wokou_raider_walk_down",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_181")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_182")
+}],
+"loop": false,
+"name": &"wokou_raider_action_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_183")
+}],
+"loop": true,
+"name": &"wokou_raider_idle_up",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_184")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_185")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_186")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_187")
+}],
+"loop": true,
+"name": &"wokou_raider_walk_up",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_188")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_189")
+}],
+"loop": false,
+"name": &"wokou_raider_action_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_190")
+}],
+"loop": true,
+"name": &"wokou_raider_idle_left",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_191")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_192")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_193")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_194")
+}],
+"loop": true,
+"name": &"wokou_raider_walk_left",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_195")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_196")
+}],
+"loop": false,
+"name": &"wokou_raider_action_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_197")
+}],
+"loop": true,
+"name": &"wokou_raider_idle_right",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_198")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_199")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_200")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_201")
+}],
+"loop": true,
+"name": &"wokou_raider_walk_right",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_202")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_203")
+}],
+"loop": false,
+"name": &"wokou_raider_action_right",
 "speed": 5.0
 }]

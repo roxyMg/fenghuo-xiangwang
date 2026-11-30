@@ -116,6 +116,20 @@ const SPRITES := {
 		"pad": Vector4(10, 46, 14, 8), "params": {}},
 	"fence_32": {"folder": "props", "kind": "fence", "footprint": Vector2(32, 10),
 		"pad": Vector4(6, 14, 8, 6), "params": {}},
+	# Player-built facilities, matching the graybox 32-unit cell.
+	"arrow_tower": {"folder": "buildings", "kind": "arrow_tower", "footprint": Vector2(32, 32),
+		"pad": Vector4(8, 56, 14, 8), "params": {}},
+	"signal_tower": {"folder": "buildings", "kind": "signal_tower", "footprint": Vector2(32, 32),
+		"pad": Vector4(10, 52, 26, 8), "params": {}},
+	"outpost_tower": {"folder": "buildings", "kind": "outpost_tower", "footprint": Vector2(32, 32),
+		"pad": Vector4(10, 50, 24, 8), "params": {}},
+	"barricade": {"folder": "buildings", "kind": "barricade", "footprint": Vector2(32, 32),
+		"pad": Vector4(10, 22, 14, 8), "params": {}},
+	# Stone wall strips for the map overlay; the coping sits on one edge of each.
+	"tile_wall_h": {"folder": "props", "kind": "wall_tile", "footprint": Vector2(32, 32),
+		"corner": true, "pad": Vector4.ZERO, "params": {"vertical": false}},
+	"tile_wall_v": {"folder": "props", "kind": "wall_tile", "footprint": Vector2(32, 32),
+		"corner": true, "pad": Vector4.ZERO, "params": {"vertical": true}},
 }
 
 const VEST_SPEAR := {"base": "#3e434a", "edge": "#5d636b", "stud": "#9298a0", "sash": "#a8492f"}
@@ -133,6 +147,10 @@ const CHARACTERS := {
 		"head": "helmet", "gear": "spear", "vest": VEST_SPEAR},
 	"soldier_swordsman": {"robe": "#444850", "hem": "short", "trousers": "#3a3e44",
 		"head": "helmet", "gear": "sword", "vest": VEST_SWORD},
+	# The raider: dark short tunic, head wrap and a sabre; no armour, no plume.
+	"wokou_raider": {"robe": "#3f4149", "hem": "short", "trousers": "#33363e",
+		"sash": "#6e2f26", "head": "wrap", "head_colour": "#2e2f38",
+		"head_colour_dark": "#1f2026", "gear": "sword"},
 }
 
 
@@ -285,6 +303,16 @@ func _draw_sprite(c: SvgCanvas, kind: String, footprint: Vector2, params: Dictio
 			prop.windmill(c, rng)
 		"fence":
 			prop.fence(c, rng)
+		"arrow_tower":
+			building.arrow_tower(c, rng)
+		"signal_tower":
+			building.signal_tower(c, rng)
+		"outpost_tower":
+			building.sentry_tower(c, rng)
+		"barricade":
+			building.barricade(c, rng)
+		"wall_tile":
+			building.wall_tile(c, params.vertical, Vector2(-footprint.x * 0.5, -footprint.y), rng)
 		"tile":
 			prop.draw_tile(c, params.tile, Vector2(-footprint.x * 0.5, -footprint.y), rng)
 		_:
