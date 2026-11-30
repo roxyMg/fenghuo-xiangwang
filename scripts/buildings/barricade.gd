@@ -12,8 +12,8 @@ var _collision: CollisionShape2D
 
 
 func _ready() -> void:
-	super._ready()
 	tower_kind = "barricade"
+	super._ready()
 	is_connected = false
 	_body = StaticBody2D.new()
 	_body.name = "WoodenObstacle"
@@ -73,15 +73,7 @@ func _sync_collision() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-16, -12, 32, 28), Color(0.04, 0.03, 0.02, 0.35))
-	var wood := Color("bc9261")
-	var edge := Color("463a2c")
-	for x in [-9.0, 9.0]:
-		draw_line(Vector2(x - 6, -13), Vector2(x + 6, 13), edge, 6.0)
-		draw_line(Vector2(x - 6, -13), Vector2(x + 6, 13), wood, 3.0)
-		draw_line(Vector2(x + 6, -13), Vector2(x - 6, 13), edge, 6.0)
-		draw_line(Vector2(x + 6, -13), Vector2(x - 6, 13), wood, 3.0)
-	draw_line(Vector2(-15, 0), Vector2(15, 0), Color("785435"), 4.0)
+	# The abatis body is the generated sprite; only the health bar remains here.
 	draw_rect(Rect2(-15, -21, 30, 4), Color("403d30"))
 	draw_rect(Rect2(-15, -21, 30.0 * health / maxi(1, max_health), 4),
 		Color("d9b46e"))

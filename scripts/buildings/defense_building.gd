@@ -39,6 +39,38 @@ var draw_body: bool = true
 func _ready() -> void:
 	health = max_health
 	z_index = 7
+	if draw_body:
+		_build_kind_sprite()
+
+
+## Ground facilities draw the generated sprite for their kind; wall batteries keep
+## draw_body = false and read the bastion art from the baked map overlay instead.
+func _build_kind_sprite() -> void:
+	var sprite_name := ""
+	match tower_kind:
+		"arrow":
+			sprite_name = "arrow_tower"
+		"signal":
+			sprite_name = "signal_tower"
+		"outpost":
+			sprite_name = "outpost_tower"
+		"barricade":
+			sprite_name = "barricade"
+	if sprite_name.is_empty():
+		return
+	var manifest: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/art/sprites.json"))
+	var entry: Dictionary = manifest["sprites"][sprite_name]
+	var sprite := Sprite2D.new()
+	sprite.name = "KindSprite"
+	sprite.texture = load(entry["path"])
+	sprite.centered = false
+	sprite.offset = -Vector2(entry["anchor"][0], entry["anchor"][1])
+	sprite.scale = Vector2.ONE * 0.25
+	# Below actors so a walking unit never disappears behind a tower base.
+	sprite.z_index = -8
+	add_child(sprite)
+	draw_body = false
 
 
 func _physics_process(delta: float) -> void:

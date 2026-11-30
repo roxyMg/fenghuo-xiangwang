@@ -31,6 +31,9 @@ var view_subtitle: String = "上北下南  /  城址比例 757 × 449 m"
 var selected_cell := Vector2i(-999, -999)
 var theme_font: SystemFont
 var tutorial_panel: Panel
+var end_panel: Panel
+var end_title: Label
+var end_stats: Label
 var detail_label: Label
 var status_label: Label
 var view_label: Label
@@ -96,7 +99,52 @@ func _ready() -> void:
 	set_view(0)
 	_setup_combat()
 	_build_tutorial()
+	_build_end_screen()
 	_ensure_art_overlay()
+
+
+## The run-outcome panel: shown once the session reaches FINISHED, on top of everything.
+func _build_end_screen() -> void:
+	var ui := get_node("Interface/ReviewUI") as Control
+	end_panel = _panel(ui, "EndScreen", Rect2(400, 214, 480, 244),
+		Color(0.12, 0.17, 0.14, 0.97))
+	end_title = _label(end_panel, "EndTitle", "", Vector2(24, 22), 24, ACCENT)
+	end_stats = _label(end_panel, "EndStats", "", Vector2(24, 64), 13, INK)
+	end_stats.size = Vector2(432, 96)
+	end_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var restart := Button.new()
+	restart.name = "EndRestart"
+	restart.text = "再开一局"
+	restart.position = Vector2(24, 196)
+	restart.size = Vector2(168, 30)
+	restart.focus_mode = Control.FOCUS_NONE
+	restart.add_theme_font_size_override("font_size", 13)
+	restart.add_theme_color_override("font_color", Color("28352e"))
+	restart.add_theme_stylebox_override("normal", _style(ACCENT))
+	restart.add_theme_stylebox_override("hover", _style(Color("e8dab0")))
+	restart.add_theme_stylebox_override("pressed", _style(Color("c9b47e")))
+	restart.pressed.connect(_on_restart_requested)
+	end_panel.add_child(restart)
+	end_panel.visible = false
+
+
+func _show_end_screen() -> void:
+	var lost := session.failure_reason == GameSession.FAILURE_CORE_DESTROYED
+	var rescued := evacuation_manager.rescued_count if is_instance_valid(evacuation_manager) else 0
+	var lost_count := evacuation_manager.lost_count if is_instance_valid(evacuation_manager) else 0
+	var goal: int = session.rules.rescue_goal
+	if lost:
+		end_title.text = "失守 · 宗祠避难院被毁"
+		end_title.add_theme_color_override("font_color", Color("d06a4b"))
+	elif rescued >= goal:
+		end_title.text = "胜利 · 乡民已入堡"
+		end_title.add_theme_color_override("font_color", ACCENT)
+	else:
+		end_title.text = "守城完成 · 接应不足"
+		end_title.add_theme_color_override("font_color", Color("dbc796"))
+	end_stats.text = "坚持到第 %d 夜结束。\n收容乡民 %d / %d 人 · 沿途损失 %d 人 · 目标 %d 人。\n点击“再开一局”，重新守护永昌堡。" % [
+		session.day, rescued, session.rules.total_villagers, lost_count, goal]
+	end_panel.visible = true
 
 
 func _ensure_art_overlay() -> void:
@@ -118,15 +166,15 @@ func _ensure_art_overlay() -> void:
 		refuge_visuals.visible = false
 	var fortifications := level.get_node_or_null("Fortifications")
 	if fortifications != null:
-		for child in fortifications.get_children():
-			if str(child.name).contains("Bastion"):
-				child.visible = false
+		# Wall strips and bastion bodies come from the art overlay now.
+		fortifications.visible = false
 
 
 func _on_session_phase_changed(phase: int, day: int) -> void:
 	match phase:
 		GameSession.Phase.NIGHT: world_tint.color = Color(0.72, 0.78, 0.92)
 		GameSession.Phase.DAWN: world_tint.color = Color(1.0, 0.95, 0.88)
+		GameSession.Phase.FINISHED: _show_end_screen()
 		_: world_tint.color = Color.WHITE
 	night_preview.set_item_text(0, "跟随回合 · 第 %d 夜" % day)
 	_on_preview_night_selected(night_preview.selected)
@@ -662,6 +710,9 @@ func _build_tutorial() -> void:
 	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.add_theme_font_size_override("font_size", 13)
 	close_button.add_theme_color_override("font_color", Color("28352e"))
+	close_button.add_theme_stylebox_override("normal", _style(ACCENT))
+	close_button.add_theme_stylebox_override("hover", _style(Color("e8dab0")))
+	close_button.add_theme_stylebox_override("pressed", _style(Color("c9b47e")))
 	close_button.pressed.connect(_toggle_tutorial)
 	tutorial_panel.add_child(close_button)
 

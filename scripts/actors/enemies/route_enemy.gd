@@ -1,10 +1,12 @@
 class_name RouteEnemy
 extends Node2D
-## Red-ball enemy. A copied world-space route survives map comparison/replacement.
+## Raider enemy on a copied world-space route; the route survives map comparison/replacement.
 
 signal died(enemy: RouteEnemy)
 signal reached_core(enemy: RouteEnemy)
 signal health_changed(current: int, maximum: int)
+
+const FRAMES := preload("res://assets/art/actors/character_frames.tres")
 
 @export var speed: float = 90.0
 @export_range(1, 10000, 1) var max_health: int = 12
@@ -41,6 +43,10 @@ var _next_point: int = 1
 var _core: RefugeCore
 var _attack_timer: float = 0.0
 var _hit_flash: float = 0.0
+var _sprite: AnimatedSprite2D
+var _anim_facing_name := "down"
+var _facing_dir := Vector2.DOWN
+var _last_position := Vector2.ZERO
 var _gate_manager: GateManager
 var _blocking_gate: GateController
 # Keep the query dependency structural: BuildManager preloads defense scenes.
@@ -51,7 +57,40 @@ var _blocking_barricade: Barricade
 func _ready() -> void:
 	z_index = 12
 	_health = maxi(1, max_health)
+	_sprite = AnimatedSprite2D.new()
+	_sprite.name = "BodySprite"
+	_sprite.sprite_frames = FRAMES
+	_sprite.centered = false
+	_sprite.offset = Vector2(-96, -204)
+	_sprite.scale = Vector2.ONE * 0.25
+	_sprite.z_index = -1
+	add_child(_sprite)
+	_sprite.play("wokou_raider_walk_down")
 	queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	if _sprite == null:
+		return
+	_sprite.modulate = Color(1.8, 1.5, 1.4) if _hit_flash > 0.0 else Color.WHITE
+	if _is_dead:
+		_sprite.pause()
+		return
+	var moved := global_position - _last_position
+	_last_position = global_position
+	if moved.length() > 0.8:
+		_facing_dir = moved
+	var facing := _anim_facing_name
+	if absf(_facing_dir.x) > absf(_facing_dir.y):
+		facing = "right" if _facing_dir.x > 0.0 else "left"
+	elif absf(_facing_dir.y) > 0.0:
+		facing = "down" if _facing_dir.y > 0.0 else "up"
+	var mode := "walk" if moved.length() > 0.8 else "idle"
+	var animation := "wokou_raider_%s_%s" % [mode, facing]
+	if facing != _anim_facing_name or _sprite.animation != animation:
+		_anim_facing_name = facing
+		if _sprite.sprite_frames.has_animation(animation):
+			_sprite.play(animation)
 
 
 func _physics_process(delta: float) -> void:
@@ -215,10 +254,7 @@ func _advance_along_route(distance: float) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2(0, 4), 10.0, Color(0.1, 0.03, 0.02, 0.3))
-	var body_color := Color("f9d4b8") if _hit_flash > 0.0 else Color("dd4a43")
-	draw_circle(Vector2.ZERO, 9.0, body_color)
-	draw_circle(Vector2.ZERO, 9.0, Color("7a2527"), false, 1.5)
+	# The raider body is the generated sprite; only the endpoint ring and health bar remain.
 	if _has_reached_endpoint:
 		draw_arc(Vector2.ZERO, 12.0, 0.0, TAU, 20, Color("f4b873"), 1.0)
 	draw_rect(Rect2(-11, -16, 22, 3), Color("472c2a"))

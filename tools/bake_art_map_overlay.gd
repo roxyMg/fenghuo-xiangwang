@@ -23,7 +23,12 @@ func _bake() -> void:
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
 	var root := Node2D.new()
 	root.name = "ArtOverlay"
-	root.set_meta("purpose", "Generated art for structures, towers, props and fields; graybox owns rules.")
+	root.set_meta("purpose", "Generated art for walls, structures, towers, props and fields; graybox owns rules.")
+	# Wall strips go down first so towers, gates and structures paint over them.
+	for wall: Dictionary in layout["walls"]:
+		var rect: Array = wall["rect"]
+		_fill_rect_region(root, "tile_wall_h" if rect[3] <= rect[2] else "tile_wall_v",
+			Rect2(rect[0], rect[1], rect[2], rect[3]))
 	for structure: Dictionary in layout["structures"]:
 		_place_structure(root, structure)
 	var refuge: Dictionary = layout["refuge_core"]
