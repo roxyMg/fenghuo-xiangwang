@@ -166,4 +166,3 @@ func _fill_polygon(root: Node2D, sprite_name: String, raw_points: Array) -> void
 	polygon.uv = uvs
 	root.add_child(polygon)
 	polygon.owner = root
-
