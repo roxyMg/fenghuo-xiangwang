@@ -40,6 +40,11 @@ var _rejoining: bool = false
 var _rejoin_goal := Vector2.ZERO
 
 
+func _init() -> void:
+	# Followers march as spearmen beside the sword-armed commander.
+	sprite_variant = "soldier_spearman"
+
+
 func _physics_process(delta: float) -> void:
 	if not _simulation_enabled or is_dead or not is_instance_valid(_leader):
 		velocity = Vector2.ZERO

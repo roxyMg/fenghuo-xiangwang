@@ -31,6 +31,9 @@ var _cooldown: float = 0.0
 var _trace_time: float = 0.0
 var _trace_end := Vector2.ZERO
 var _simulation_enabled: bool = true
+## Wall batteries draw the generated bastion art instead of this placeholder body;
+## ground towers keep the drawn body. The trace line always stays visible.
+var draw_body: bool = true
 
 
 func _ready() -> void:
@@ -103,22 +106,23 @@ func _target_is_in_range(enemy: RouteEnemy) -> bool:
 
 func _draw() -> void:
 	var accent := Color("e9ce84") if is_connected else Color("9b9b87")
-	draw_circle(Vector2(0, 5), 17, Color(0, 0, 0, 0.25))
-	draw_rect(Rect2(-13, -13, 26, 26), Color("634e39"))
-	draw_rect(Rect2(-13, -13, 26, 26), accent, false, 2.0)
-	if network_role == "relay":
-		draw_line(Vector2(0, 8), Vector2(0, -21), accent, 3)
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(0, -22), Vector2(13, -17), Vector2(0, -12)]), Color("dc9854"))
-		draw_arc(Vector2(0, -20), 8, PI, TAU, 12, accent, 1.5)
-		draw_circle(Vector2(17, -18), 3.0,
-			Color("8fdfa1") if is_connected else Color("d97767"))
-		if tower_kind == "outpost":
-			draw_circle(Vector2(0, -20), 5, Color("6bc6d1"))
-			draw_line(Vector2(-8, 9), Vector2(8, 9), Color("6bc6d1"), 3.0)
-	else:
-		draw_arc(Vector2.ZERO, 9, -PI * 0.65, PI * 0.65, 16, accent, 2.0)
-		draw_line(Vector2(-4, -8), Vector2(-4, 8), accent, 1.0)
-		draw_line(Vector2(-8, 0), Vector2(12, 0), accent, 2.0)
+	if draw_body:
+		draw_circle(Vector2(0, 5), 17, Color(0, 0, 0, 0.25))
+		draw_rect(Rect2(-13, -13, 26, 26), Color("634e39"))
+		draw_rect(Rect2(-13, -13, 26, 26), accent, false, 2.0)
+		if network_role == "relay":
+			draw_line(Vector2(0, 8), Vector2(0, -21), accent, 3)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(0, -22), Vector2(13, -17), Vector2(0, -12)]), Color("dc9854"))
+			draw_arc(Vector2(0, -20), 8, PI, TAU, 12, accent, 1.5)
+			draw_circle(Vector2(17, -18), 3.0,
+				Color("8fdfa1") if is_connected else Color("d97767"))
+			if tower_kind == "outpost":
+				draw_circle(Vector2(0, -20), 5, Color("6bc6d1"))
+				draw_line(Vector2(-8, 9), Vector2(8, 9), Color("6bc6d1"), 3.0)
+		else:
+			draw_arc(Vector2.ZERO, 9, -PI * 0.65, PI * 0.65, 16, accent, 2.0)
+			draw_line(Vector2(-4, -8), Vector2(-4, 8), accent, 1.0)
+			draw_line(Vector2(-8, 0), Vector2(12, 0), accent, 2.0)
 	if _trace_time > 0.0:
 		draw_line(Vector2.ZERO, _trace_end, Color("ffdf8b"), 2.0)

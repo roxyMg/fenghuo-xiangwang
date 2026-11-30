@@ -28,6 +28,19 @@ var _is_open: bool = true
 var _simulation_enabled: bool = true
 var _local_bounds := Rect2(-8, -32, 16, 64)
 var _collision: CollisionShape2D
+var _floor_sprite: Sprite2D
+var _upper_sprite: Sprite2D
+
+## Generated three-layer gate art per gate id; the west gate mirrors the east one.
+## The art block is centred on the gate opening, scaled so its 48-unit passage
+## matches this gate's opening_width.
+const ART := {
+	"GateSouth": {"base": "res://assets/art/buildings/gate_south"},
+	"GateNorth": {"base": "res://assets/art/buildings/gate_north"},
+	"GateEast": {"base": "res://assets/art/buildings/gate_side"},
+	"GateWest": {"base": "res://assets/art/buildings/gate_side", "flip": true},
+	"GateEastOuter": {"base": "res://assets/art/buildings/wallgate_south"},
+}
 
 
 func _ready() -> void:
@@ -55,7 +68,49 @@ func configure(marker: Marker2D, _map: YongchangGraybox) -> void:
 		else Vector2(opening_width, gate_thickness)
 	_local_bounds = Rect2(-size * 0.5, size)
 	(_collision.shape as RectangleShape2D).size = size
+	_build_art()
 	queue_redraw()
+
+
+func _build_art() -> void:
+	if not ART.has(gate_id) or _floor_sprite != null:
+		return
+	var spec: Dictionary = ART[gate_id]
+	var upper_texture: Texture2D = load(spec["base"] + "_upper.png")
+	var canvas := upper_texture.get_size()
+	# The art's passage is 48 logical units wide; scale it to this gate's opening.
+	var k := opening_width / 48.0 * 0.25
+	_floor_sprite = Sprite2D.new()
+	_floor_sprite.name = "ArtFloor"
+	_floor_sprite.centered = false
+	_floor_sprite.offset = -canvas * 0.5
+	_floor_sprite.scale = Vector2.ONE * k
+	# Below actors: the gate node sits at z 9, so the floor lands at z -1.
+	_floor_sprite.z_index = -10
+	_floor_sprite.flip_h = spec.get("flip", false)
+	add_child(_floor_sprite)
+	_upper_sprite = Sprite2D.new()
+	_upper_sprite.name = "ArtUpper"
+	_upper_sprite.texture = upper_texture
+	_upper_sprite.centered = false
+	_upper_sprite.offset = -canvas * 0.5
+	_upper_sprite.scale = Vector2.ONE * k
+	# Above actors, so anyone in the passage is seen under the gatehouse.
+	_upper_sprite.z_index = 10
+	_upper_sprite.flip_h = spec.get("flip", false)
+	add_child(_upper_sprite)
+	_update_art()
+
+
+func _update_art() -> void:
+	if _floor_sprite == null:
+		return
+	var spec: Dictionary = ART[gate_id]
+	var state := "open" if _is_open or is_destroyed else "closed"
+	_floor_sprite.texture = load(spec["base"] + "_floor_%s.png" % state)
+	var shade := Color("8a8272") if is_destroyed else Color.WHITE
+	_floor_sprite.modulate = shade
+	_upper_sprite.modulate = shade
 
 
 ## Destroyed gates remain passable; no opening request heals or reconstructs them.
@@ -66,6 +121,7 @@ func set_open(value: bool) -> bool:
 		return true
 	_is_open = value
 	_sync_collision()
+	_update_art()
 	state_changed.emit()
 	queue_redraw()
 	return true
@@ -78,6 +134,7 @@ func take_damage(amount: int) -> bool:
 	if is_destroyed:
 		_is_open = true
 		_sync_collision()
+		_update_art()
 	health_changed.emit(_health, max_health)
 	if is_destroyed:
 		destroyed.emit(self)
@@ -124,25 +181,8 @@ func _sync_collision() -> void:
 
 
 func _draw() -> void:
+	# Door leaves come from the generated art layers; only the durability bar is drawn here.
 	var vertical := _local_bounds.size.y > _local_bounds.size.x
-	var colour := Color("9b6543") if not is_destroyed else Color("685c4b")
-	if _is_open:
-		var leaf := _local_bounds.size
-		if vertical:
-			leaf.y = 12.0
-		else:
-			leaf.x = 12.0
-		draw_rect(Rect2(_local_bounds.position, leaf), colour)
-		draw_rect(Rect2(_local_bounds.end - leaf, leaf), colour)
-	else:
-		draw_rect(_local_bounds, colour)
-		draw_rect(_local_bounds, Color("e1b76a"), false, 2.0)
-		if vertical:
-			draw_line(Vector2(0, -opening_width * 0.5),
-				Vector2(0, opening_width * 0.5), Color("3f342b"), 2.0)
-		else:
-			draw_line(Vector2(-opening_width * 0.5, 0),
-				Vector2(opening_width * 0.5, 0), Color("3f342b"), 2.0)
 	var bar := Vector2(-24, -opening_width * 0.5 - 12) if vertical \
 		else Vector2(-24, -gate_thickness * 0.5 - 12)
 	draw_rect(Rect2(bar, Vector2(48, 4)), Color("403d30"))

@@ -14,13 +14,20 @@ enum State { WAITING, EVACUATING, GATE_WAITING, RESCUED, DEAD, ROAD_WAITING,
 const IDENTITY_GROUP := "villagers"
 const DAMAGEABLE_GROUP := "damageable_villagers"
 const NAVIGATION = preload("res://scripts/systems/tactical_navigation.gd")
+const FRAMES := preload("res://assets/art/actors/character_frames.tres")
 
 @export var speed: float = 72.0
 @export var labor_speed: float = 28.0
 @export var labor_pause_duration: float = 1.8
 @export_range(1, 10000, 1) var max_health: int = 20
 
-var village_id: String = ""
+var village_id: String = "":
+	set(value):
+		village_id = value
+		_sprite_variant = _variant_for(value)
+		if _sprite != null:
+			_anim_facing_name = ""
+			_play_body_anim("idle")
 var village_label: String = ""
 var faction: String:
 	get: return "civilian"
@@ -55,6 +62,11 @@ var route_length: float:
 	get: return _route_length
 
 var _state: State = State.WAITING
+var _sprite: AnimatedSprite2D
+var _sprite_variant := "civilian_indigo"
+var _anim_facing_name := "down"
+var _facing_dir := Vector2.DOWN
+var _last_position := Vector2.ZERO
 var _health: int = 20
 var _configured: bool = false
 var _simulation_enabled: bool = true
@@ -90,6 +102,15 @@ func _ready() -> void:
 	_health = max_health
 	add_to_group(IDENTITY_GROUP)
 	add_to_group(DAMAGEABLE_GROUP)
+	_sprite = AnimatedSprite2D.new()
+	_sprite.name = "BodySprite"
+	_sprite.sprite_frames = FRAMES
+	_sprite.centered = false
+	_sprite.offset = Vector2(-96, -204)
+	_sprite.scale = Vector2.ONE * 0.25
+	_sprite.z_index = -1
+	add_child(_sprite)
+	_play_body_anim("idle")
 	queue_redraw()
 
 
@@ -487,27 +508,54 @@ func _release_gate_passage() -> void:
 
 
 func _draw() -> void:
-	var colour := Color("e6d99b")
-	if is_rescued:
-		colour = Color("8dc6a2")
-	elif is_dead:
-		colour = Color("746c65")
-	elif is_waiting_at_gate or is_waiting_at_roadblock:
-		colour = Color("e7a95d")
-	draw_circle(Vector2(0, 3), 7.0, Color(0, 0, 0, 0.18))
-	draw_circle(Vector2.ZERO, 5.5, colour)
-	draw_circle(Vector2.ZERO, 5.5, Color("4c5141"), false, 1.1)
-	draw_line(Vector2(-4, 6), Vector2(4, 6), colour, 2.0)
-	if is_working:
-		var stroke := sin(_labor_clock * 4.0) * 3.0 if _labor_pause > 0.0 else 0.0
-		var tool := Vector2(9, 2 + stroke)
-		draw_line(Vector2(3, 1), tool, Color("886442"), 1.5)
-		if _labor_kind == "fishing":
-			draw_arc(tool, 4.0, 0.0, PI, 8, Color("9ebdb3"), 1.0)
-		else:
-			draw_line(tool + Vector2(-3, 0), tool + Vector2(3, 0), Color("b5c0af"), 1.5)
-	if is_waiting_at_gate or is_waiting_at_roadblock:
-		draw_line(Vector2(0, -13), Vector2(0, -8), Color("bf6b36"), 2.0)
+	# The body is the generated sprite; only the health bar remains here.
 	if _health < max_health and not is_dead:
+		var colour := Color("e7a95d") if is_waiting_at_gate or is_waiting_at_roadblock \
+			else Color("e6d99b")
 		draw_rect(Rect2(-7, -11, 14, 2), Color("3e4236"))
 		draw_rect(Rect2(-7, -11, 14.0 * float(_health) / max_health, 2), colour)
+
+
+func _process(_delta: float) -> void:
+	if _sprite == null:
+		return
+	if is_dead:
+		_sprite.modulate = Color("746c65")
+		_sprite.pause()
+		return
+	_sprite.modulate = Color("8dc6a2") if is_rescued else (
+		Color("e7a95d") if is_waiting_at_gate or is_waiting_at_roadblock else Color.WHITE)
+	var moved := global_position - _last_position
+	_last_position = global_position
+	if moved.length() > 0.8:
+		_facing_dir = moved
+	var facing := _anim_facing_name
+	if absf(_facing_dir.x) > absf(_facing_dir.y):
+		facing = "right" if _facing_dir.x > 0.0 else "left"
+	elif absf(_facing_dir.y) > 0.0:
+		facing = "down" if _facing_dir.y > 0.0 else "up"
+	var mode := "walk" if moved.length() > 0.8 else "idle"
+	var animation := "%s_%s_%s" % [_sprite_variant, mode, facing]
+	if facing != _anim_facing_name or _sprite.animation != animation:
+		_anim_facing_name = facing
+		if _sprite.sprite_frames.has_animation(animation):
+			_sprite.play(animation)
+
+
+func _variant_for(village: String) -> String:
+	# One civilian outfit per hamlet, matching each village's livelihood.
+	if village.contains("NorthEast"):
+		return "civilian_indigo"
+	if village.contains("SouthEast"):
+		return "civilian_ochre"
+	if village.contains("North"):
+		return "civilian_straw"
+	if village.contains("South"):
+		return "civilian_porter"
+	return "civilian_indigo"
+
+
+func _play_body_anim(mode: String) -> void:
+	var animation := "%s_%s_%s" % [_sprite_variant, mode, _anim_facing_name]
+	if _sprite.sprite_frames.has_animation(animation):
+		_sprite.play(animation)

@@ -8,6 +8,12 @@ var facing := Vector2.RIGHT
 var half_angle_degrees: float = 60.0
 
 
+func _init() -> void:
+	# The generated bastion art (baked map overlay) shows the tower; only the
+	# garrison marks and range ring stay drawn by this node.
+	draw_body = false
+
+
 ## Copy static map data into this run's battery; retain no marker or Level reference.
 ## facing is stored as a world-space direction, like enemy global positions.
 func configure(marker: Marker2D, map: YongchangGraybox) -> void:

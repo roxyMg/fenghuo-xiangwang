@@ -30,6 +30,7 @@ var view_title: String = "全堡与周边地形"
 var view_subtitle: String = "上北下南  /  城址比例 757 × 449 m"
 var selected_cell := Vector2i(-999, -999)
 var theme_font: SystemFont
+var tutorial_panel: Panel
 var detail_label: Label
 var status_label: Label
 var view_label: Label
@@ -94,6 +95,32 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_on_resize)
 	set_view(0)
 	_setup_combat()
+	_build_tutorial()
+	_ensure_art_overlay()
+
+
+func _ensure_art_overlay() -> void:
+	# The generated sprite art rides on the compact map as a standalone visual layer;
+	# the graybox keeps owning collisions, routes, markers and the build mask.
+	if level.layout_kind != "compact" or level.get_node_or_null("ArtOverlay") != null:
+		return
+	var packed := load("res://scenes/levels/yongchang_art_overlay.tscn") as PackedScene
+	if packed == null:
+		return
+	var overlay := packed.instantiate() as Node2D
+	overlay.name = "ArtOverlay"
+	level.add_child(overlay)
+	var villages := level.get_node_or_null("Villages")
+	if villages != null:
+		villages.visible = false
+	var refuge_visuals := level.get_node_or_null("RefugeCore/Structures")
+	if refuge_visuals != null:
+		refuge_visuals.visible = false
+	var fortifications := level.get_node_or_null("Fortifications")
+	if fortifications != null:
+		for child in fortifications.get_children():
+			if str(child.name).contains("Bastion"):
+				child.visible = false
 
 
 func _on_session_phase_changed(phase: int, day: int) -> void:
@@ -169,6 +196,7 @@ func _on_reference_toggled(enabled: bool) -> void:
 	refuge_core.visible = level.layout_kind == "compact"
 	level.get_node("TerrainMask").z_index = 5
 	level.set_mask_visible(show_grid)
+	_ensure_art_overlay()
 	player.set("movement_bounds", level.map_bounds.grow(-8))
 	player.global_position = level.get_marker("PlayerSpawn").global_position if enabled \
 		else _compact_player_position
@@ -296,6 +324,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F2:
 				if is_instance_valid(combat_debug_panel):
 					combat_debug_panel.toggle_visibility()
+			KEY_F1:
+				_toggle_tutorial()
 			KEY_1: set_view(0)
 			KEY_2: set_view(1)
 			KEY_3: set_view(2)
@@ -580,6 +610,64 @@ func _build_interface() -> void:
 	footer.offset_top = -58
 	status_label = _label(footer, "MapStatus", "", Vector2(20, 8), 11, ACCENT)
 	_label(footer, "Controls", "WASD 巡查  ·  空格跟随  ·  Home 归位  ·  滚轮缩放  ·  中键拖移 / 方向键平移", Vector2(20, 29), 12, INK)
+	var tutorial_button := Button.new()
+	tutorial_button.name = "TutorialToggle"
+	tutorial_button.text = "操作指南 [F1]"
+	tutorial_button.position = Vector2(862, 15)
+	tutorial_button.size = Vector2(126, 28)
+	tutorial_button.focus_mode = Control.FOCUS_NONE
+	tutorial_button.add_theme_font_size_override("font_size", 12)
+	tutorial_button.add_theme_color_override("font_color", Color("28352e"))
+	tutorial_button.pressed.connect(_toggle_tutorial)
+	footer.add_child(tutorial_button)
+
+
+## The operation tutorial shown for demos: built after the combat bar so it sits on top.
+func _build_tutorial() -> void:
+	var ui := get_node("Interface/ReviewUI") as Control
+	tutorial_panel = _panel(ui, "Tutorial", Rect2(336, 96, 592, 596),
+		Color(0.13, 0.18, 0.15, 0.97))
+	_label(tutorial_panel, "TutorialTitle", "操作指南 · 烽火相望 demo", Vector2(18, 14), 20, ACCENT)
+	_label(tutorial_panel, "TutorialSubtitle",
+		"按顺序读完即可完整演示一夜；F1 或右下按钮随时开关。", Vector2(18, 44), 11, MUTED)
+	var sections := [
+		["巡查与镜头",
+			"WASD 移动 · 空格跟随角色 · Home 归位 · 滚轮缩放 · 中键拖移 / 方向键平移\n数字 1–4 看全堡与四村，5–7 看前沿，C 看避难院。"],
+		["白天布防（箭塔 5 · 信号塔 3 · 哨站 4 · 拒马 3）",
+			"底部按钮选建筑，绿格左键放置，红格不能放；右键 / Esc / “取消”退出。\n普通塔不可建在道路，拒马可堵路；桥面、水面、城防与保留区禁建。"],
+		["传警与情报",
+			"义军旗台是主源，信号塔 / 哨站为中继（8 格），箭塔与驻军为终端（6 格）。\n按住 Tab 看连线；断联射程减半、攻速 30%。白天按 R 只显示哨站探明的路线。"],
+		["随从指令",
+			"左键点选 · Shift 加选 · Q 全选 · 右键地面 = 前往驻守 · 右键随从或 V = 跟随\n· B 点选驻守。随从会真实绕开门、拒马与地形。"],
+		["夜间守备",
+			"顶部“开始夜晚”开夜。左键射击；城门遇袭自动关闭，乡民到门时短暂安全通行。\n本夜出生结束且存活红球清零才进黎明；破门后续路，勿让敌军围门。"],
+		["接应与结算",
+			"白天乡民村内劳作，不可接应；夜间将士近村口 3 格带人出屋随队。\n乡民走到宗祠床位才算收容；接应满 8 人为胜，核心 100 耐久归零即失守。"],
+		["调试与重开",
+			"F2 调参（血量 / 无限工料）· G 禁建格 · F 射界 · R 路线预演 · I 推演范围\n· H 原比例参考。“重置整局”随时重开；完整说明见 docs/COMBAT_PROTOTYPE.md。"],
+	]
+	var y := 72.0
+	for section: Array in sections:
+		_label(tutorial_panel, "TutorialHead%d" % y, str(section[0]), Vector2(18, y), 13, ACCENT)
+		var body := _label(tutorial_panel, "TutorialBody%d" % y, str(section[1]),
+			Vector2(18, y + 21), 12, INK)
+		body.size = Vector2(556, 42)
+		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		y += 68.0
+	var close_button := Button.new()
+	close_button.name = "TutorialClose"
+	close_button.text = "开始巡查 [F1]"
+	close_button.position = Vector2(18, 554)
+	close_button.size = Vector2(168, 30)
+	close_button.focus_mode = Control.FOCUS_NONE
+	close_button.add_theme_font_size_override("font_size", 13)
+	close_button.add_theme_color_override("font_color", Color("28352e"))
+	close_button.pressed.connect(_toggle_tutorial)
+	tutorial_panel.add_child(close_button)
+
+
+func _toggle_tutorial() -> void:
+	tutorial_panel.visible = not tutorial_panel.visible
 
 
 func _setup_combat() -> void:

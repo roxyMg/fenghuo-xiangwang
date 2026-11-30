@@ -1,0 +1,718 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/buildings/house_gray_tile_96x64.png" id="1_7fjso"]
+[ext_resource type="Texture2D" path="res://assets/art/buildings/house_gray_tile_96x64_back.png" id="2_cnuns"]
+[ext_resource type="Texture2D" path="res://assets/art/buildings/house_gray_tile_80x64.png" id="3_ch68q"]
+[ext_resource type="Texture2D" path="res://assets/art/buildings/house_gray_tile_80x64_back.png" id="4_5ldei"]
+[ext_resource type="Texture2D" path="res://assets/art/buildings/shed_thatch_64x48.png" id="5_2o4r0"]
+[ext_resource type="Texture2D" path="res://assets/art/buildings/ancestral_complex.png" id="6_s1m1u"]
+[ext_resource type="Texture2D" path="res://assets/art/buildings/bastion_48x48.png" id="7_uja4l"]
+[ext_resource type="Texture2D" path="res://assets/art/buildings/bastion_64x64.png" id="8_sb7lk"]
+[ext_resource type="Texture2D" path="res://assets/art/props/haystack.png" id="9_n5pal"]
+[ext_resource type="Texture2D" path="res://assets/art/props/net_rack.png" id="10_pyj6p"]
+[ext_resource type="Texture2D" path="res://assets/art/props/boat.png" id="11_07tt8"]
+[ext_resource type="Texture2D" path="res://assets/art/props/dock_80x24.png" id="12_b1dk8"]
+[ext_resource type="Texture2D" path="res://assets/art/props/salt_stack.png" id="13_xgrca"]
+[ext_resource type="Texture2D" path="res://assets/art/props/tile_vegetable.png" id="14_ttmq7"]
+[ext_resource type="Texture2D" path="res://assets/art/props/tree_broadleaf_small.png" id="15_yemnp"]
+[ext_resource type="Texture2D" path="res://assets/art/props/tree_cypress.png" id="16_u55ag"]
+[ext_resource type="Texture2D" path="res://assets/art/props/tree_broadleaf.png" id="17_csyv8"]
+[ext_resource type="Texture2D" path="res://assets/art/props/tile_paddy_green.png" id="18_s4l75"]
+[ext_resource type="Texture2D" path="res://assets/art/props/tile_paddy_flooded.png" id="19_1xosq"]
+[ext_resource type="Texture2D" path="res://assets/art/props/tile_salt_pan.png" id="20_80m1a"]
+
+[node name="ArtOverlay" type="Node2D" unique_id=1334769330]
+metadata/purpose = "Generated art for structures, towers, props and fields; graybox owns rules."
+
+[node name="house_gray_tile_96x64_0" type="Sprite2D" parent="." unique_id=254248653]
+position = Vector2(208, -496)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("1_7fjso")
+centered = false
+offset = Vector2(-224, -416)
+
+[node name="house_gray_tile_96x64_1" type="Sprite2D" parent="." unique_id=147156770]
+position = Vector2(496, -496)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("1_7fjso")
+centered = false
+offset = Vector2(-224, -416)
+
+[node name="house_gray_tile_96x64_2" type="Sprite2D" parent="." unique_id=637971339]
+position = Vector2(144, -352)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("1_7fjso")
+centered = false
+offset = Vector2(-224, -416)
+
+[node name="house_gray_tile_96x64_3" type="Sprite2D" parent="." unique_id=495321743]
+position = Vector2(560, -352)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("1_7fjso")
+centered = false
+offset = Vector2(-224, -416)
+
+[node name="house_gray_tile_96x64_4" type="Sprite2D" parent="." unique_id=328459071]
+position = Vector2(560, 1760)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("1_7fjso")
+centered = false
+offset = Vector2(-224, -416)
+
+[node name="house_gray_tile_96x64_5" type="Sprite2D" parent="." unique_id=219093796]
+position = Vector2(880, 1760)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("1_7fjso")
+centered = false
+offset = Vector2(-224, -416)
+
+[node name="house_gray_tile_96x64_back_6" type="Sprite2D" parent="." unique_id=331428866]
+position = Vector2(560, 1920)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("2_cnuns")
+centered = false
+offset = Vector2(-224, -416)
+
+[node name="house_gray_tile_96x64_back_7" type="Sprite2D" parent="." unique_id=638365722]
+position = Vector2(880, 1920)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("2_cnuns")
+centered = false
+offset = Vector2(-224, -416)
+
+[node name="house_gray_tile_80x64_8" type="Sprite2D" parent="." unique_id=601643907]
+position = Vector2(968, -288)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("3_ch68q")
+centered = false
+offset = Vector2(-192, -416)
+
+[node name="house_gray_tile_80x64_9" type="Sprite2D" parent="." unique_id=1048777774]
+position = Vector2(1192, -288)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("3_ch68q")
+centered = false
+offset = Vector2(-192, -416)
+
+[node name="house_gray_tile_80x64_back_10" type="Sprite2D" parent="." unique_id=1068718287]
+position = Vector2(952, -32)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("4_5ldei")
+centered = false
+offset = Vector2(-192, -416)
+
+[node name="shed_thatch_64x48_11" type="Sprite2D" parent="." unique_id=2036649972]
+position = Vector2(1128, 0)
+scale = Vector2(0.3125, 0.3125)
+texture = ExtResource("5_2o4r0")
+centered = false
+offset = Vector2(-160, -344)
+
+[node name="house_gray_tile_80x64_back_12" type="Sprite2D" parent="." unique_id=1645436515]
+position = Vector2(1160, 1216)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("4_5ldei")
+centered = false
+offset = Vector2(-192, -416)
+
+[node name="house_gray_tile_80x64_13" type="Sprite2D" parent="." unique_id=52637467]
+position = Vector2(1368, 1088)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("3_ch68q")
+centered = false
+offset = Vector2(-192, -416)
+
+[node name="house_gray_tile_80x64_14" type="Sprite2D" parent="." unique_id=1912862244]
+position = Vector2(1440, 1152)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("3_ch68q")
+centered = false
+offset = Vector2(-192, -416)
+
+[node name="house_gray_tile_80x64_back_15" type="Sprite2D" parent="." unique_id=349187386]
+position = Vector2(1160, 1344)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("4_5ldei")
+centered = false
+offset = Vector2(-192, -416)
+
+[node name="ancestral_complex_16" type="Sprite2D" parent="." unique_id=963705301]
+position = Vector2(112, 320)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("6_s1m1u")
+centered = false
+offset = Vector2(-384, -1256)
+
+[node name="bastion_48x48_17" type="Sprite2D" parent="." unique_id=458516660]
+position = Vector2(96, 8)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("7_uja4l")
+centered = false
+offset = Vector2(-128, -472)
+
+[node name="bastion_48x48_18" type="Sprite2D" parent="." unique_id=142165194]
+position = Vector2(448, 8)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("7_uja4l")
+centered = false
+offset = Vector2(-128, -472)
+
+[node name="bastion_48x48_19" type="Sprite2D" parent="." unique_id=974935818]
+position = Vector2(672, 8)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("7_uja4l")
+centered = false
+offset = Vector2(-128, -472)
+
+[node name="bastion_48x48_20" type="Sprite2D" parent="." unique_id=1162647435]
+position = Vector2(96, 1320)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("7_uja4l")
+centered = false
+offset = Vector2(-128, -472)
+
+[node name="bastion_48x48_21" type="Sprite2D" parent="." unique_id=1517842297]
+position = Vector2(448, 1320)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("7_uja4l")
+centered = false
+offset = Vector2(-128, -472)
+
+[node name="bastion_48x48_22" type="Sprite2D" parent="." unique_id=858212280]
+position = Vector2(672, 1320)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("7_uja4l")
+centered = false
+offset = Vector2(-128, -472)
+
+[node name="bastion_48x48_23" type="Sprite2D" parent="." unique_id=460483678]
+position = Vector2(-16, 184)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("7_uja4l")
+centered = false
+offset = Vector2(-128, -472)
+
+[node name="bastion_48x48_24" type="Sprite2D" parent="." unique_id=727578243]
+position = Vector2(-16, 1144)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("7_uja4l")
+centered = false
+offset = Vector2(-128, -472)
+
+[node name="bastion_64x64_25" type="Sprite2D" parent="." unique_id=2029691104]
+position = Vector2(792, 288)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("8_sb7lk")
+centered = false
+offset = Vector2(-160, -536)
+
+[node name="bastion_64x64_26" type="Sprite2D" parent="." unique_id=1603206323]
+position = Vector2(792, 1056)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("8_sb7lk")
+centered = false
+offset = Vector2(-160, -536)
+
+[node name="bastion_64x64_27" type="Sprite2D" parent="." unique_id=575200445]
+position = Vector2(1048, 592)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("8_sb7lk")
+centered = false
+offset = Vector2(-160, -536)
+
+[node name="bastion_64x64_28" type="Sprite2D" parent="." unique_id=1379016490]
+position = Vector2(1048, 752)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("8_sb7lk")
+centered = false
+offset = Vector2(-160, -536)
+
+[node name="haystack_29" type="Sprite2D" parent="." unique_id=590174038]
+position = Vector2(296, -512)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("9_n5pal")
+centered = false
+offset = Vector2(-80, -168)
+
+[node name="haystack_30" type="Sprite2D" parent="." unique_id=197956217]
+position = Vector2(136, -256)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("9_n5pal")
+centered = false
+offset = Vector2(-80, -168)
+
+[node name="net_rack_31" type="Sprite2D" parent="." unique_id=1123588993]
+position = Vector2(984, 1728)
+scale = Vector2(0.375, 0.375)
+texture = ExtResource("10_pyj6p")
+centered = false
+offset = Vector2(-96, -184)
+
+[node name="net_rack_32" type="Sprite2D" parent="." unique_id=567264105]
+position = Vector2(984, 1888)
+scale = Vector2(0.375, 0.375)
+texture = ExtResource("10_pyj6p")
+centered = false
+offset = Vector2(-96, -184)
+
+[node name="boat_33" type="Sprite2D" parent="." unique_id=325290700]
+position = Vector2(1072, 1792)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("11_07tt8")
+centered = false
+offset = Vector2(-160, -160)
+
+[node name="boat_34" type="Sprite2D" parent="." unique_id=1342830295]
+position = Vector2(1072, 1872)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("11_07tt8")
+centered = false
+offset = Vector2(-160, -160)
+
+[node name="dock_80x24_35" type="Sprite2D" parent="." unique_id=1600398374]
+position = Vector2(1032, 1832)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("12_b1dk8")
+centered = false
+offset = Vector2(-192, -136)
+
+[node name="salt_stack_36" type="Sprite2D" parent="." unique_id=1496439340]
+position = Vector2(1088, -416)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("13_xgrca")
+centered = false
+offset = Vector2(-96, -176)
+
+[node name="salt_stack_37" type="Sprite2D" parent="." unique_id=909612460]
+position = Vector2(1040, -40)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("13_xgrca")
+centered = false
+offset = Vector2(-96, -176)
+
+[node name="tile_vegetable_38" type="Sprite2D" parent="." unique_id=733699797]
+texture_repeat = 2
+position = Vector2(1088, 1376)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("14_ttmq7")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 384, 192)
+
+[node name="boat_39" type="Sprite2D" parent="." unique_id=605605178]
+position = Vector2(1504, 1360)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("11_07tt8")
+centered = false
+offset = Vector2(-160, -160)
+
+[node name="dock_80x24_40" type="Sprite2D" parent="." unique_id=404117414]
+position = Vector2(1472, 1368)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("12_b1dk8")
+centered = false
+offset = Vector2(-192, -136)
+
+[node name="tree_broadleaf_small_41" type="Sprite2D" parent="." unique_id=1596953482]
+position = Vector2(1568, -520)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("15_yemnp")
+centered = false
+offset = Vector2(-144, -240)
+
+[node name="tree_cypress_42" type="Sprite2D" parent="." unique_id=1574947094]
+position = Vector2(1600, -392)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("16_u55ag")
+centered = false
+offset = Vector2(-144, -312)
+
+[node name="tree_broadleaf_43" type="Sprite2D" parent="." unique_id=775073785]
+position = Vector2(1584, -72)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("17_csyv8")
+centered = false
+offset = Vector2(-160, -280)
+
+[node name="tree_broadleaf_small_44" type="Sprite2D" parent="." unique_id=734221773]
+position = Vector2(1840, -88)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("15_yemnp")
+centered = false
+offset = Vector2(-144, -240)
+
+[node name="tree_cypress_45" type="Sprite2D" parent="." unique_id=532811028]
+position = Vector2(2032, -568)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("16_u55ag")
+centered = false
+offset = Vector2(-144, -312)
+
+[node name="tree_broadleaf_46" type="Sprite2D" parent="." unique_id=1592654509]
+position = Vector2(2176, -72)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("17_csyv8")
+centered = false
+offset = Vector2(-160, -280)
+
+[node name="tree_broadleaf_small_47" type="Sprite2D" parent="." unique_id=100683202]
+position = Vector2(2448, -568)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("15_yemnp")
+centered = false
+offset = Vector2(-144, -240)
+
+[node name="tree_cypress_48" type="Sprite2D" parent="." unique_id=587030559]
+position = Vector2(2512, -88)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("16_u55ag")
+centered = false
+offset = Vector2(-144, -312)
+
+[node name="tree_broadleaf_49" type="Sprite2D" parent="." unique_id=1038540823]
+position = Vector2(2832, -72)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("17_csyv8")
+centered = false
+offset = Vector2(-160, -280)
+
+[node name="tree_broadleaf_50" type="Sprite2D" parent="." unique_id=647553350]
+position = Vector2(2880, -568)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("17_csyv8")
+centered = false
+offset = Vector2(-160, -280)
+
+[node name="tree_broadleaf_small_51" type="Sprite2D" parent="." unique_id=1496584215]
+position = Vector2(2976, -504)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("15_yemnp")
+centered = false
+offset = Vector2(-144, -240)
+
+[node name="tree_cypress_52" type="Sprite2D" parent="." unique_id=667916613]
+position = Vector2(2992, -312)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("16_u55ag")
+centered = false
+offset = Vector2(-144, -312)
+
+[node name="dock_80x24_53" type="Sprite2D" parent="." unique_id=1080492089]
+position = Vector2(1744, 1872)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("12_b1dk8")
+centered = false
+offset = Vector2(-192, -136)
+
+[node name="boat_54" type="Sprite2D" parent="." unique_id=1835324991]
+position = Vector2(1742, 1960)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("11_07tt8")
+centered = false
+offset = Vector2(-160, -160)
+
+[node name="boat_55" type="Sprite2D" parent="." unique_id=2003970329]
+position = Vector2(1888, 2008)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("11_07tt8")
+centered = false
+offset = Vector2(-160, -160)
+
+[node name="net_rack_56" type="Sprite2D" parent="." unique_id=256424223]
+position = Vector2(1648, 1800)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("10_pyj6p")
+centered = false
+offset = Vector2(-96, -184)
+
+[node name="net_rack_57" type="Sprite2D" parent="." unique_id=1269571851]
+position = Vector2(1744, 1800)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("10_pyj6p")
+centered = false
+offset = Vector2(-96, -184)
+
+[node name="salt_stack_58" type="Sprite2D" parent="." unique_id=1559327588]
+position = Vector2(1952, -368)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("13_xgrca")
+centered = false
+offset = Vector2(-96, -176)
+
+[node name="salt_stack_59" type="Sprite2D" parent="." unique_id=2061017515]
+position = Vector2(2272, -368)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("13_xgrca")
+centered = false
+offset = Vector2(-96, -176)
+
+[node name="salt_stack_60" type="Sprite2D" parent="." unique_id=1177545003]
+position = Vector2(2592, -368)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("13_xgrca")
+centered = false
+offset = Vector2(-96, -176)
+
+[node name="tile_paddy_green_61" type="Polygon2D" parent="." unique_id=1015557753]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(-256, 64, -128, 64, -128, 256, -256, 256)
+uv = PackedVector2Array(-1024, 256, -512, 256, -512, 1024, -1024, 1024)
+
+[node name="tile_paddy_flooded_62" type="Polygon2D" parent="." unique_id=778968514]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(-256, 432, -128, 432, -128, 560, -256, 560)
+uv = PackedVector2Array(-1024, 1728, -512, 1728, -512, 2240, -1024, 2240)
+
+[node name="tile_paddy_green_63" type="Polygon2D" parent="." unique_id=1396166907]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(-256, 736, -128, 736, -128, 864, -256, 864)
+uv = PackedVector2Array(-1024, 2944, -512, 2944, -512, 3456, -1024, 3456)
+
+[node name="tile_paddy_flooded_64" type="Polygon2D" parent="." unique_id=610197512]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(-256, 1088, -128, 1088, -128, 1280, -256, 1280)
+uv = PackedVector2Array(-1024, 4352, -512, 4352, -512, 5120, -1024, 5120)
+
+[node name="tile_paddy_green_65" type="Polygon2D" parent="." unique_id=1884603948]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(1184, -64, 1408, -64, 1408, 128, 1184, 128)
+uv = PackedVector2Array(4736, -256, 5632, -256, 5632, 512, 4736, 512)
+
+[node name="tile_paddy_flooded_66" type="Polygon2D" parent="." unique_id=1650096536]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(1184, 384, 1408, 384, 1408, 576, 1184, 576)
+uv = PackedVector2Array(4736, 1536, 5632, 1536, 5632, 2304, 4736, 2304)
+
+[node name="tile_paddy_green_67" type="Polygon2D" parent="." unique_id=1726030154]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(1184, 1088, 1408, 1088, 1408, 1184, 1184, 1184)
+uv = PackedVector2Array(4736, 4352, 5632, 4352, 5632, 4736, 4736, 4736)
+
+[node name="tile_paddy_flooded_68" type="Polygon2D" parent="." unique_id=102974792]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(1184, 1312, 1408, 1312, 1408, 1408, 1184, 1408)
+uv = PackedVector2Array(4736, 5248, 5632, 5248, 5632, 5632, 4736, 5632)
+
+[node name="tile_paddy_green_69" type="Polygon2D" parent="." unique_id=363253107]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(1568, 384, 1696, 384, 1696, 640, 1568, 640)
+uv = PackedVector2Array(6272, 1536, 6784, 1536, 6784, 2560, 6272, 2560)
+
+[node name="tile_paddy_green_70" type="Polygon2D" parent="." unique_id=30402080]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(64, 416, 160, 416, 160, 544, 64, 544)
+uv = PackedVector2Array(256, 1664, 640, 1664, 640, 2176, 256, 2176)
+
+[node name="tile_paddy_flooded_71" type="Polygon2D" parent="." unique_id=7226153]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(64, 768, 160, 768, 160, 864, 64, 864)
+uv = PackedVector2Array(256, 3072, 640, 3072, 640, 3456, 256, 3456)
+
+[node name="tile_paddy_green_72" type="Polygon2D" parent="." unique_id=66111053]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(64, 1056, 160, 1056, 160, 1184, 64, 1184)
+uv = PackedVector2Array(256, 4224, 640, 4224, 640, 4736, 256, 4736)
+
+[node name="tile_paddy_flooded_73" type="Polygon2D" parent="." unique_id=339570344]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(304, 96, 432, 96, 432, 320, 304, 320)
+uv = PackedVector2Array(1216, 384, 1728, 384, 1728, 1280, 1216, 1280)
+
+[node name="tile_paddy_green_74" type="Polygon2D" parent="." unique_id=665656424]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(304, 768, 432, 768, 432, 992, 304, 992)
+uv = PackedVector2Array(1216, 3072, 1728, 3072, 1728, 3968, 1216, 3968)
+
+[node name="tile_paddy_flooded_75" type="Polygon2D" parent="." unique_id=1028481060]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(608, 96, 704, 96, 704, 320, 608, 320)
+uv = PackedVector2Array(2432, 384, 2816, 384, 2816, 1280, 2432, 1280)
+
+[node name="tile_paddy_green_76" type="Polygon2D" parent="." unique_id=1379212695]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(608, 896, 704, 896, 704, 1152, 608, 1152)
+uv = PackedVector2Array(2432, 3584, 2816, 3584, 2816, 4608, 2432, 4608)
+
+[node name="tile_paddy_green_77" type="Polygon2D" parent="." unique_id=875831615]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(1600, 320, 1824, 320, 1824, 736, 1600, 736)
+uv = PackedVector2Array(6400, 1280, 7296, 1280, 7296, 2944, 6400, 2944)
+
+[node name="tile_paddy_flooded_78" type="Polygon2D" parent="." unique_id=826949589]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(1968, 448, 2144, 448, 2144, 736, 1968, 736)
+uv = PackedVector2Array(7872, 1792, 8576, 1792, 8576, 2944, 7872, 2944)
+
+[node name="tile_paddy_green_79" type="Polygon2D" parent="." unique_id=66468418]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(2256, 448, 2400, 448, 2400, 736, 2256, 736)
+uv = PackedVector2Array(9024, 1792, 9600, 1792, 9600, 2944, 9024, 2944)
+
+[node name="tile_paddy_flooded_80" type="Polygon2D" parent="." unique_id=1558135749]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(2512, 448, 2640, 448, 2640, 704, 2512, 704)
+uv = PackedVector2Array(10048, 1792, 10560, 1792, 10560, 2816, 10048, 2816)
+
+[node name="tile_paddy_green_81" type="Polygon2D" parent="." unique_id=719072702]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(2752, 448, 2880, 448, 2880, 736, 2752, 736)
+uv = PackedVector2Array(11008, 1792, 11520, 1792, 11520, 2944, 11008, 2944)
+
+[node name="tile_paddy_flooded_82" type="Polygon2D" parent="." unique_id=994030164]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(1600, 1024, 1824, 1024, 1824, 1152, 1600, 1152)
+uv = PackedVector2Array(6400, 4096, 7296, 4096, 7296, 4608, 6400, 4608)
+
+[node name="tile_paddy_green_83" type="Polygon2D" parent="." unique_id=388754902]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(1968, 992, 2144, 992, 2144, 1152, 1968, 1152)
+uv = PackedVector2Array(7872, 3968, 8576, 3968, 8576, 4608, 7872, 4608)
+
+[node name="tile_paddy_flooded_84" type="Polygon2D" parent="." unique_id=1892354062]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(2256, 992, 2400, 992, 2400, 1152, 2256, 1152)
+uv = PackedVector2Array(9024, 3968, 9600, 3968, 9600, 4608, 9024, 4608)
+
+[node name="tile_paddy_green_85" type="Polygon2D" parent="." unique_id=691995011]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(2512, 1056, 2640, 1056, 2640, 1216, 2512, 1216)
+uv = PackedVector2Array(10048, 4224, 10560, 4224, 10560, 4864, 10048, 4864)
+
+[node name="tile_paddy_green_86" type="Polygon2D" parent="." unique_id=177398303]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(2752, 1024, 2880, 1024, 2880, 1152, 2752, 1152)
+uv = PackedVector2Array(11008, 4096, 11520, 4096, 11520, 4608, 11008, 4608)
+
+[node name="tile_paddy_flooded_87" type="Polygon2D" parent="." unique_id=288900112]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(1600, 1328, 1824, 1328, 1824, 1440, 1600, 1440)
+uv = PackedVector2Array(6400, 5312, 7296, 5312, 7296, 5760, 6400, 5760)
+
+[node name="tile_paddy_green_88" type="Polygon2D" parent="." unique_id=792409917]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(1968, 1392, 2144, 1392, 2144, 1520, 1968, 1520)
+uv = PackedVector2Array(7872, 5568, 8576, 5568, 8576, 6080, 7872, 6080)
+
+[node name="tile_paddy_flooded_89" type="Polygon2D" parent="." unique_id=749932488]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(2256, 1392, 2400, 1392, 2400, 1520, 2256, 1520)
+uv = PackedVector2Array(9024, 5568, 9600, 5568, 9600, 6080, 9024, 6080)
+
+[node name="tile_paddy_flooded_90" type="Polygon2D" parent="." unique_id=58203770]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(1696, 864, 1824, 864, 1824, 928, 1696, 928)
+uv = PackedVector2Array(6784, 3456, 7296, 3456, 7296, 3712, 6784, 3712)
+
+[node name="tile_paddy_green_91" type="Polygon2D" parent="." unique_id=280704566]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(1952, 864, 2144, 864, 2144, 928, 1952, 928)
+uv = PackedVector2Array(7808, 3456, 8576, 3456, 8576, 3712, 7808, 3712)
+
+[node name="tile_paddy_green_92" type="Polygon2D" parent="." unique_id=112481462]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(2512, 736, 2640, 736, 2640, 800, 2512, 800)
+uv = PackedVector2Array(10048, 2944, 10560, 2944, 10560, 3200, 10048, 3200)
+
+[node name="tile_paddy_flooded_93" type="Polygon2D" parent="." unique_id=578861695]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(1584, 1632, 1824, 1632, 1824, 1856, 1584, 1856)
+uv = PackedVector2Array(6336, 6528, 7296, 6528, 7296, 7424, 6336, 7424)
+
+[node name="tile_salt_pan_94" type="Polygon2D" parent="." unique_id=877250344]
+texture_repeat = 2
+texture = ExtResource("20_80m1a")
+polygon = PackedVector2Array(1664, -544, 1888, -544, 1888, -416, 1664, -416)
+uv = PackedVector2Array(6656, -2176, 7552, -2176, 7552, -1664, 6656, -1664)
+
+[node name="tile_salt_pan_95" type="Polygon2D" parent="." unique_id=253009274]
+texture_repeat = 2
+texture = ExtResource("20_80m1a")
+polygon = PackedVector2Array(1984, -544, 2208, -544, 2208, -416, 1984, -416)
+uv = PackedVector2Array(7936, -2176, 8832, -2176, 8832, -1664, 7936, -1664)
+
+[node name="tile_salt_pan_96" type="Polygon2D" parent="." unique_id=1223748512]
+texture_repeat = 2
+texture = ExtResource("20_80m1a")
+polygon = PackedVector2Array(2304, -544, 2528, -544, 2528, -416, 2304, -416)
+uv = PackedVector2Array(9216, -2176, 10112, -2176, 10112, -1664, 9216, -1664)
+
+[node name="tile_salt_pan_97" type="Polygon2D" parent="." unique_id=1626266010]
+texture_repeat = 2
+texture = ExtResource("20_80m1a")
+polygon = PackedVector2Array(2624, -544, 2848, -544, 2848, -416, 2624, -416)
+uv = PackedVector2Array(10496, -2176, 11392, -2176, 11392, -1664, 10496, -1664)
+
+[node name="tile_salt_pan_98" type="Polygon2D" parent="." unique_id=590890865]
+texture_repeat = 2
+texture = ExtResource("20_80m1a")
+polygon = PackedVector2Array(1664, -352, 1888, -352, 1888, -224, 1664, -224)
+uv = PackedVector2Array(6656, -1408, 7552, -1408, 7552, -896, 6656, -896)
+
+[node name="tile_salt_pan_99" type="Polygon2D" parent="." unique_id=1246322920]
+texture_repeat = 2
+texture = ExtResource("20_80m1a")
+polygon = PackedVector2Array(1984, -352, 2208, -352, 2208, -224, 1984, -224)
+uv = PackedVector2Array(7936, -1408, 8832, -1408, 8832, -896, 7936, -896)
+
+[node name="tile_salt_pan_100" type="Polygon2D" parent="." unique_id=1206070330]
+texture_repeat = 2
+texture = ExtResource("20_80m1a")
+polygon = PackedVector2Array(2304, -352, 2528, -352, 2528, -224, 2304, -224)
+uv = PackedVector2Array(9216, -1408, 10112, -1408, 10112, -896, 9216, -896)
+
+[node name="tile_salt_pan_101" type="Polygon2D" parent="." unique_id=996705636]
+texture_repeat = 2
+texture = ExtResource("20_80m1a")
+polygon = PackedVector2Array(2624, -352, 2848, -352, 2848, -224, 2624, -224)
+uv = PackedVector2Array(10496, -1408, 11392, -1408, 11392, -896, 10496, -896)
+
+[node name="tile_paddy_green_102" type="Polygon2D" parent="." unique_id=1798495871]
+texture_repeat = 2
+texture = ExtResource("18_s4l75")
+polygon = PackedVector2Array(-192, -544, 32, -544, 32, -384, -192, -384)
+uv = PackedVector2Array(-768, -2176, 128, -2176, 128, -1536, -768, -1536)
+
+[node name="tile_paddy_flooded_103" type="Polygon2D" parent="." unique_id=1824808578]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(-192, -320, 32, -320, 32, -224, -192, -224)
+uv = PackedVector2Array(-768, -1280, 128, -1280, 128, -896, -768, -896)
+
+[node name="tile_paddy_flooded_104" type="Polygon2D" parent="." unique_id=431005393]
+texture_repeat = 2
+texture = ExtResource("19_1xosq")
+polygon = PackedVector2Array(1312, 1280, 1440, 1280, 1440, 1376, 1312, 1376)
+uv = PackedVector2Array(5248, 5120, 5760, 5120, 5760, 5504, 5248, 5504)

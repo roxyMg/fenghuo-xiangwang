@@ -20,17 +20,56 @@ var _combat: Combatant
 var _health: int = 100
 var _simulation_enabled: bool = true
 var _facing := Vector2.DOWN
+var _sprite: AnimatedSprite2D
+var _anim_facing := "down"
+
+## Generated art variant; followers override to the spearman in _init().
+@export var sprite_variant: String = "soldier_swordsman"
+
+const FRAMES := preload("res://assets/art/actors/character_frames.tres")
 
 
 func _ready() -> void:
 	_combat = COMBATANT_SCRIPT.new()
 	_combat.name = "Weapon"
 	add_child(_combat)
+	_sprite = AnimatedSprite2D.new()
+	_sprite.name = "BodySprite"
+	_sprite.sprite_frames = FRAMES
+	_sprite.centered = false
+	_sprite.offset = Vector2(-96, -204)
+	_sprite.scale = Vector2.ONE * 0.25
+	_sprite.z_index = -1
+	add_child(_sprite)
+	_play_body_anim("idle")
 	max_health = clampi(max_health, 1, 10000)
 	_health = max_health
 	_sync_weapon_activity()
 	health_changed.emit(_health, max_health)
 	queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	if _sprite == null:
+		return
+	_sprite.visible = not is_dead
+	if is_dead:
+		_sprite.pause()
+		return
+	_play_body_anim("walk" if velocity.length() > 5.0 else "idle")
+
+
+func _play_body_anim(mode: String) -> void:
+	var facing := _anim_facing
+	if absf(_facing.x) > absf(_facing.y):
+		facing = "right" if _facing.x > 0.0 else "left"
+	elif absf(_facing.y) > 0.0:
+		facing = "down" if _facing.y > 0.0 else "up"
+	var animation := "%s_%s_%s" % [sprite_variant, mode, facing]
+	if facing != _anim_facing or _sprite.animation != animation:
+		_anim_facing = facing
+		if _sprite.sprite_frames.has_animation(animation):
+			_sprite.play(animation)
 
 
 func _physics_process(_delta: float) -> void:
@@ -112,10 +151,8 @@ func _sync_weapon_activity() -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2(0, 5), 14.0, Color(0, 0, 0, 0.3))
-	draw_circle(Vector2.ZERO, 13.0, Color("69736f") if is_dead else Color("4b9fc0"))
-	draw_circle(Vector2.ZERO, 14.5, Color("c4e7ee"), false, 2.0)
-	draw_line(_facing * 14.0, _facing * 22.0, Color("d6f5fb"), 3.0)
-	draw_circle(Vector2(0, -19), 3.0, Color("f0d18a"))
+	# The body is the generated sprite; only the state mark and the health bar remain here.
+	if is_dead:
+		draw_circle(Vector2(0, 0), 12.0, Color("69736f"))
 	draw_rect(Rect2(-16, 26, 32, 4), Color("273b35"))
 	draw_rect(Rect2(-16, 26, 32.0 * float(_health) / max_health, 4), Color("8bd3aa"))
