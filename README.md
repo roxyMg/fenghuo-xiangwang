@@ -12,7 +12,7 @@
 
 顶部按钮控制真实回合。传警按中继8格、终端6格连通，哨站额外侦察敌情；普通白天R受情报限制，F2可显式预演。乡民白天劳务，不因将士或连通设施靠近而撤离；夜间由近村口3格的活将士叫出随队；最终只在宗祠床位结算一次，跨日保留，H冻结，重开恢复12人。拒马不触发接应，3工料/48耐久，阻挡双方；敌军打坏后沿原动线继续。乡民身份和可攻击tag独立，未来袭民敌人有专用目标列表。地图历史与推演边界见 [地图说明](docs/YONGCHANG_MAP.md)。
 
-`scenes/dev/` 只保留两个场景：`yongchang_map_lab.tscn` 是统一入口，`session_debug_panel.tscn` 是自动加载的回合控件，无需单独运行。原基础验证场景及其占位网格已移除，回合规则仍由共享的 `GameSession` 和独立检查脚本维护。
+`scenes/dev/` 的入口只有 `yongchang_map_lab.tscn`，`session_debug_panel.tscn` 是它自动加载的回合控件，无需单独运行；`art_lab.tscn` 是美术查看室（F6），只用于检查生成的精灵图。原基础验证场景及其占位网格已移除，回合规则仍由共享的 `GameSession` 和独立检查脚本维护。
 
 GitHub：[代码仓库](https://github.com/roxyMg/fenghuo-xiangwang) · [开发看板](https://github.com/users/roxyMg/projects/2) · [开发任务](https://github.com/roxyMg/fenghuo-xiangwang/issues) · [里程碑](https://github.com/roxyMg/fenghuo-xiangwang/milestones)
 
@@ -25,6 +25,7 @@ GitHub：[代码仓库](https://github.com/roxyMg/fenghuo-xiangwang) · [开发�
 3. 开发前阅读 [开发规范](docs/DEVELOPMENT_STANDARD.md)，修改系统前查 [架构与接口约定](docs/ARCHITECTURE.md)，执行步骤见 [开发工作流](docs/WORKFLOW.md)。AI 协作另读取根目录 [AGENTS.md](AGENTS.md)。
 4. 玩法基线保存在 [GDD v0.2](docs/GDD_V0_2.md)。新增玩法先讨论，不在实现时悄悄扩充范围。
 5. 参赛交付按 [赛事提交清单](docs/SUBMISSION.md) 准备，AI 使用与赛前内容登记在 [声明记录](AI_AND_ASSET_DECLARATION.md)，素材明细在 [素材来源](docs/ASSET_SOURCES.md)。
+6. 程序生成的人物精灵图、建筑与道具见 [精灵图说明](docs/ART_SPRITES.md)；在 Godot 里按 F6 打开 `scenes/dev/art_lab.tscn` 查看。
 
 官网要求 AtomGit 仓库与对应版本材料，GitHub 用于日常协作。当前尚未建立 AtomGit 交付记录，也未生成正式发行包；正式声明模板开放后需进一步核对。具体要求与材料状态以提交清单为准。
 
@@ -44,6 +45,8 @@ PowerShell 在项目根目录执行；每位成员使用自己机器的 Godot �
 
 ```text
 data/rules/       可编辑规则资源；本轮内不改写共享资源
+data/art/         生成精灵图的清单：占地、尺寸与锚点
+assets/art/       程序生成的人物精灵图、建筑与道具贴图
 scenes/actors/    可复用角色场景
 scenes/levels/    地图、地形、路线与标记
 scenes/dev/       独立开发验证场景，不作为最终发布入口

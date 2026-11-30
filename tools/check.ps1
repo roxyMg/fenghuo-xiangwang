@@ -71,3 +71,5 @@ if (Test-Path -LiteralPath (Join-Path $taskProjectRoot 'scenes\levels\yongchang_
     Invoke-GodotCheck -Name 'civilian-enemy-passage' -Arguments @('--headless', '--path', "`"$taskProjectRoot`"", '--script', 'res://tests/test_civilian_enemy_passage.gd')
     Invoke-GodotCheck -Name 'east-expansion' -Arguments @('--headless', '--path', "`"$taskProjectRoot`"", '--script', 'res://tests/test_east_expansion.gd')
 }
+# Generated art only depends on its own manifest, so it runs whether or not the map scene exists.
+Invoke-GodotCheck -Name 'art-sprites' -Arguments @('--headless', '--path', "`"$taskProjectRoot`"", '--script', 'res://tests/test_art_sprites.gd')

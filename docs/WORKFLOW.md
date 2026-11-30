@@ -194,6 +194,16 @@ MCP 已可用于运行游戏、模拟按键、读节点和截图。先用 `get_u
 
 实机[总览](media/canal_road_repair_20261130/overview.png)、[水系与田路](media/canal_road_repair_20261130/network.png)、[引水口](media/canal_road_repair_20261130/supply.png)、[排水与码头桥](media/canal_road_repair_20261130/return.png)、[路面近景](media/canal_road_repair_20261130/frontier.png)、[实际界面](media/canal_road_repair_20261130/in_game.png)已目视检查。截图为程序灰盒，不代表正式美术或历史复原。引擎测试均正常退出，临时探针和日志保留在ignored目录，未引入运行依赖；实际试玩与布局美术验收待用户完成。水车史料与证据边界见[地图说明](YONGCHANG_MAP.md)。
 
+### 角色与建筑精灵图验证记录
+
+2026年11月30日，Godot 4.7.2 / Compatibility：ZCode 按用户提供的俯视手绘参考图，生成平民与守城士兵的四方向精灵图，以及突出炮台、城门、宗祠和三种村庄的程序化矢量素材。本轮只新增文件：`tools/bake_art_sprites.gd` 与 `tools/art/` 生成器、`assets/art/` 三类素材、`data/art/sprites.json`、美术查看室 `scenes/dev/art_lab.tscn`、检查 `tests/test_art_sprites.gd`，以及 `tools/check.ps1` 登记该检查的一行。没有修改玩法脚本、既有场景、地图或 F5 入口，素材也尚未接入游戏。规格与放置方式见[精灵图说明](ART_SPRITES.md)。
+
+本轮完整 `tools/check.ps1 -GodotPath <本机路径>` **1515项通过、0失败、退出0、21份检查stderr均空**，在原有820项上新增695项素材检查：每张精灵图可加载且尺寸符合清单；全部动画存在、帧数正确，每帧的图集区域指向自己那一列和那一行；48张素材的尺寸、锚点与多级贴图符合清单；四组城门的三层共用画布与锚点；查看室场景能在无头模式下搭出节点。`git diff --check`通过。
+
+原生OpenGL运行查看室并截取三张图：[人物](media/art_sprites_20261130/lab_characters.png)、[建筑与道具](media/art_sprites_20261130/lab_sprites.png)、[城门分层](media/art_sprites_20261130/lab_gates.png)。已目视检查：六种人物在25%缩放下轮廓清晰、脚底落在基准线上；建筑与道具按占地摆放；四组城门按“地面层在下、上层在上”叠放，开门状态下乡民和枪兵站在门洞里并被门楼正确遮挡。进程自行退出，无残留。
+
+逐张目视核对过全部6张精灵图与宗祠、城门、敌台、民居和三种村庄的成图，修正过手臂交叉、派生色值缺前缀、默认值合并顺序、瓦垄受光线出界、屋脊半径、茅草屋脊与草丛绘制顺序等问题。成品是扁平矢量风，与参考图的手绘水彩存在观感差距；动作帧只有首尾两帧；东西向房屋未单独制作。风格、角色比例、接入方式与盐业形制待用户和 A/B 验收。
+
 ## 发布检查
 
 赛事材料、AtomGit 对应版本、公开日志与最终锁定流程按 [提交清单](SUBMISSION.md) 执行；这里的工程导出检查只是其中一部分。代码或素材使用了 AI 时同步 [声明记录](../AI_AND_ASSET_DECLARATION.md)。
