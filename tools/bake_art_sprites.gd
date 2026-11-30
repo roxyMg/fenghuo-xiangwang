@@ -112,21 +112,27 @@ const SPRITES := {
 		"corner": true, "pad": Vector4.ZERO, "params": {"tile": "salt_pan"}},
 	"tile_salt_dry": {"folder": "props", "kind": "tile", "footprint": Vector2(32, 32),
 		"corner": true, "pad": Vector4.ZERO, "params": {"tile": "salt_dry"}},
+	"windmill": {"folder": "props", "kind": "windmill", "footprint": Vector2(40, 40),
+		"pad": Vector4(10, 46, 14, 8), "params": {}},
+	"fence_32": {"folder": "props", "kind": "fence", "footprint": Vector2(32, 10),
+		"pad": Vector4(6, 14, 8, 6), "params": {}},
 }
 
-const VEST_SPEAR := {"base": "#7a4733", "edge": "#a8674a", "stud": "#d2b06c", "sash": "#a8492f"}
-const VEST_BOW := {"base": "#5d5347", "edge": "#8a7a66", "stud": "#d2b06c", "sash": "#a8492f"}
+const VEST_SPEAR := {"base": "#3e434a", "edge": "#5d636b", "stud": "#9298a0", "sash": "#a8492f"}
+const VEST_SWORD := {"base": "#444a52", "edge": "#636a73", "stud": "#9298a0", "sash": "#872c1c"}
 
-# Civilians wear Ming commoner robes; defenders wear a felt cap, a lamellar vest and a red sash.
+# Civilians wear Ming commoner tunics and robes; defenders wear dark iron lamellar
+# with a red-plumed helmet, per the user's sprite-sheet reference.
 const CHARACTERS := {
-	"civilian_indigo": {"robe": "#5b6f93", "head": "topknot"},
-	"civilian_ochre": {"robe": "#b99a6b", "hem": "short", "sash": "#6e4a34", "head": "wrap"},
-	"civilian_straw": {"robe": "#8d9088", "head": "straw_hat", "gear": "hoe"},
-	"civilian_porter": {"robe": "#a58f74", "hem": "short", "sash": "#5f6f57", "gear": "pole"},
-	"soldier_spearman": {"robe": "#d9ceb5", "hem": "short", "trousers": "#454b54",
+	"civilian_indigo": {"robe": "#5d6c8c", "head": "topknot"},
+	"civilian_ochre": {"robe": "#b39c72", "hem": "short", "sash": "#6e4a34", "head": "wrap",
+		"head_colour": "#d4d0c4", "head_colour_dark": "#a8a496"},
+	"civilian_straw": {"robe": "#a08f70", "head": "straw_hat", "gear": "hoe"},
+	"civilian_porter": {"robe": "#b5a586", "hem": "short", "sash": "#5f6f57", "gear": "pole"},
+	"soldier_spearman": {"robe": "#4a4e55", "hem": "short", "trousers": "#3a3e44",
 		"head": "helmet", "gear": "spear", "vest": VEST_SPEAR},
-	"soldier_archer": {"robe": "#c9c3ad", "hem": "short", "trousers": "#3f4650",
-		"head": "helmet_dark", "gear": "bow", "quiver": true, "vest": VEST_BOW},
+	"soldier_swordsman": {"robe": "#444850", "hem": "short", "trousers": "#3a3e44",
+		"head": "helmet", "gear": "sword", "vest": VEST_SWORD},
 }
 
 
@@ -275,6 +281,10 @@ func _draw_sprite(c: SvgCanvas, kind: String, footprint: Vector2, params: Dictio
 			prop.fish_rack(c, rng)
 		"baskets":
 			prop.baskets(c, rng)
+		"windmill":
+			prop.windmill(c, rng)
+		"fence":
+			prop.fence(c, rng)
 		"tile":
 			prop.draw_tile(c, params.tile, Vector2(-footprint.x * 0.5, -footprint.y), rng)
 		_:

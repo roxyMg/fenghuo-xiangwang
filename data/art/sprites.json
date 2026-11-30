@@ -67,11 +67,11 @@
       "civilian_straw": {
         "sheet": "res://assets/art/actors/civilian_straw_sheet.png"
       },
-      "soldier_archer": {
-        "sheet": "res://assets/art/actors/soldier_archer_sheet.png"
-      },
       "soldier_spearman": {
         "sheet": "res://assets/art/actors/soldier_spearman_sheet.png"
+      },
+      "soldier_swordsman": {
+        "sheet": "res://assets/art/actors/soldier_swordsman_sheet.png"
       }
     }
   },
@@ -210,6 +210,21 @@
       "size": [
         416.0,
         184.0
+      ]
+    },
+    "fence_32": {
+      "anchor": [
+        88.0,
+        96.0
+      ],
+      "footprint": [
+        32.0,
+        10.0
+      ],
+      "path": "res://assets/art/props/fence_32.png",
+      "size": [
+        184.0,
+        120.0
       ]
     },
     "fish_rack": {
@@ -795,6 +810,21 @@
       "size": [
         624.0,
         368.0
+      ]
+    },
+    "windmill": {
+      "anchor": [
+        120.0,
+        344.0
+      ],
+      "footprint": [
+        40.0,
+        40.0
+      ],
+      "path": "res://assets/art/props/windmill.png",
+      "size": [
+        256.0,
+        376.0
       ]
     }
   }

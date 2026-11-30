@@ -5,45 +5,45 @@ extends RefCounted
 
 const SvgCanvas := preload("res://tools/art/svg_canvas.gd")
 
-const INK := "#3a342e"
-const OUTLINE := 0.95
+const INK := "#332d27"
+const OUTLINE := 1.15
 const DETAIL := 0.5
 
-const ROOF := "#6a7078"
-const ROOF_LIGHT := "#8d939b"
-const ROOF_DARK := "#4d535a"
-const ROOF_BACK := "#5a6067"
-const ROOF_RIDGE := "#393e44"
-const PLASTER := "#e9e3d3"
-const PLASTER_LIGHT := "#f4efe2"
-const PLASTER_SHADE := "#cfc7b3"
-const TIMBER := "#5c4532"
-const TIMBER_LIGHT := "#8b6c4e"
-const DOOR := "#5a4030"
-const PAPER := "#eadfc4"
-const STONE := "#b6ae9b"
-const STONE_LIGHT := "#d0c8b3"
-const STONE_DARK := "#8c8574"
-const STONE_LINE := "#7a7465"
-const WALL_TOP := "#a3a390"
-const WALL_TOP_LIGHT := "#bcb9a2"
-const WALL_FACE := "#8b8d7c"
-const WALL_FACE_LIGHT := "#a1a28f"
-const WALL_FACE_DARK := "#6c6f60"
-const STRAW := "#cfb57b"
-const STRAW_LIGHT := "#e4cf98"
-const STRAW_DARK := "#a0844f"
-const MUD := "#c4b28b"
-const MUD_SHADE := "#a5906a"
+const ROOF := "#3e454f"
+const ROOF_LIGHT := "#5b636e"
+const ROOF_DARK := "#2b313a"
+const ROOF_BACK := "#343b44"
+const ROOF_RIDGE := "#1e232a"
+const PLASTER := "#ebdab6"
+const PLASTER_LIGHT := "#f6e9c9"
+const PLASTER_SHADE := "#cfba8f"
+const TIMBER := "#5e442e"
+const TIMBER_LIGHT := "#8a684a"
+const DOOR := "#4e3728"
+const PAPER := "#f1e6cb"
+const STONE := "#a9a190"
+const STONE_LIGHT := "#cfc7b4"
+const STONE_DARK := "#7d7663"
+const STONE_LINE := "#6d675a"
+const WALL_TOP := "#b5b19c"
+const WALL_TOP_LIGHT := "#ccc8b1"
+const WALL_FACE := "#908d7c"
+const WALL_FACE_LIGHT := "#a6a390"
+const WALL_FACE_DARK := "#6b6e5f"
+const STRAW := "#d2b46e"
+const STRAW_LIGHT := "#e9d59c"
+const STRAW_DARK := "#a3854c"
+const MUD := "#c9b58c"
+const MUD_SHADE := "#a99467"
 const WOOD := "#7b5c40"
 const WOOD_DARK := "#58402c"
 const WOOD_LIGHT := "#a08060"
-const LACQUER := "#8e4632"
-const LACQUER_LIGHT := "#a85a42"
+const LACQUER := "#a63e2a"
+const LACQUER_LIGHT := "#c35a3c"
 const AWNING := "#e6dcc4"
 const AWNING_SHADE := "#c2b598"
-const FLAG_RED := "#a8492f"
-const FLAG_RED_LIGHT := "#c5654a"
+const FLAG_RED := "#b5432e"
+const FLAG_RED_LIGHT := "#d06a4b"
 const IRON := "#5f6368"
 
 const DEFAULT_HOUSE := {
@@ -98,6 +98,11 @@ func house(c: SvgCanvas, size: Vector2, style: Dictionary, rng: RandomNumberGene
 		c.hand_line(ridge_a, ridge_b, INK, 4.4, rng, 0.12)
 		c.hand_line(ridge_a, ridge_b, ROOF_RIDGE, 2.8, rng, 0.12)
 		c.line(ridge_a + Vector2(0.8, -0.9), ridge_b - Vector2(0.8, -0.9), ROOF_LIGHT, 0.7, 0.6)
+		# Segmented ridge caps along the main ridge, as on the reference roofs.
+		var caps := maxi(1, int((ridge_b.x - ridge_a.x) / 13.0))
+		for i in range(caps):
+			var cap_x: float = ridge_a.x + (ridge_b.x - ridge_a.x) * (float(i) + 0.5) / float(caps)
+			c.box(Vector2(cap_x, y_ridge - 0.4), 5.2, 3.8, ROOF_DARK, INK, 0.4)
 		c.box(ridge_a, 3.6, 3.8, ROOF_DARK, INK, DETAIL)
 		c.box(ridge_b, 3.6, 3.8, ROOF_DARK, INK, DETAIL)
 		if s.horns:
@@ -248,7 +253,7 @@ func _colonnade(c: SvgCanvas, x0: float, x1: float, top: float, bottom: float) -
 		if i < columns - 1:
 			var px := x + 1.6
 			var pw := gap - 3.2
-			c.rect(px, top + 9.6, pw, bottom - top - 11.8, "#6b3324", INK, 0.55)
+			c.rect(px, top + 9.6, pw, bottom - top - 11.8, "#953a24", INK, 0.55)
 			for k in range(1, 3):
 				var lx := px + pw * float(k) / 3.0
 				c.line(Vector2(lx, top + 10.2), Vector2(lx, bottom - 5.6), LACQUER_LIGHT, 0.4, 0.85)
@@ -384,27 +389,50 @@ func _merlons_along_y(c: SvgCanvas, x: float, y_from: float, y_to: float) -> voi
 
 
 func bastion(c: SvgCanvas, size: float, rng: RandomNumberGenerator) -> void:
-	# A square platform jutting from the wall: battered stone base, wall walk, merlons and a fixed crossbow.
-	var h := 30.0
+	# Watchtower bastion in the reference's look: battered stone base, an open stone deck,
+	# a tall timber upper storey with cream panels and a red lattice, a tiled hip roof, and
+	# the fixed crossbow on the front deck.
+	var base := 20.0
+	var upper := 26.0
+	var rise := 10.0
+	var over := 6.0
 	var x0 := -size * 0.5
 	var x1 := size * 0.5
 	c.soft_shadow(PackedVector2Array([Vector2(x0, -size), Vector2(x1, -size), Vector2(x1, 0), Vector2(x0, 0)]),
-		Vector2(8, 8), 0.28)
-	_stone_face(c, PackedVector2Array([Vector2(x1 - 3.0, -size - h), Vector2(x1 - 3.0, -h),
-		Vector2(x1, 0), Vector2(x1, -size)]), rng, false)
-	_stone_face(c, PackedVector2Array([Vector2(x0 - 3.0, -h), Vector2(x1 - 3.0, -h),
-		Vector2(x1, 0), Vector2(x0, 0)]), rng, true)
+		Vector2(9, 9), 0.28)
+	_stone_face(c, PackedVector2Array([Vector2(x1 - 3.0, -size - base), Vector2(x1 - 3.0, -base),
+		Vector2(x1, 0), Vector2(x1, -size)]), rng, false, 5.0)
+	_stone_face(c, PackedVector2Array([Vector2(x0 - 3.0, -base), Vector2(x1 - 3.0, -base),
+		Vector2(x1, 0), Vector2(x0, 0)]), rng, true, 5.0)
 	c.polygon(PackedVector2Array([Vector2(x0 - 3.6, -4.6), Vector2(x1 + 0.6, -4.6),
 		Vector2(x1 + 1.4, 0), Vector2(x0 - 1.4, 0)]), WALL_FACE_DARK, INK, 0.6)
-	var top := Rect2(x0 - 3.0, -size - h, size, size)
-	_walkway(c, top, rng)
-	_ballista(c, Vector2(top.get_center().x, top.position.y + size * 0.6))
-	_bolt_bundle(c, Vector2(top.get_center().x - 14.0, top.position.y + size * 0.4))
-	_banner(c, Vector2(top.get_center().x + 16.0, top.position.y + size * 0.3), 30.0, rng)
-	_merlons(c, top.position.x, top.end.x, top.end.y)
-	_merlons_along_y(c, top.position.x, top.position.y, top.end.y - 4.0)
-	_merlons_along_y(c, top.end.x - 4.6, top.position.y, top.end.y - 4.0)
-	c.rect(top.position.x, top.position.y, top.size.x, 4.6, WALL_TOP_LIGHT, INK, 0.45)
+	var deck := Rect2(x0 - 3.0, -size - base, size + 3.0, size)
+	_walkway(c, deck, rng)
+	var storey := Rect2(x0 + 6.0, deck.position.y, size - 12.0, size * 0.42)
+	# The south facade hangs from the storey's front edge, so the roof leaves a visible band.
+	var facade_y: float = storey.end.y - upper
+	c.rect(storey.position.x, facade_y, storey.size.x, upper, PLASTER, INK, 0.8)
+	c.rect(storey.position.x + 4.5, facade_y + 3.0, storey.size.x - 9.0,
+		upper - 6.0, LACQUER, INK, 0.5)
+	c.rect(storey.position.x + 6.0, facade_y + 4.6, storey.size.x - 12.0,
+		upper - 9.2, PAPER, "", 0.0, 0.9)
+	var bands := maxi(1, int((storey.size.x - 12.0) / 6.0))
+	for i in range(1, bands):
+		var lx: float = storey.position.x + 6.0 + (storey.size.x - 12.0) * float(i) / float(bands)
+		c.line(Vector2(lx, facade_y + 4.6), Vector2(lx, facade_y + upper - 4.6),
+			LACQUER_LIGHT, 0.45, 0.9)
+	for px in [storey.position.x + 0.6, storey.end.x - 3.0]:
+		c.rect(px, facade_y, 2.4, upper, TIMBER, INK, 0.5)
+	# Side parapets first; the roof overlaps their back halves.
+	_merlons_along_y(c, deck.position.x, deck.position.y, deck.end.y - 4.0)
+	_merlons_along_y(c, deck.end.x - 4.6, deck.position.y, deck.end.y - 4.0)
+	var ridge := deck.position.y - upper + storey.size.y * 0.5 - rise
+	_roof_pair(c, storey.get_center().x - 1.5, storey.size.x * 0.5, over, 0.0,
+		deck.position.y - upper - over, ridge, storey.end.y - upper + over, rng)
+	_ballista(c, Vector2(deck.get_center().x, -base - size * 0.30))
+	_bolt_bundle(c, Vector2(deck.get_center().x - 15.0, -base - size * 0.44))
+	_banner(c, Vector2(deck.end.x - 10.0, -base - 5.0), 30.0, rng)
+	_merlons(c, deck.position.x, deck.end.x, deck.end.y)
 
 
 func _ballista(c: SvgCanvas, at: Vector2) -> void:
@@ -503,7 +531,7 @@ func gate(c: SvgCanvas, size: Vector2, orientation: String, layer: String, state
 
 func _passage_front(c: SvgCanvas, r: Rect2, state: String) -> void:
 	if state == "closed":
-		c.rect(r.position.x, r.position.y, r.size.x, r.size.y, "#56392a", INK, 0.7)
+		c.rect(r.position.x, r.position.y, r.size.x, r.size.y, "#6b3a28", INK, 0.7)
 		c.rect(r.position.x + 1.5, r.position.y + 1.5, r.size.x - 3.0, r.size.y - 2.2, "none",
 			WOOD_LIGHT, 0.5)
 		var seam := r.get_center().x
@@ -527,7 +555,7 @@ func _passage_front(c: SvgCanvas, r: Rect2, state: String) -> void:
 				0.4, 0.3 + 0.12 * t)
 		for side: float in [-1.0, 1.0]:
 			var x := r.position.x if side < 0.0 else r.end.x - 3.2
-			c.rect(x, r.position.y, 3.2, r.size.y, "#56392a", INK, 0.5)
+			c.rect(x, r.position.y, 3.2, r.size.y, "#6b3a28", INK, 0.5)
 			c.line(Vector2(x + 1.6, r.position.y + 0.8), Vector2(x + 1.6, r.end.y - 0.8),
 				WOOD_LIGHT, 0.4, 0.8)
 	c.rect(r.position.x, r.end.y - 1.2, r.size.x, 1.2, STONE_LIGHT, INK, 0.4)
@@ -546,7 +574,7 @@ func _passage_plan(c: SvgCanvas, r: Rect2, state: String, along_x: bool) -> void
 		# Closed leaves seen from above: a bar at the outer end of the passage.
 		var bar := Rect2(r.end.x - 5.0, r.position.y + 1.0, 4.0, r.size.y - 2.0) if along_x \
 			else Rect2(r.position.x + 1.0, r.position.y + 1.0, r.size.x - 2.0, 4.0)
-		c.rect(bar.position.x, bar.position.y, bar.size.x, bar.size.y, "#56392a", INK, 0.5)
+		c.rect(bar.position.x, bar.position.y, bar.size.x, bar.size.y, "#6b3a28", INK, 0.5)
 		for i in range(5):
 			var t := (float(i) + 0.5) / 5.0
 			var at := bar.position + Vector2(bar.size.x * t, bar.size.y * 0.5) if along_x \
@@ -554,11 +582,11 @@ func _passage_plan(c: SvgCanvas, r: Rect2, state: String, along_x: bool) -> void
 			c.circle(at, 0.6, "#c9a95c", "", 0.0, 0.9)
 	else:
 		if along_x:
-			c.rect(r.position.x, r.position.y + 0.8, r.size.x, 2.4, "#56392a", INK, 0.4)
-			c.rect(r.position.x, r.end.y - 3.2, r.size.x, 2.4, "#56392a", INK, 0.4)
+			c.rect(r.position.x, r.position.y + 0.8, r.size.x, 2.4, "#6b3a28", INK, 0.4)
+			c.rect(r.position.x, r.end.y - 3.2, r.size.x, 2.4, "#6b3a28", INK, 0.4)
 		else:
-			c.rect(r.position.x + 0.8, r.position.y, 2.4, r.size.y, "#56392a", INK, 0.4)
-			c.rect(r.end.x - 3.2, r.position.y, 2.4, r.size.y, "#56392a", INK, 0.4)
+			c.rect(r.position.x + 0.8, r.position.y, 2.4, r.size.y, "#6b3a28", INK, 0.4)
+			c.rect(r.end.x - 3.2, r.position.y, 2.4, r.size.y, "#6b3a28", INK, 0.4)
 	c.stroke_path(SvgCanvas.polygon_path(SvgCanvas.rect_points(r.position.x, r.position.y,
 		r.size.x, r.size.y)), INK, 0.7)
 
@@ -625,7 +653,7 @@ func _tower_facade(c: SvgCanvas, r: Rect2) -> void:
 	var gap := r.size.x / float(panels)
 	for i in range(panels):
 		var x := r.position.x + gap * float(i)
-		c.rect(x + 2.2, r.position.y + 1.2, gap - 4.4, r.size.y - 6.2, "#6b3324", INK, 0.5)
+		c.rect(x + 2.2, r.position.y + 1.2, gap - 4.4, r.size.y - 6.2, "#953a24", INK, 0.5)
 		for k in range(1, 4):
 			var lx := x + 2.2 + (gap - 4.4) * float(k) / 4.0
 			c.line(Vector2(lx, r.position.y + 1.8), Vector2(lx, r.end.y - 5.6), LACQUER_LIGHT, 0.4, 0.85)
@@ -642,7 +670,7 @@ func _tower_facade(c: SvgCanvas, r: Rect2) -> void:
 
 func _tower_end(c: SvgCanvas, r: Rect2) -> void:
 	c.rect(r.position.x, r.position.y, r.size.x, r.size.y, LACQUER, INK, 0.8)
-	c.rect(r.position.x + 3.0, r.position.y + 1.4, r.size.x - 6.0, r.size.y - 6.2, "#6b3324", INK, 0.5)
+	c.rect(r.position.x + 3.0, r.position.y + 1.4, r.size.x - 6.0, r.size.y - 6.2, "#953a24", INK, 0.5)
 	for k in range(1, 4):
 		var lx := r.position.x + 3.0 + (r.size.x - 6.0) * float(k) / 4.0
 		c.line(Vector2(lx, r.position.y + 2.0), Vector2(lx, r.end.y - 5.4), LACQUER_LIGHT, 0.4, 0.85)

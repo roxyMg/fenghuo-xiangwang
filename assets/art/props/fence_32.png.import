@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bb7btb8ol2hls"
-path="res://.godot/imported/soldier_archer_sheet.png-81a96c2c85ffe96dfa6984d510c3f947.ctex"
+uid="uid://ddr6cbt3avdnw"
+path="res://.godot/imported/fence_32.png-0ec461b73152fa865f2419b47f7645fb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/actors/soldier_archer_sheet.png"
-dest_files=["res://.godot/imported/soldier_archer_sheet.png-81a96c2c85ffe96dfa6984d510c3f947.ctex"]
+source_file="res://assets/art/props/fence_32.png"
+dest_files=["res://.godot/imported/fence_32.png-0ec461b73152fa865f2419b47f7645fb.ctex"]
 
 [params]
 

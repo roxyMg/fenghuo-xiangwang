@@ -5,36 +5,36 @@ extends RefCounted
 const SvgCanvas := preload("res://tools/art/svg_canvas.gd")
 const BuildingArtist := preload("res://tools/art/building_artist.gd")
 
-const INK := "#3a342e"
-const EARTH := "#cdbb95"
-const EARTH_LIGHT := "#ddcda9"
-const EARTH_DARK := "#a89672"
-const LANE := "#d9caa6"
-const GRASS := "#a9ad6c"
-const GRASS_DARK := "#7f8b4c"
-const GRASS_LIGHT := "#c8ca80"
-const LEAF := "#9da45c"
-const LEAF_DARK := "#6a7c42"
-const LEAF_LIGHT := "#c4c87c"
-const PINE := "#4f6a3e"
-const PINE_DARK := "#3b5230"
-const TRUNK := "#6b5742"
-const STRAW := "#cfb57b"
-const STRAW_LIGHT := "#e4cf98"
-const STRAW_DARK := "#a0844f"
+const INK := "#332d27"
+const EARTH := "#d0bc92"
+const EARTH_LIGHT := "#e0d1ab"
+const EARTH_DARK := "#a5916a"
+const LANE := "#ddcfa9"
+const GRASS := "#9aa25c"
+const GRASS_DARK := "#6e7c42"
+const GRASS_LIGHT := "#c1c47c"
+const LEAF := "#a3a75e"
+const LEAF_DARK := "#5f7038"
+const LEAF_LIGHT := "#c9cc7e"
+const PINE := "#44603a"
+const PINE_DARK := "#33492c"
+const TRUNK := "#66523e"
+const STRAW := "#d2b46e"
+const STRAW_LIGHT := "#e9d59c"
+const STRAW_DARK := "#a3854c"
 const WATER := "#7ea8a3"
-const WATER_LIGHT := "#b0ccc4"
-const WATER_DARK := "#5d8a88"
-const SALT := "#efebe0"
-const SALT_SHADE := "#d2ccbd"
+const WATER_LIGHT := "#b3cdc5"
+const WATER_DARK := "#59867f"
+const SALT := "#f1ede2"
+const SALT_SHADE := "#d4cdbc"
 const WOOD := "#7b5c40"
 const WOOD_DARK := "#58402c"
 const WOOD_LIGHT := "#a08060"
 const ROPE := "#b9a26f"
 const NET := "#e2dac2"
 const FISH := "#9aa7ad"
-const BASKET := "#c9a86a"
-const BASKET_DARK := "#9c7b45"
+const BASKET := "#c39c5c"
+const BASKET_DARK := "#92703c"
 
 
 # ---------------------------------------------------------------- vegetation and small props
@@ -216,9 +216,41 @@ func baskets(c: SvgCanvas, rng: RandomNumberGenerator) -> void:
 	c.ground_shadow(Vector2(1, 0), 9.0, 3.0, 0.25)
 	for at in [Vector2(-3.5, -5.5), Vector2(4.5, -9.0)]:
 		c.ellipse(at, 5.0, 3.7, BASKET, INK, 0.6)
-		c.ellipse(at + Vector2(0, -0.6), 3.6, 2.3, "#ddc089", BASKET_DARK, 0.5)
+		c.ellipse(at + Vector2(0, -0.6), 3.6, 2.3, "#dcb878", BASKET_DARK, 0.5)
 		c.stroke_path("M%s %s q3.4 2.2 6.8 0" % [SvgCanvas.num(at.x - 3.4), SvgCanvas.num(at.y + 0.6)],
 			BASKET_DARK, 0.45, 0.7)
+
+
+func windmill(c: SvgCanvas, rng: RandomNumberGenerator) -> void:
+	# Footprint 40x40: sail windmill driving a chain pump, after the reference salt village.
+	c.ground_shadow(Vector2(3, 0), 18.0, 6.0, 0.28)
+	c.outlined_line(Vector2(-13, 0), Vector2(-2, -36), WOOD, 2.6)
+	c.outlined_line(Vector2(13, 0), Vector2(2, -36), WOOD, 2.6)
+	c.outlined_line(Vector2(-9, -16), Vector2(9, -16), WOOD_DARK, 1.4)
+	c.outlined_line(Vector2(-6, -28), Vector2(6, -28), WOOD_DARK, 1.2)
+	var hub := Vector2(0, -38)
+	c.circle(hub, 2.6, WOOD_DARK, INK, 0.6)
+	for i in range(4):
+		var angle := TAU * float(i) / 4.0 + 0.4
+		var direction := Vector2(cos(angle), sin(angle))
+		var across := direction.orthogonal()
+		var tip := hub + direction * 24.0
+		c.polygon(PackedVector2Array([hub + direction * 3.0 + across * 1.0,
+			tip + across * 5.2, tip - across * 0.6, hub + direction * 3.0 - across * 1.0]),
+			"#e9dfc6", INK, 0.55, 0.94)
+		c.line(hub + direction * 3.0, tip, WOOD_DARK, 1.0)
+		c.line(hub + direction * 14.0 + across * 3.4, hub + direction * 14.0 - across * 0.8, WOOD_DARK, 0.5)
+	c.rect(-9.0, -4.5, 18.0, 4.5, WOOD_LIGHT, INK, 0.5)
+	c.rect(-8.0, -3.6, 16.0, 1.8, "#8fb5ae", "", 0.0, 0.9)
+
+
+func fence(c: SvgCanvas, rng: RandomNumberGenerator) -> void:
+	# Footprint 32x10: wood post-and-rail fence running east-west.
+	c.ground_shadow(Vector2(1, 0), 17.0, 3.0, 0.2)
+	for x in [-14.0, 0.0, 14.0]:
+		c.outlined_line(Vector2(x, -1.0), Vector2(x, -12.0), WOOD_DARK, 1.7)
+	c.hand_line(Vector2(-17, -9.5), Vector2(17, -9.5), WOOD, 1.4, rng, 0.15)
+	c.hand_line(Vector2(-17, -5.0), Vector2(17, -5.0), WOOD, 1.2, rng, 0.15)
 
 
 # ---------------------------------------------------------------- ground tiles
@@ -228,12 +260,12 @@ func draw_tile(c: SvgCanvas, kind: String, at: Vector2, rng: RandomNumberGenerat
 	match kind:
 		"paddy_flooded":
 			c.rect(at.x, at.y, 32.0, 32.0, c.linear_gradient(Vector2(0, 0), Vector2(1, 1), [
-				[0.0, WATER_LIGHT, 1.0], [0.5, WATER, 1.0], [1.0, WATER_DARK, 1.0]]))
+				[0.0, "#c4ddd4", 1.0], [0.5, "#9fc3b6", 1.0], [1.0, "#84a89c", 1.0]]))
 			c.stroke_path("M%s %s q4 -1.2 8 0 t8 0" % [SvgCanvas.num(at.x + 3), SvgCanvas.num(at.y + 24)],
-				WATER_LIGHT, 0.5, 0.7)
-			_rows(c, at, [LEAF_DARK, LEAF], 5, 3)
+				"#d8e9e2", 0.5, 0.7)
+			_rows(c, at, ["#5f9440", "#79ad4e"], 5, 3)
 		"paddy_green":
-			c.rect(at.x, at.y, 32.0, 32.0, "#8fa657")
+			c.rect(at.x, at.y, 32.0, 32.0, "#7fa84e")
 			_rows(c, at, [LEAF_DARK, LEAF, LEAF_LIGHT], 5, 3)
 		"paddy_gold":
 			c.rect(at.x, at.y, 32.0, 32.0, "#c9b46a")
@@ -243,9 +275,9 @@ func draw_tile(c: SvgCanvas, kind: String, at: Vector2, rng: RandomNumberGenerat
 			_rows(c, at, ["#6f9640", "#8fb553"], 4, 3)
 		"salt_pan":
 			c.rect(at.x, at.y, 32.0, 32.0, c.linear_gradient(Vector2(0, 0), Vector2(1, 1), [
-				[0.0, "#c6dad6", 1.0], [1.0, "#9fc0bb", 1.0]]))
+				[0.0, "#d5e8e1", 1.0], [1.0, "#a9cdc2", 1.0]]))
 			c.stroke_path("M%s %s q4 -1 8 0 t8 0 t8 0" % [SvgCanvas.num(at.x + 4), SvgCanvas.num(at.y + 11)],
-				"#e9f1ee", 0.6, 0.8)
+				"#eef4f1", 0.6, 0.8)
 			c.hand_line(Vector2(at.x + 2, at.y + 28), Vector2(at.x + 30, at.y + 28), "#f4f1e8", 1.6, rng, 0.5, 0.9)
 		"salt_dry":
 			c.rect(at.x, at.y, 32.0, 32.0, c.linear_gradient(Vector2(0, 0), Vector2(1, 1), [
@@ -280,6 +312,8 @@ func village(c: SvgCanvas, kind: String, footprint: Vector2, building: BuildingA
 		_place(c, Vector2(-44, -80), func() -> void: haystack(c, rng))
 		_place(c, Vector2(-18, -90), func() -> void: haystack(c, rng))
 		_place(c, Vector2(40, -84), func() -> void: straw_rack(c, rng))
+		_place(c, Vector2(44, -56), func() -> void: fence(c, rng))
+		_place(c, Vector2(84, -56), func() -> void: fence(c, rng))
 		_place(c, Vector2(150, -64), func() -> void: tree(c, 58.0, "broadleaf", rng))
 		_place(c, Vector2(-152, -124), func() -> void: tree(c, 50.0, "bamboo", rng))
 	elif kind == "fisher":
@@ -296,6 +330,8 @@ func village(c: SvgCanvas, kind: String, footprint: Vector2, building: BuildingA
 		_place(c, Vector2(-112, -66), func() -> void: net_rack(c, rng))
 		_place(c, Vector2(132, -98), func() -> void: fish_rack(c, rng))
 		_place(c, Vector2(40, -84), func() -> void: baskets(c, rng))
+		_place(c, Vector2(24, -102), func() -> void: fence(c, rng))
+		_place(c, Vector2(62, -102), func() -> void: fence(c, rng))
 		_place(c, Vector2(-158, -126), func() -> void: tree(c, 60.0, "willow", rng))
 		_place(c, Vector2(150, -150), func() -> void: tree(c, 52.0, "broadleaf", rng))
 	else:
@@ -308,6 +344,7 @@ func village(c: SvgCanvas, kind: String, footprint: Vector2, building: BuildingA
 		_place(c, Vector2(-24, -84), func() -> void: salt_stack(c, rng))
 		_place(c, Vector2(22, -76), func() -> void: salt_stack(c, rng))
 		_place(c, Vector2(62, -98), func() -> void: baskets(c, rng))
+		_place(c, Vector2(148, -148), func() -> void: windmill(c, rng))
 		_place(c, Vector2(152, -70), func() -> void: tree(c, 50.0, "broadleaf", rng))
 		_place(c, Vector2(-156, -140), func() -> void: tree(c, 44.0, "broadleaf", rng))
 

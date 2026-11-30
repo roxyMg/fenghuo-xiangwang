@@ -4,40 +4,41 @@ extends RefCounted
 
 const SvgCanvas := preload("res://tools/art/svg_canvas.gd")
 
-const INK := "#3a342e"
-const SKIN := "#e7c9a5"
-const SKIN_LIGHT := "#f4dfbd"
-const SKIN_SHADE := "#cda27b"
-const HAIR := "#2d2825"
-const HAIR_SHEEN := "#574d46"
-const SHOE := "#2a2724"
-const SHOE_FAR := "#3f3934"
-const STRAW := "#cfb57b"
-const STRAW_LIGHT := "#e3cd96"
-const STRAW_DARK := "#a58a55"
-const RED := "#a8492f"
-const RED_DARK := "#7f3422"
-const RED_LIGHT := "#c5654a"
-const STEEL := "#d9dcde"
-const WOOD_LIGHT := "#b08e62"
-const WOOD_DARK := "#5c4532"
-const BASKET := "#c9a86a"
-const BASKET_LIGHT := "#ddc089"
-const BASKET_DARK := "#9c7b45"
+const INK := "#332d27"
+const SKIN := "#e9cda8"
+const SKIN_LIGHT := "#f6e2c2"
+const SKIN_SHADE := "#d0a97e"
+const HAIR := "#26221f"
+const HAIR_SHEEN := "#4e463f"
+const SHOE := "#28241f"
+const SHOE_FAR := "#3c362f"
+const STRAW := "#d2b46e"
+const STRAW_LIGHT := "#e9d59c"
+const STRAW_DARK := "#a3854c"
+const RED := "#b5432e"
+const RED_DARK := "#872c1c"
+const RED_LIGHT := "#d06a4b"
+const STEEL := "#d5d8db"
+const IRON := "#4a4f56"
+const IRON_DARK := "#33373d"
+const IRON_LIGHT := "#6d737b"
+const WOOD_LIGHT := "#8a684a"
+const WOOD_DARK := "#4e3a29"
+const BASKET := "#c39c5c"
+const BASKET_LIGHT := "#d9b878"
+const BASKET_DARK := "#92703c"
 const TIE := "#7d3327"
-const BOWSTRING := "#efe8d4"
-const FLETCHING := "#efe8d4"
-const BRASS := "#d8c27c"
+const BRASS := "#d0b56e"
 
-const HEAD_Y := -28.7
-const HEAD_RADIUS := 6.45
-const SHOULDER_Y := -22.4
+const HEAD_Y := -29.8
+const HEAD_RADIUS := 5.85
+const SHOULDER_Y := -23.4
 const WALK_STRIDES := [1.0, 0.0, -1.0, 0.0]
 const WALK_BOB := [0.0, -0.7, 0.0, -0.7]
 
 const DEFAULTS := {
-	"hem": "long", "head": "topknot", "gear": "none", "collar": "#ece5d3",
-	"trousers": "#4f4a44", "load": "#9da45c",
+	"hem": "long", "head": "topknot", "gear": "none", "collar": "#e5dcc6",
+	"trousers": "#453b31", "load": "#9da45c",
 	"head_colour": "#3f4a5c", "head_colour_dark": "#2c3543",
 }
 
@@ -74,12 +75,10 @@ func _frontal(c: SvgCanvas, o: Dictionary, away: bool, p: Dictionary,
 	var side := 1.0 if away else -1.0
 	var hands := _frontal_hands(o, fy, by, stride, p, side)
 	_shadow(c)
-	if o.get("quiver", false):
-		_quiver_frontal(c, away, by, side)
-	if o.gear == "bow" and int(p.action) > 0 and fy < 0.0:
-		_bow_away(c, by, p, true)
 	if o.gear == "pole":
 		_pole_frontal(c, by, stride, true, side, o.load)
+	if o.gear == "sword":
+		_scabbard_frontal(c, side, by)
 	_foot(c, Vector2(-3.4, -0.9 + fy * (2.4 * maxf(stride, 0.0) - 1.4 * maxf(-stride, 0.0))), true)
 	_foot(c, Vector2(3.4, -0.9 + fy * (2.4 * maxf(-stride, 0.0) - 1.4 * maxf(stride, 0.0))), true)
 	if short_robe:
@@ -103,9 +102,8 @@ func _frontal(c: SvgCanvas, o: Dictionary, away: bool, p: Dictionary,
 	match o.gear:
 		"spear":
 			_spear_frontal(c, fy, by, p, side)
-		"bow":
-			if fy > 0.0 or int(p.action) == 0:
-				_bow_front(c, by, p, side)
+		"sword":
+			_dao_frontal(c, side, by, p)
 		"hoe":
 			_hoe_frontal(c, side, by, p)
 	if o.gear == "pole":
@@ -113,8 +111,6 @@ func _frontal(c: SvgCanvas, o: Dictionary, away: bool, p: Dictionary,
 	if hands.arms:
 		c.circle(hands.l, 1.6, SKIN, INK, 0.5)
 		c.circle(hands.r, 1.6, SKIN, INK, 0.5)
-	if o.gear == "bow" and int(p.action) > 0 and fy < 0.0:
-		_bow_away(c, by, p, false)
 	_head_frontal(c, o, away, by, rng)
 
 
@@ -127,8 +123,6 @@ func _profile(c: SvgCanvas, o: Dictionary, fx: float, p: Dictionary,
 	var top := SHOULDER_Y + by
 	var hands := _profile_hands(o, fx, by, stride, p)
 	_shadow(c)
-	if o.get("quiver", false):
-		_quiver_profile(c, fx, by)
 	var reach := 3.6 * absf(stride)
 	_foot(c, Vector2(fx * reach, -0.7), true)
 	_foot(c, Vector2(-fx * reach, -1.6), false)
@@ -150,8 +144,8 @@ func _profile(c: SvgCanvas, o: Dictionary, fx: float, p: Dictionary,
 	match o.gear:
 		"spear":
 			_spear_profile(c, fx, by, p)
-		"bow":
-			_bow_profile(c, fx, by, p)
+		"sword":
+			_dao_profile(c, fx, by, p)
 		"hoe":
 			_hoe_profile(c, fx, by, p)
 		"pole":
@@ -250,18 +244,18 @@ func _skin_gradient(c: SvgCanvas) -> String:
 
 
 func _face_frontal(c: SvgCanvas, by: float) -> void:
-	for x in [-2.3, 2.3]:
-		c.ellipse(Vector2(x, -28.2 + by), 0.72, 1.05, INK)
-		c.line(Vector2(x - 0.9, -30.0 + by), Vector2(x + 0.9, -30.2 + by), INK, 0.5, 0.75)
-	c.line(Vector2(-0.9, -24.9 + by), Vector2(0.9, -24.9 + by), INK, 0.55, 0.75)
+	for x in [-2.2, 2.2]:
+		c.ellipse(Vector2(x, HEAD_Y + 0.5 + by), 0.68, 1.0, INK)
+		c.line(Vector2(x - 0.85, HEAD_Y - 1.3 + by), Vector2(x + 0.85, HEAD_Y - 1.5 + by), INK, 0.5, 0.75)
+	c.line(Vector2(-0.9, HEAD_Y + 4.9 + by), Vector2(0.9, HEAD_Y + 4.9 + by), INK, 0.55, 0.75)
 
 
 func _face_profile(c: SvgCanvas, fx: float, by: float) -> void:
-	c.ellipse(Vector2(fx * 3.4, -28.3 + by), 0.72, 1.05, INK)
-	c.line(Vector2(fx * 2.2, -30.1 + by), Vector2(fx * 4.5, -30.4 + by), INK, 0.5, 0.75)
-	c.polygon(PackedVector2Array([Vector2(fx * 6.0, -28.1 + by), Vector2(fx * 7.5, -26.7 + by),
-		Vector2(fx * 5.9, -26.4 + by)]), SKIN_SHADE, INK, 0.45)
-	c.line(Vector2(fx * 4.4, -24.8 + by), Vector2(fx * 5.9, -25.1 + by), INK, 0.55, 0.75)
+	c.ellipse(Vector2(fx * 3.3, HEAD_Y + 0.4 + by), 0.68, 1.0, INK)
+	c.line(Vector2(fx * 2.1, HEAD_Y - 1.4 + by), Vector2(fx * 4.4, HEAD_Y - 1.7 + by), INK, 0.5, 0.75)
+	c.polygon(PackedVector2Array([Vector2(fx * 5.9, HEAD_Y + 0.5 + by), Vector2(fx * 7.4, HEAD_Y + 1.9 + by),
+		Vector2(fx * 5.8, HEAD_Y + 2.2 + by)]), SKIN_SHADE, INK, 0.45)
+	c.line(Vector2(fx * 4.3, HEAD_Y + 4.8 + by), Vector2(fx * 5.8, HEAD_Y + 4.5 + by), INK, 0.55, 0.75)
 
 
 func _bun(c: SvgCanvas, at: Vector2, radius: float) -> void:
@@ -303,7 +297,10 @@ func _dome_frontal(c: SvgCanvas, centre: Vector2, colour: String, shade: String)
 	c.line(Vector2(-7.0, centre.y - 0.6), Vector2(7.0, centre.y - 0.6), shade, 0.5)
 	c.polyline(PackedVector2Array([Vector2(-5.0, centre.y - 4.6), Vector2(-2.6, centre.y - 6.4)]),
 		"#ffffff", 0.7, 0.35)
-	c.circle(Vector2(0, centre.y - 8.3), 1.1, BRASS, INK, 0.45)
+	c.circle(Vector2(0, centre.y - 7.9), 0.85, BRASS, INK, 0.4)
+	c.polygon(PackedVector2Array([Vector2(-1.0, centre.y - 8.4), Vector2(1.1, centre.y - 8.4),
+		Vector2(2.9, centre.y - 12.4), Vector2(0.2, centre.y - 13.3), Vector2(-1.9, centre.y - 11.7)]),
+		RED, INK, 0.4)
 
 
 func _dome_profile(c: SvgCanvas, centre: Vector2, fx: float, colour: String, shade: String) -> void:
@@ -317,7 +314,10 @@ func _dome_profile(c: SvgCanvas, centre: Vector2, fx: float, colour: String, sha
 	_shade_right(c, dome)
 	c.stroke_path(SvgCanvas.polygon_path(dome), INK, 0.75)
 	c.line(Vector2(fx * 7.2, centre.y - 0.3), Vector2(-fx * 6.5, centre.y + 0.9), INK, 1.0)
-	c.circle(Vector2(fx * 0.6, centre.y - 8.5), 1.1, BRASS, INK, 0.45)
+	c.circle(Vector2(fx * 0.6, centre.y - 8.1), 0.85, BRASS, INK, 0.4)
+	c.polygon(PackedVector2Array([Vector2(fx * 0.2, centre.y - 8.6), Vector2(fx * 1.4, centre.y - 8.6),
+		Vector2(fx * 3.2, centre.y - 12.8), Vector2(fx * 0.4, centre.y - 13.6),
+		Vector2(fx * -1.6, centre.y - 11.9)]), RED, INK, 0.4)
 
 
 func _head_frontal(c: SvgCanvas, o: Dictionary, away: bool, by: float,
@@ -329,23 +329,23 @@ func _head_frontal(c: SvgCanvas, o: Dictionary, away: bool, by: float,
 		if not away:
 			c.circle(centre, HEAD_RADIUS, _skin_gradient(c), INK, 0.85)
 			_face_frontal(c, by)
-		_straw_hat(c, Vector2(0, -31.6 + by), 10.6 if away else 9.8, 6.6 if away else 5.6, not away)
+		_straw_hat(c, Vector2(0, HEAD_Y - 1.9 + by), 10.6 if away else 9.8, 6.6 if away else 5.6, not away)
 		return
-	if kind == "helmet" or kind == "helmet_dark":
-		var colour := RED if kind == "helmet" else "#4b5057"
-		var shade := RED_DARK if kind == "helmet" else "#32363b"
+	if kind == "helmet":
 		if away:
 			c.circle(centre, HEAD_RADIUS + 0.2, c.radial_gradient(Vector2(0.36, 0.3), 0.85, [
-				[0.0, "#" + Color(colour).lightened(0.18).to_html(false), 1.0], [0.6, colour, 1.0],
-				[1.0, shade, 1.0]]), INK, 0.85)
-			c.polygon(PackedVector2Array([Vector2(-5.8, centre.y + 4.4), Vector2(5.8, centre.y + 4.4),
-				Vector2(4.6, SHOULDER_Y + by + 0.8), Vector2(-4.6, SHOULDER_Y + by + 0.8)]),
-				"#6b6252", INK, 0.55)
-			c.circle(Vector2(0, crown - 1.4), 1.1, BRASS, INK, 0.45)
+				[0.0, "#" + Color(IRON).lightened(0.18).to_html(false), 1.0], [0.6, IRON, 1.0],
+				[1.0, IRON_DARK, 1.0]]), INK, 0.85)
+			c.polygon(PackedVector2Array([Vector2(-5.6, centre.y + 4.4), Vector2(5.6, centre.y + 4.4),
+				Vector2(4.4, SHOULDER_Y + by + 0.8), Vector2(-4.4, SHOULDER_Y + by + 0.8)]),
+				"#4e4a40", INK, 0.55)
+			c.polygon(PackedVector2Array([Vector2(-1.0, centre.y - 8.4), Vector2(1.1, centre.y - 8.4),
+				Vector2(2.9, centre.y - 12.4), Vector2(0.2, centre.y - 13.3), Vector2(-1.9, centre.y - 11.7)]),
+				RED, INK, 0.4)
 		else:
 			c.circle(centre, HEAD_RADIUS, _skin_gradient(c), INK, 0.85)
 			_face_frontal(c, by)
-			_dome_frontal(c, centre, colour, shade)
+			_dome_frontal(c, centre, IRON, IRON_DARK)
 		return
 	if kind == "wrap":
 		if away:
@@ -394,11 +394,10 @@ func _head_profile(c: SvgCanvas, o: Dictionary, fx: float, by: float,
 	c.circle(centre, HEAD_RADIUS, _skin_gradient(c), INK, 0.85)
 	_face_profile(c, fx, by)
 	if kind == "straw_hat":
-		_straw_hat(c, Vector2(fx * 0.8, -31.8 + by), 10.2, 5.4, false)
+		_straw_hat(c, Vector2(fx * 0.8, HEAD_Y - 2.1 + by), 10.2, 5.4, false)
 		return
-	if kind == "helmet" or kind == "helmet_dark":
-		_dome_profile(c, centre, fx, RED if kind == "helmet" else "#4b5057",
-			RED_DARK if kind == "helmet" else "#32363b")
+	if kind == "helmet":
+		_dome_profile(c, centre, fx, IRON, IRON_DARK)
 		return
 	if kind == "wrap":
 		var cap := PackedVector2Array([
@@ -443,18 +442,13 @@ func _frontal_hands(o: Dictionary, fy: float, by: float, stride: float, p: Dicti
 				var base := Vector2(2.6 * side, -17.5 + by - 6.0 * fy)
 				right = base + Vector2(0, fy) * 5.5
 				left = base + Vector2(0, fy) * 2.0
-		"bow":
-			if action == 0:
-				left = Vector2(-9.4 * side, -16.6 + by)
-			elif fy < 0.0:
-				# Aiming away: both arms are hidden by the torso and head.
-				arms = false
-			elif action == 1:
-				left = Vector2(0, -13.0 + by)
-				right = Vector2(1.2 * side, -25.6 + by)
-			else:
-				left = Vector2(0, -13.0 + by)
-				right = Vector2(4.5 * side, -17.0 + by)
+		"sword":
+			if action == 1:
+				right = Vector2(7.5 * side, -36.0 + by)
+				left = Vector2(-6.8 * side, -20.5 + by)
+			elif action == 2:
+				right = Vector2(7.5 * side, -10.5 + by)
+				left = Vector2(-7.4 * side, -16.5 + by)
 		"hoe":
 			if action == 1:
 				right = Vector2(4.0 * side, -19.5 + by)
@@ -483,12 +477,13 @@ func _profile_hands(o: Dictionary, fx: float, by: float, stride: float, p: Dicti
 			else:
 				near = Vector2(fx * 3.0, -17.8 + by)
 				far = Vector2(-fx * 1.5, -17.8 + by)
-		"bow":
-			near = Vector2(fx * 10.4, -17.2 + by)
+		"sword":
 			if action == 1:
-				far = Vector2(fx * 2.0, -22.0 + by)
+				near = Vector2(fx * 6.2, -37.0 + by)
+				far = Vector2(-fx * 5.5, -21.0 + by)
 			elif action == 2:
-				far = Vector2(-fx * 4.2, -19.6 + by)
+				near = Vector2(fx * 9.2, -13.0 + by)
+				far = Vector2(-fx * 5.5, -17.5 + by)
 		"hoe":
 			if action == 1:
 				near = Vector2(-fx * 2.5, -16.0 + by).lerp(Vector2(fx * 11.5, -37.0 + by), 0.55)
@@ -546,78 +541,54 @@ func _spear_profile(c: SvgCanvas, fx: float, by: float, p: Dictionary) -> void:
 	_spear(c, a, b)
 
 
-func _bow_curve(c: SvgCanvas, a: Vector2, control: Vector2, b: Vector2) -> void:
-	var d := "M%s %s Q%s %s %s %s" % [SvgCanvas.num(a.x), SvgCanvas.num(a.y),
-		SvgCanvas.num(control.x), SvgCanvas.num(control.y), SvgCanvas.num(b.x), SvgCanvas.num(b.y)]
-	c.stroke_path(d, INK, 2.3)
-	c.stroke_path(d, WOOD_LIGHT, 1.3)
+func _dao_blade(c: SvgCanvas, hand: Vector2, direction: Vector2, length: float) -> void:
+	# Single-edge curved sabre: steel with a white glint, brass guard and a short grip.
+	var along := direction.normalized()
+	var across := along.orthogonal()
+	var tip := hand + along * length
+	c.polygon(PackedVector2Array([hand + across * 1.6,
+		hand + along * (length * 0.5) + across * 2.6, tip + across * 3.6, tip]),
+		STEEL, INK, 0.45)
+	c.line(hand + across * 1.7, hand + along * length * 0.92 + across * 2.4, "#ffffff", 0.4, 0.5)
+	c.circle(hand, 1.9, BRASS, INK, 0.45)
+	c.outlined_line(hand, hand - along * 4.6, WOOD_DARK, 1.5)
 
 
-func _arrowhead(c: SvgCanvas, at: Vector2, direction: Vector2) -> void:
-	var across := direction.orthogonal()
-	c.polygon(PackedVector2Array([at + direction * 2.6, at + direction * 0.2 + across * 1.0,
-		at + direction * 0.2 - across * 1.0]), STEEL, INK, 0.35)
+func _dao_frontal(c: SvgCanvas, side: float, by: float, p: Dictionary) -> void:
+	match int(p.action):
+		1:
+			_dao_blade(c, Vector2(7.5 * side, -36.0 + by), Vector2(0.55 * side, -0.84), 17.0)
+		2:
+			var hand := Vector2(7.5 * side, -10.5 + by)
+			_dao_blade(c, hand, Vector2(0.62 * side, 0.79), 17.0)
+			c.stroke_path("M%s %s Q%s %s %s %s" % [SvgCanvas.num(hand.x - 9.0 * side),
+				SvgCanvas.num(hand.y - 20.0), SvgCanvas.num(hand.x + 1.0 * side),
+				SvgCanvas.num(hand.y - 14.0), SvgCanvas.num(hand.x + 2.0 * side),
+				SvgCanvas.num(hand.y - 2.5)], "#ffffff", 1.1, 0.45)
 
 
-func _bow_front(c: SvgCanvas, by: float, p: Dictionary, side: float) -> void:
-	var action := int(p.action)
-	if action > 0:
-		# Aiming at the camera: the bow lies across the chest.
-		var left_tip := Vector2(-8.0, -19.5 + by)
-		var right_tip := Vector2(8.0, -19.5 + by)
-		var belly := Vector2(0, -9.0 + by)
-		_bow_curve(c, left_tip, belly, right_tip)
-		var nock := Vector2(0.8 * side, -26.2 + by) if action == 1 else Vector2(0, -19.5 + by)
-		c.line(left_tip, nock, BOWSTRING, 0.45)
-		c.line(right_tip, nock, BOWSTRING, 0.45)
-		if action == 1:
-			c.line(nock, belly, WOOD_LIGHT, 0.7)
-			_arrowhead(c, belly, Vector2(0, 1))
-		else:
-			c.line(Vector2(0, -8.0 + by), Vector2(0, -2.0 + by), WOOD_LIGHT, 0.7)
-			_arrowhead(c, Vector2(0, -2.0 + by), Vector2(0, 1))
-		return
-	# Resting: the bow hangs at the left hand.
-	var x := -9.4 * side
-	_bow_curve(c, Vector2(x, -25.5 + by), Vector2(x - 4.9 * side, -17.0 + by), Vector2(x, -8.5 + by))
-	c.line(Vector2(x, -25.5 + by), Vector2(x, -8.5 + by), BOWSTRING, 0.45)
+func _dao_profile(c: SvgCanvas, fx: float, by: float, p: Dictionary) -> void:
+	match int(p.action):
+		1:
+			_dao_blade(c, Vector2(fx * 6.2, -37.0 + by), Vector2(fx * 0.62, -0.79), 17.0)
+		2:
+			var hand := Vector2(fx * 9.2, -13.0 + by)
+			_dao_blade(c, hand, Vector2(fx, 0.12), 18.0)
+			c.stroke_path("M%s %s Q%s %s %s %s" % [SvgCanvas.num(hand.x - fx * 3.0),
+				SvgCanvas.num(hand.y - 18.0), SvgCanvas.num(hand.x + fx * 9.0),
+				SvgCanvas.num(hand.y - 16.0), SvgCanvas.num(hand.x + fx * 15.0),
+				SvgCanvas.num(hand.y - 2.0)], "#ffffff", 1.1, 0.45)
 
 
-func _bow_away(c: SvgCanvas, by: float, p: Dictionary, pre: bool) -> void:
-	# Aiming away from the camera: the limbs show on both sides of the torso.
-	var left_tip := Vector2(-9.6, -17.0 + by)
-	var right_tip := Vector2(9.6, -17.0 + by)
-	if pre:
-		_bow_curve(c, left_tip, Vector2(0, -20.2 + by), right_tip)
-		if int(p.action) == 2:
-			c.line(left_tip, right_tip, BOWSTRING, 0.45)
-		return
-	if int(p.action) == 1:
-		var nock := Vector2(0, -21.0 + by)
-		c.line(left_tip, nock, BOWSTRING, 0.45)
-		c.line(right_tip, nock, BOWSTRING, 0.45)
-	else:
-		c.line(Vector2(0, -38.0 + by), Vector2(0, -44.0 + by), WOOD_LIGHT, 0.7)
-		_arrowhead(c, Vector2(0, -44.0 + by), Vector2(0, -1))
+func _scabbard_frontal(c: SvgCanvas, side: float, by: float) -> void:
+	c.outlined_line(Vector2(-4.2 * side, -13.2 + by), Vector2(-6.6 * side, -3.6 + by), "#4a2f22", 2.9)
+	c.line(Vector2(-4.2 * side, -13.2 + by), Vector2(-6.6 * side, -3.6 + by), "#63432f", 1.5)
+	c.line(Vector2(-3.4 * side, -15.4 + by), Vector2(-6.2 * side, -14.2 + by), RED_DARK, 0.9)
 
 
-func _bow_profile(c: SvgCanvas, fx: float, by: float, p: Dictionary) -> void:
-	var top_tip := Vector2(fx * 9.2, -27.4 + by)
-	var bottom_tip := Vector2(fx * 9.2, -7.2 + by)
-	var belly := Vector2(fx * 13.8, -17.3 + by)
-	_bow_curve(c, top_tip, belly, bottom_tip)
-	var action := int(p.action)
-	if action == 0 or action == 2:
-		c.line(top_tip, bottom_tip, BOWSTRING, 0.45)
-	if action == 1:
-		var nock := Vector2(fx * 2.0, -22.0 + by)
-		c.line(top_tip, nock, BOWSTRING, 0.45)
-		c.line(bottom_tip, nock, BOWSTRING, 0.45)
-		c.outlined_line(nock, Vector2(fx * 12.6, -17.6 + by), WOOD_LIGHT, 0.7)
-		_arrowhead(c, Vector2(fx * 12.6, -17.6 + by), Vector2(fx, 0))
-	elif action == 2:
-		c.outlined_line(Vector2(fx * 13.5, -17.3 + by), Vector2(fx * 21.0, -17.3 + by), WOOD_LIGHT, 0.7)
-		_arrowhead(c, Vector2(fx * 21.0, -17.3 + by), Vector2(fx, 0))
+func _scabbard_profile(c: SvgCanvas, fx: float, by: float) -> void:
+	c.outlined_line(Vector2(-fx * 2.6, -13.6 + by), Vector2(-fx * 6.4, -4.4 + by), "#4a2f22", 2.9)
+	c.line(Vector2(-fx * 2.6, -13.6 + by), Vector2(-fx * 6.4, -4.4 + by), "#63432f", 1.5)
 
 
 func _hoe_blade(c: SvgCanvas, grip: Vector2, tip: Vector2) -> void:
@@ -680,29 +651,3 @@ func _pole_profile(c: SvgCanvas, fx: float, by: float, stride: float, load: Stri
 	c.outlined_line(Vector2(-fx * 15.5, -22.4 + by - lift), Vector2(fx * 15.5, -22.4 + by + lift),
 		WOOD_LIGHT, 1.2)
 	_basket(c, Vector2(fx * 15.0, -16.6 + by + lift), load)
-
-
-func _fletching(c: SvgCanvas, at: Vector2, side: float, index: int) -> void:
-	c.polygon(PackedVector2Array([at + Vector2(-0.2 * side, 1.0), at + Vector2(0.9 * side, -1.6),
-		at + Vector2(-0.9 * side, -1.4)]), RED_LIGHT if index % 2 == 0 else FLETCHING, INK, 0.3)
-
-
-func _quiver_frontal(c: SvgCanvas, away: bool, by: float, side: float) -> void:
-	if away:
-		c.polygon(PackedVector2Array([Vector2(2.6 * side, -23.6 + by), Vector2(6.6 * side, -25.4 + by),
-			Vector2(5.2 * side, -35.0 + by), Vector2(1.4 * side, -33.6 + by)]), WOOD_DARK, INK, 0.55)
-		for i in range(3):
-			_fletching(c, Vector2((1.8 + i * 1.4) * side, -36.6 + by), side, i)
-	else:
-		for i in range(3):
-			_fletching(c, Vector2((2.4 + i * 1.4) * side, -24.8 + by - (0.6 if i == 1 else 0.0)),
-				side, i)
-
-
-func _quiver_profile(c: SvgCanvas, fx: float, by: float) -> void:
-	c.polygon(PackedVector2Array([Vector2(-fx * 2.0, -23.8 + by), Vector2(-fx * 4.8, -25.0 + by),
-		Vector2(-fx * 3.6, -34.4 + by), Vector2(-fx * 0.8, -33.2 + by)]), WOOD_DARK, INK, 0.55)
-	for i in range(3):
-		var at := Vector2(-fx * (1.2 + i * 0.9), -35.6 + by + i * 0.5)
-		c.polygon(PackedVector2Array([at + Vector2(0, 1.0), at + Vector2(0.8, -1.5),
-			at + Vector2(-0.8, -1.3)]), RED_LIGHT if i % 2 == 0 else FLETCHING, INK, 0.3)
