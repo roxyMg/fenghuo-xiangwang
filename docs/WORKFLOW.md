@@ -222,6 +222,12 @@ MCP 已可用于运行游戏、模拟按键、读节点和截图。先用 `get_u
 
 本轮完整 `tools/check.ps1` **1523项通过、0失败、退出0、21份检查stderr均空**。原生OpenGL验证：启动面板自动显示，`_toggle_tutorial()` 与 F1 键事件均能正确开关，[面板截图](media/art_integration_20261201/tutorial_open.png)已目视检查（七节与关闭按钮完整可读）。教程属入口开发界面，未改玩法逻辑，不进发布 HUD 的要求不变。
 
+### Demo 完成度补齐验证记录
+
+2026年12月1日，Godot 4.7.2 / Compatibility：ZCode 按“高完成度 demo”目标补齐四块剩余毛坯。①新增 `wokou_raider` 倭寇变体（玄色短打、头巾、腰刀），`route_enemy.gd` 播精灵替换红球，受击闪白改由 modulate 表现；②新增箭塔/信号塔/哨站/拒马四类自建设施素材，`defense_building.gd._ready` 按 `tower_kind` 挂对应精灵（拒马的类型赋值提前到 `super._ready()` 之前以避免建错），占位方块与 X 架绘制移除，血条/耐久条保留；③新增横竖两块石砌墙砖，叠层按 40 段墙体平铺填充（145 节点），入口整组隐藏灰盒 `Fortifications`；④入口新增结局结算面板：FINISHED 时按“失守 / 胜利（满 8 人）/ 守城完成（接应不足）”显示结果、收容与损失统计及“再开一局”，修正过统计参数顺序错位与按钮配色问题。
+
+本轮完整 `tools/check.ps1` **1629项通过、0失败、退出0、21份检查stderr均空**（素材检查随新增素材增至 809 项）。原生OpenGL实机截图[石墙](media/art_completion_20261201/demo_wall_close.png)、[夜间倭寇](media/art_completion_20261201/demo_night.png)、[结算画面](media/art_completion_20261201/demo_end2.png)、[白天全貌](media/art_completion_20261201/demo_walls.png)已目视检查。剩余灰盒：水面、道路、桥梁、地表底色；Y-sort 遮挡仍未约定；敌军夜间路线红点为既有预演表现非残留占位。
+
 ## 发布检查
 
 赛事材料、AtomGit 对应版本、公开日志与最终锁定流程按 [提交清单](SUBMISSION.md) 执行；这里的工程导出检查只是其中一部分。代码或素材使用了 AI 时同步 [声明记录](../AI_AND_ASSET_DECLARATION.md)。
