@@ -26,6 +26,7 @@ func _run() -> void:
 	var overlay: Control = lab.get_node("Interface/MapOverlay")
 	var camera: Camera2D = lab.get_node("MapCamera")
 	var player: CharacterBody2D = lab.get_node("Player")
+	var level: YongchangGraybox = lab.level
 	var initial_player_position: Vector2 = player.position
 	var initial_camera_position: Vector2 = camera.position
 	var initial_camera_zoom: Vector2 = camera.zoom
@@ -48,8 +49,15 @@ func _run() -> void:
 		"map annotations and session controls use a canvas separate from the world tint")
 	var initial_panel_modulate: Color = panel.modulate
 	var initial_overlay_modulate: Color = overlay.modulate
+	_check(level.layout_kind == "compact" and not lab.reference_check.button_pressed,
+		"the single entry starts with the compact gameplay layout")
+	_check(not lab.show_fields and not lab.fields_check.button_pressed
+		and not lab.fields_check.disabled, "firing-arc inspection starts off and available")
+	_check_east_art(lab)
+	_check_refuge_comparison(lab)
 
 	lab.route_check.button_pressed = true
+	lab.set_developer_route_preview(true)
 	_check(not preview.disabled, "enabling route inspection makes its night selector available")
 	_select_preview(preview, 5)
 	_check(lab.preview_night == 5, "a fixed fifth-night preview selects fifth-night routes")
@@ -66,6 +74,15 @@ func _run() -> void:
 		and world_tint.get_canvas() != panel.get_canvas(), "night tint stays outside the interface canvas")
 	_check(lab.preview_night == 5 and preview.selected == 5,
 		"entering the real night preserves a fixed route preview")
+	lab.reference_check.button_pressed = true
+	_check(lab.level.layout_kind == "historical" and panel.session == session
+		and session.phase == GameSession.Phase.NIGHT and session.day == 1
+		and session.materials == 12 and lab.preview_night == 5,
+		"reference comparison during night preserves the same session and fixed preview")
+	lab.reference_check.button_pressed = false
+	_check(lab.level.layout_kind == "compact" and session.phase == GameSession.Phase.NIGHT
+		and not world_tint.color.is_equal_approx(Color.WHITE),
+		"returning to the compact layout does not end or lighten the real night")
 	panel.clear_button.pressed.emit()
 	_check(session.phase == GameSession.Phase.DAWN, "the developer clear button reports a cleared night")
 	_check(not panel.next_button.disabled and panel.clear_button.disabled,
@@ -99,10 +116,14 @@ func _run() -> void:
 	lab.selected_cell = Vector2i(0, 0)
 	lab.grid_check.button_pressed = true
 	lab.inference_check.button_pressed = false
+	lab.fields_check.button_pressed = true
+	lab.reference_check.button_pressed = true
+	lab.art_check.button_pressed = false
 	_select_preview(preview, 5)
 	panel.next_button.pressed.emit()
 	_check(session.phase == GameSession.Phase.NIGHT and session.day == 2,
 		"restart begins from an altered session rather than its default state")
+	_check_refuge_failure(lab)
 	panel.get_node("Content/ResetRun").pressed.emit()
 	await process_frame
 	await process_frame
@@ -119,6 +140,11 @@ func _run() -> void:
 	var restored_camera: Camera2D = restored.get_node("MapCamera")
 	_check(restored_session.phase == GameSession.Phase.PREPARATION and restored_session.day == 1
 		and restored_session.materials == 12, "restart restores the initial phase, day and materials")
+	var restored_core := restored.get("refuge_core") as RefugeCore
+	_check(restored_core != null and restored_core.health == restored_core.max_health
+		and restored_core.is_operational and not restored_core.is_destroyed
+		and restored_session.failure_reason.is_empty(),
+		"restart replaces the destroyed refuge and clears the previous loss")
 	_check(restored_panel.session == restored_session and restored_panel.phase_label.text.contains("第 1 /")
 		and restored_panel.materials_label.text.contains("工料 12"), "the restarted controls bind the fresh session")
 	_check(restored_player.position.is_equal_approx(initial_player_position) and restored_player.velocity.is_zero_approx(),
@@ -133,12 +159,156 @@ func _run() -> void:
 	_check(not restored.route_check.button_pressed and not restored.grid_check.button_pressed
 		and restored.inference_check.button_pressed, "restart restores the visibility controls")
 	_check(not restored.get_node("Level/TerrainMask").visible, "restart also hides the actual terrain mask")
+	_check(restored.level.layout_kind == "compact" and not restored.reference_check.button_pressed,
+		"restart leaves historical comparison and restores compact geometry")
+	_check(not restored.show_fields and not restored.fields_check.button_pressed
+		and not restored.fields_check.disabled, "restart clears the firing-arc inspection state")
+	_check(not restored.art_check.button_pressed and restored.art_check.disabled
+		and not restored.get_node("Level/EastArt").visible,
+		"restart keeps historical art hidden on the compact geometry")
 	_check(restored.preview_night == 1 and restored.night_preview.selected == 0 and restored.night_preview.disabled,
 		"restart restores the first-night follow preview and its disabled control")
 	_check(restored.get_node("WorldTint").color.is_equal_approx(Color.WHITE), "restart removes the previous night's world tint")
 	current_scene = null
 	restored.free()
 	_finish()
+
+
+func _check_refuge_comparison(lab: Node2D) -> void:
+	var core := lab.get("refuge_core") as RefugeCore
+	_check(core != null and core.get_parent() == lab.level and core.is_operational,
+		"the map's active refuge is the same core exposed by the scene assembly")
+	if core == null:
+		return
+	var instance_id := core.get_instance_id()
+	var session: GameSession = lab.session
+	var day: int = session.day
+	var materials: int = session.materials
+	_check(core.take_damage(17) and core.health == core.max_health - 17,
+		"the assembled refuge accepts damage without destroying the whole compound")
+	lab.set_view(4)
+	_check(lab.current_view == 4, "the existing viewer can inspect the refuge in its own close view")
+	lab.reference_check.button_pressed = true
+	_check(lab.level.layout_kind == "historical" and not core.visible
+		and core.is_inside_tree() and core.get_instance_id() == instance_id,
+		"historical comparison hides and preserves the live refuge instead of replacing it")
+	lab.reference_check.button_pressed = false
+	_check(lab.get("refuge_core") == core and core.get_instance_id() == instance_id
+		and core.get_parent() == lab.level and lab.level.get_node_or_null("RefugeCore") == core
+		and core.visible and core.health == core.max_health - 17,
+		"returning to the gameplay map keeps the same damaged refuge instance")
+	_check(session.day == day and session.materials == materials
+		and session.phase == GameSession.Phase.PREPARATION and session.failure_reason.is_empty(),
+		"refuge inspection and damage do not advance time or grant materials")
+	lab.set_view(0)
+
+
+func _check_refuge_failure(lab: Node2D) -> void:
+	lab.reference_check.button_pressed = false
+	var core := lab.get("refuge_core") as RefugeCore
+	_check(core != null and core.health > 0, "the live refuge survives earlier comparisons until it is destroyed")
+	if core == null:
+		return
+	var session: GameSession = lab.session
+	var panel: SessionDebugPanel = lab.session_panel
+	var day: int = session.day
+	var materials: int = session.materials
+	var destruction_events: Array[int] = []
+	var phase_events: Array[int] = []
+	core.destroyed.connect(func(): destruction_events.append(core.get_instance_id()))
+	session.phase_changed.connect(func(phase: int, _day: int): phase_events.append(phase))
+	_check(core.take_damage(core.health) and core.is_destroyed and not core.is_operational
+		and session.phase == GameSession.Phase.FINISHED and session.failure_reason == "core_destroyed",
+		"destroying the refuge immediately reports fortress loss to the existing session")
+	_check(panel.phase_label.text.contains("城堡失守") and panel.phase_label.text.contains("宗祠避难院")
+		and panel.next_button.text.contains("失守") and panel.next_button.disabled and panel.clear_button.disabled,
+		"the session panel distinguishes refuge loss from normal flow completion")
+	lab.reference_check.button_pressed = true
+	lab.reference_check.button_pressed = false
+	_check(lab.get("refuge_core") == core and core.health == 0 and core.is_destroyed
+		and session.phase == GameSession.Phase.FINISHED and session.failure_reason == "core_destroyed",
+		"switching reference maps cannot revive the destroyed refuge or clear the loss")
+	panel.clear_button.pressed.emit()
+	panel.next_button.pressed.emit()
+	_check(not core.take_damage(1) and not session.report_core_destroyed()
+		and not session.advance_day() and not session.start_night() and not session.try_spend_materials(1)
+		and session.day == day and session.materials == materials,
+		"repeated damage and transition requests cannot continue or mutate a lost run")
+	_check(destruction_events.size() == 1 and phase_events == [GameSession.Phase.FINISHED],
+		"the core-to-session destruction chain emits its terminal notifications once")
+
+
+func _check_east_art(lab: Node2D) -> void:
+	var east_art := lab.level.get_node_or_null("EastArt") as Node2D
+	_check(is_instance_valid(east_art), "the map loads its east-gate art scene")
+	if not is_instance_valid(east_art):
+		return
+	var art_check: CheckBox = lab.art_check
+	_check(lab.current_view == 0 and art_check.disabled
+		and not art_check.button_pressed and not east_art.visible,
+		"historical-scale art is initially hidden on the compact gameplay layout")
+	var art_instance_id := east_art.get_instance_id()
+	var session: GameSession = lab.session
+	var initial_day: int = session.day
+	var initial_materials: int = session.materials
+	var initial_phase: int = session.phase
+	lab.grid_check.button_pressed = true
+	lab.fields_check.button_pressed = true
+	_check(lab.show_fields, "the firing-arc control enables inspection independently of combat")
+	lab.reference_check.button_pressed = true
+	var level: YongchangGraybox = lab.level
+	_check(level.layout_kind == "historical" and not art_check.disabled
+		and art_check.button_pressed and east_art.visible,
+		"reference comparison enables the existing east-gate material sample")
+	_check(lab.east_art.get_instance_id() == art_instance_id
+		and east_art.get_parent() == level,
+		"layout comparison preserves the original material scene instance")
+	_check(session.day == initial_day and session.materials == initial_materials
+		and session.phase == initial_phase,
+		"switching geometry does not advance time or modify resources")
+	_check(level.get_node("TerrainMask").visible and lab.fields_check.disabled,
+		"reference comparison preserves the grid overlay and disables irrelevant firing arcs")
+	var ground_tiles := east_art.get_node_or_null("GroundTiles") as TileMapLayer
+	_check(is_instance_valid(ground_tiles) and not ground_tiles.get_used_cells().is_empty(),
+		"the art scene contains painted ground tiles")
+	_check(is_instance_valid(ground_tiles) and not ground_tiles.collision_enabled,
+		"visual ground tiles do not create a second terrain collision layer")
+	_check(east_art.find_children("*", "PhysicsBody2D", true, false).is_empty(),
+		"the art scene adds no physics bodies")
+	var initial_terrain := _sample_east_terrain(level)
+	art_check.button_pressed = false
+	_check(not east_art.visible, "the art control hides the actual east-gate art")
+	_check(_sample_east_terrain(level) == initial_terrain,
+		"hiding art preserves gate, bridge, bank and buildable-ground rules")
+	art_check.button_pressed = true
+	_check(east_art.visible, "the art control shows the actual east-gate art again")
+	_check(_sample_east_terrain(level) == initial_terrain,
+		"showing art again preserves the same terrain rules")
+	lab.reference_check.button_pressed = false
+	_check(lab.level.layout_kind == "compact" and art_check.disabled
+		and not art_check.button_pressed and not east_art.visible,
+		"returning to gameplay hides the unscaled historical material sample")
+	_check(lab.east_art.get_instance_id() == art_instance_id
+		and east_art.get_parent() == lab.level,
+		"returning to gameplay retains the reusable material instance")
+	_check(session.day == initial_day and session.materials == initial_materials
+		and session.phase == initial_phase,
+		"round-trip comparison preserves the same session values")
+	_check(lab.level.get_node("TerrainMask").visible and not lab.fields_check.disabled,
+		"compact comparison restores its grid overlay and firing-arc control")
+	lab.grid_check.button_pressed = false
+	lab.fields_check.button_pressed = false
+
+
+func _sample_east_terrain(level: YongchangGraybox) -> Array[bool]:
+	var result: Array[bool] = []
+	# Sample both gate openings, the outer bridge, adjacent water, wall and plain.
+	for point: Vector2 in [Vector2(1796, 1504), Vector2(1892, 1624),
+		Vector2(1892, 1700), Vector2(1940, 1700), Vector2(1796, 1450),
+		Vector2(2208, 1504)]:
+		result.append(level.is_walkable(point))
+		result.append(level.is_buildable(level.world_to_cell(point)))
+	return result
 
 
 func _select_preview(preview: OptionButton, index: int) -> void:

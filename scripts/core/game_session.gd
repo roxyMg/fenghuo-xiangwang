@@ -4,14 +4,21 @@ extends Node
 
 signal phase_changed(phase: int, day: int)
 signal materials_changed(amount: int)
+signal materials_mode_changed(enabled: bool)
 
 enum Phase { PREPARATION, NIGHT, DAWN, FINISHED }
+
+const FAILURE_CORE_DESTROYED := "core_destroyed"
 
 @export var rules: SessionRules = preload("res://data/rules/default_session.tres")
 
 var phase: Phase = Phase.PREPARATION
 var day: int = 1
 var materials: int = 0
+var failure_reason: String = ""
+var unlimited_materials: bool:
+	get: return _unlimited_materials
+var _unlimited_materials: bool = false
 
 
 func _ready() -> void:
@@ -22,6 +29,9 @@ func reset_run() -> void:
 	day = 1
 	materials = rules.initial_materials
 	phase = Phase.PREPARATION
+	failure_reason = ""
+	_unlimited_materials = false
+	materials_mode_changed.emit(false)
 	materials_changed.emit(materials)
 	phase_changed.emit(phase, day)
 
@@ -58,10 +68,33 @@ func advance_day() -> bool:
 func try_spend_materials(amount: int) -> bool:
 	if phase not in [Phase.PREPARATION, Phase.NIGHT]:
 		return false
-	if amount <= 0 or amount > materials:
+	if not can_afford_materials(amount):
 		return false
+	if _unlimited_materials:
+		return true
 	materials -= amount
 	materials_changed.emit(materials)
+	return true
+
+
+## Development-only switch: retain the finite reserve and all placement/phase rules.
+func set_unlimited_materials(enabled: bool) -> void:
+	if _unlimited_materials == enabled:
+		return
+	_unlimited_materials = enabled
+	materials_mode_changed.emit(enabled)
+
+
+func can_afford_materials(amount: int) -> bool:
+	return amount > 0 and (_unlimited_materials or amount <= materials)
+
+
+## End the active run when its single refuge core is destroyed; repeat reports fail.
+func report_core_destroyed() -> bool:
+	if phase == Phase.FINISHED:
+		return false
+	failure_reason = FAILURE_CORE_DESTROYED
+	_set_phase(Phase.FINISHED)
 	return true
 
 

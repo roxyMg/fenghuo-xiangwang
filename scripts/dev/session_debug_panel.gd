@@ -22,9 +22,11 @@ func bind_session(value: GameSession) -> void:
 	if is_instance_valid(session):
 		session.phase_changed.disconnect(_on_phase_changed)
 		session.materials_changed.disconnect(_on_materials_changed)
+		session.materials_mode_changed.disconnect(_on_materials_mode_changed)
 	session = value
 	session.phase_changed.connect(_on_phase_changed)
 	session.materials_changed.connect(_on_materials_changed)
+	session.materials_mode_changed.connect(_on_materials_mode_changed)
 	_on_phase_changed(session.phase, session.day)
 	_on_materials_changed(session.materials)
 
@@ -43,13 +45,22 @@ func _on_clear_night() -> void:
 func _on_phase_changed(phase: int, day: int) -> void:
 	var names := ["白天部署", "夜间守备", "黎明结算", "流程完成"]
 	phase_label.text = "第 %d / %d 日 · %s" % [day, session.rules.total_nights, names[phase]]
+	var core_lost := phase == GameSession.Phase.FINISHED \
+		and session.failure_reason == GameSession.FAILURE_CORE_DESTROYED
+	if core_lost:
+		phase_label.text = "城堡失守 · 宗祠避难院被毁"
 	clear_button.disabled = phase != GameSession.Phase.NIGHT
 	next_button.disabled = phase not in [GameSession.Phase.PREPARATION, GameSession.Phase.DAWN]
 	match phase:
 		GameSession.Phase.PREPARATION: next_button.text = "开始夜晚"
-		GameSession.Phase.FINISHED: next_button.text = "流程已完成"
+		GameSession.Phase.FINISHED: next_button.text = "城堡失守" if core_lost else "流程已完成"
 		_: next_button.text = "确认黎明结算"
 
 
 func _on_materials_changed(amount: int) -> void:
-	materials_label.text = "工料 %d  /  开发回合验证" % amount
+	materials_label.text = "工料 ∞（开发） / 储备 %d" % amount if session.unlimited_materials \
+		else "工料 %d  /  开发回合验证" % amount
+
+
+func _on_materials_mode_changed(_enabled: bool) -> void:
+	_on_materials_changed(session.materials)
