@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://dris6u6alxddb"]
+
+[ext_resource type="Script" uid="uid://eblanfbhqvjy" path="res://scripts/dev/yongchang_map_lab.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/levels/yongchang_compact_graybox.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/actors/player.tscn" id="3"]
+[ext_resource type="Script" uid="uid://qgqts01h1qc4" path="res://scripts/dev/yongchang_map_overlay.gd" id="4"]
+[ext_resource type="Script" uid="uid://cynovkaswuguk" path="res://scripts/core/game_session.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/levels/yongchang_east_art.tscn" id="6"]
+
+[node name="YongchangMapLab" type="Node2D" unique_id=60790151]
+script = ExtResource("1")
+
+[node name="GameSession" type="Node" parent="." unique_id=1155075006]
+script = ExtResource("5")
+
+[node name="WorldTint" type="CanvasModulate" parent="." unique_id=2012576328]
+
+[node name="Level" parent="." unique_id=1942679211 instance=ExtResource("2")]
+
+[node name="EastArt" parent="Level" unique_id=199356134 instance=ExtResource("6")]
+visible = false
+
+[node name="Player" parent="." unique_id=1653020997 instance=ExtResource("3")]
+scale = Vector2(0.65, 0.65)
+speed = 240.0
+movement_bounds = Rect2(-1592, -792, 5488, 4624)
+
+[node name="MapCamera" type="Camera2D" parent="." unique_id=1723372119]
+position = Vector2(1050, 1514)
+zoom = Vector2(0.12, 0.12)
+
+[node name="Interface" type="CanvasLayer" parent="." unique_id=1437399909]
+
+[node name="MapOverlay" type="Control" parent="Interface" unique_id=560263635]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4")

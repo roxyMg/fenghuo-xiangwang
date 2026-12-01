@@ -1,0 +1,924 @@
+{
+  "characters": {
+    "anchor": [
+      24,
+      51
+    ],
+    "animations": [
+      {
+        "columns": [
+          0
+        ],
+        "loop": true,
+        "name": "idle",
+        "speed": 1.0
+      },
+      {
+        "columns": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "loop": true,
+        "name": "walk",
+        "speed": 8.0
+      },
+      {
+        "columns": [
+          5,
+          6
+        ],
+        "loop": false,
+        "name": "action",
+        "speed": 5.0
+      }
+    ],
+    "columns": [
+      "idle",
+      "walk_1",
+      "walk_2",
+      "walk_3",
+      "walk_4",
+      "action_1",
+      "action_2"
+    ],
+    "frame_size": [
+      48,
+      56
+    ],
+    "frames": "res://assets/art/actors/character_frames.tres",
+    "rows": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "variants": {
+      "civilian_indigo": {
+        "sheet": "res://assets/art/actors/civilian_indigo_sheet.png"
+      },
+      "civilian_ochre": {
+        "sheet": "res://assets/art/actors/civilian_ochre_sheet.png"
+      },
+      "civilian_porter": {
+        "sheet": "res://assets/art/actors/civilian_porter_sheet.png"
+      },
+      "civilian_straw": {
+        "sheet": "res://assets/art/actors/civilian_straw_sheet.png"
+      },
+      "soldier_spearman": {
+        "sheet": "res://assets/art/actors/soldier_spearman_sheet.png"
+      },
+      "soldier_swordsman": {
+        "sheet": "res://assets/art/actors/soldier_swordsman_sheet.png"
+      },
+      "wokou_raider": {
+        "sheet": "res://assets/art/actors/wokou_raider_sheet.png"
+      }
+    }
+  },
+  "render_scale": 4.0,
+  "sprites": {
+    "ancestral_complex": {
+      "anchor": [
+        384.0,
+        1256.0
+      ],
+      "footprint": [
+        160.0,
+        256.0
+      ],
+      "path": "res://assets/art/buildings/ancestral_complex.png",
+      "size": [
+        800.0,
+        1304.0
+      ]
+    },
+    "ancestral_hall": {
+      "anchor": [
+        296.0,
+        448.0
+      ],
+      "footprint": [
+        128.0,
+        64.0
+      ],
+      "path": "res://assets/art/buildings/ancestral_hall.png",
+      "size": [
+        624.0,
+        496.0
+      ]
+    },
+    "ancestral_wing": {
+      "anchor": [
+        88.0,
+        424.0
+      ],
+      "footprint": [
+        24.0,
+        64.0
+      ],
+      "path": "res://assets/art/buildings/ancestral_wing.png",
+      "size": [
+        208.0,
+        456.0
+      ]
+    },
+    "arrow_tower": {
+      "anchor": [
+        96.0,
+        352.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/buildings/arrow_tower.png",
+      "size": [
+        216.0,
+        384.0
+      ]
+    },
+    "barricade": {
+      "anchor": [
+        104.0,
+        216.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/buildings/barricade.png",
+      "size": [
+        224.0,
+        248.0
+      ]
+    },
+    "baskets": {
+      "anchor": [
+        64.0,
+        104.0
+      ],
+      "footprint": [
+        16.0,
+        16.0
+      ],
+      "path": "res://assets/art/props/baskets.png",
+      "size": [
+        152.0,
+        128.0
+      ]
+    },
+    "bastion_48x48": {
+      "anchor": [
+        128.0,
+        472.0
+      ],
+      "footprint": [
+        48.0,
+        48.0
+      ],
+      "path": "res://assets/art/buildings/bastion_48x48.png",
+      "size": [
+        296.0,
+        504.0
+      ]
+    },
+    "bastion_64x64": {
+      "anchor": [
+        160.0,
+        536.0
+      ],
+      "footprint": [
+        64.0,
+        64.0
+      ],
+      "path": "res://assets/art/buildings/bastion_64x64.png",
+      "size": [
+        360.0,
+        568.0
+      ]
+    },
+    "boat": {
+      "anchor": [
+        160.0,
+        160.0
+      ],
+      "footprint": [
+        64.0,
+        24.0
+      ],
+      "path": "res://assets/art/props/boat.png",
+      "size": [
+        352.0,
+        208.0
+      ]
+    },
+    "dock_36x60": {
+      "anchor": [
+        104.0,
+        280.0
+      ],
+      "footprint": [
+        36.0,
+        60.0
+      ],
+      "path": "res://assets/art/props/dock_36x60.png",
+      "size": [
+        240.0,
+        328.0
+      ]
+    },
+    "dock_80x24": {
+      "anchor": [
+        192.0,
+        136.0
+      ],
+      "footprint": [
+        80.0,
+        24.0
+      ],
+      "path": "res://assets/art/props/dock_80x24.png",
+      "size": [
+        416.0,
+        184.0
+      ]
+    },
+    "fence_32": {
+      "anchor": [
+        88.0,
+        96.0
+      ],
+      "footprint": [
+        32.0,
+        10.0
+      ],
+      "path": "res://assets/art/props/fence_32.png",
+      "size": [
+        184.0,
+        120.0
+      ]
+    },
+    "fish_rack": {
+      "anchor": [
+        88.0,
+        120.0
+      ],
+      "footprint": [
+        32.0,
+        16.0
+      ],
+      "path": "res://assets/art/props/fish_rack.png",
+      "size": [
+        208.0,
+        144.0
+      ]
+    },
+    "flag_platform": {
+      "anchor": [
+        104.0,
+        432.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/buildings/flag_platform.png",
+      "size": [
+        280.0,
+        464.0
+      ]
+    },
+    "gate_north_floor_closed": {
+      "anchor": [
+        304.0,
+        592.0
+      ],
+      "footprint": [
+        128.0,
+        40.0
+      ],
+      "path": "res://assets/art/buildings/gate_north_floor_closed.png",
+      "size": [
+        624.0,
+        624.0
+      ]
+    },
+    "gate_north_floor_open": {
+      "anchor": [
+        304.0,
+        592.0
+      ],
+      "footprint": [
+        128.0,
+        40.0
+      ],
+      "path": "res://assets/art/buildings/gate_north_floor_open.png",
+      "size": [
+        624.0,
+        624.0
+      ]
+    },
+    "gate_north_upper": {
+      "anchor": [
+        304.0,
+        592.0
+      ],
+      "footprint": [
+        128.0,
+        40.0
+      ],
+      "path": "res://assets/art/buildings/gate_north_upper.png",
+      "size": [
+        624.0,
+        624.0
+      ]
+    },
+    "gate_side_floor_closed": {
+      "anchor": [
+        128.0,
+        944.0
+      ],
+      "footprint": [
+        40.0,
+        128.0
+      ],
+      "path": "res://assets/art/buildings/gate_side_floor_closed.png",
+      "size": [
+        272.0,
+        976.0
+      ]
+    },
+    "gate_side_floor_open": {
+      "anchor": [
+        128.0,
+        944.0
+      ],
+      "footprint": [
+        40.0,
+        128.0
+      ],
+      "path": "res://assets/art/buildings/gate_side_floor_open.png",
+      "size": [
+        272.0,
+        976.0
+      ]
+    },
+    "gate_side_upper": {
+      "anchor": [
+        128.0,
+        944.0
+      ],
+      "footprint": [
+        40.0,
+        128.0
+      ],
+      "path": "res://assets/art/buildings/gate_side_upper.png",
+      "size": [
+        272.0,
+        976.0
+      ]
+    },
+    "gate_south_floor_closed": {
+      "anchor": [
+        304.0,
+        592.0
+      ],
+      "footprint": [
+        128.0,
+        40.0
+      ],
+      "path": "res://assets/art/buildings/gate_south_floor_closed.png",
+      "size": [
+        624.0,
+        624.0
+      ]
+    },
+    "gate_south_floor_open": {
+      "anchor": [
+        304.0,
+        592.0
+      ],
+      "footprint": [
+        128.0,
+        40.0
+      ],
+      "path": "res://assets/art/buildings/gate_south_floor_open.png",
+      "size": [
+        624.0,
+        624.0
+      ]
+    },
+    "gate_south_upper": {
+      "anchor": [
+        304.0,
+        592.0
+      ],
+      "footprint": [
+        128.0,
+        40.0
+      ],
+      "path": "res://assets/art/buildings/gate_south_upper.png",
+      "size": [
+        624.0,
+        624.0
+      ]
+    },
+    "haystack": {
+      "anchor": [
+        80.0,
+        168.0
+      ],
+      "footprint": [
+        24.0,
+        24.0
+      ],
+      "path": "res://assets/art/props/haystack.png",
+      "size": [
+        184.0,
+        192.0
+      ]
+    },
+    "house_gray_tile_80x64": {
+      "anchor": [
+        192.0,
+        416.0
+      ],
+      "footprint": [
+        80.0,
+        64.0
+      ],
+      "path": "res://assets/art/buildings/house_gray_tile_80x64.png",
+      "size": [
+        416.0,
+        448.0
+      ]
+    },
+    "house_gray_tile_80x64_back": {
+      "anchor": [
+        192.0,
+        416.0
+      ],
+      "footprint": [
+        80.0,
+        64.0
+      ],
+      "path": "res://assets/art/buildings/house_gray_tile_80x64_back.png",
+      "size": [
+        416.0,
+        448.0
+      ]
+    },
+    "house_gray_tile_96x64": {
+      "anchor": [
+        224.0,
+        416.0
+      ],
+      "footprint": [
+        96.0,
+        64.0
+      ],
+      "path": "res://assets/art/buildings/house_gray_tile_96x64.png",
+      "size": [
+        480.0,
+        448.0
+      ]
+    },
+    "house_gray_tile_96x64_awning": {
+      "anchor": [
+        224.0,
+        416.0
+      ],
+      "footprint": [
+        96.0,
+        64.0
+      ],
+      "path": "res://assets/art/buildings/house_gray_tile_96x64_awning.png",
+      "size": [
+        480.0,
+        448.0
+      ]
+    },
+    "house_gray_tile_96x64_back": {
+      "anchor": [
+        224.0,
+        416.0
+      ],
+      "footprint": [
+        96.0,
+        64.0
+      ],
+      "path": "res://assets/art/buildings/house_gray_tile_96x64_back.png",
+      "size": [
+        480.0,
+        448.0
+      ]
+    },
+    "net_rack": {
+      "anchor": [
+        96.0,
+        184.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/props/net_rack.png",
+      "size": [
+        224.0,
+        208.0
+      ]
+    },
+    "outpost_tower": {
+      "anchor": [
+        104.0,
+        328.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/buildings/outpost_tower.png",
+      "size": [
+        264.0,
+        360.0
+      ]
+    },
+    "salt_stack": {
+      "anchor": [
+        96.0,
+        176.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/props/salt_stack.png",
+      "size": [
+        224.0,
+        200.0
+      ]
+    },
+    "shed_salt_boiling": {
+      "anchor": [
+        160.0,
+        456.0
+      ],
+      "footprint": [
+        64.0,
+        48.0
+      ],
+      "path": "res://assets/art/buildings/shed_salt_boiling.png",
+      "size": [
+        360.0,
+        488.0
+      ]
+    },
+    "shed_thatch_64x48": {
+      "anchor": [
+        160.0,
+        344.0
+      ],
+      "footprint": [
+        64.0,
+        48.0
+      ],
+      "path": "res://assets/art/buildings/shed_thatch_64x48.png",
+      "size": [
+        352.0,
+        376.0
+      ]
+    },
+    "signal_tower": {
+      "anchor": [
+        104.0,
+        336.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/buildings/signal_tower.png",
+      "size": [
+        272.0,
+        368.0
+      ]
+    },
+    "straw_rack": {
+      "anchor": [
+        88.0,
+        128.0
+      ],
+      "footprint": [
+        32.0,
+        16.0
+      ],
+      "path": "res://assets/art/props/straw_rack.png",
+      "size": [
+        208.0,
+        152.0
+      ]
+    },
+    "tile_paddy_flooded": {
+      "anchor": [
+        0.0,
+        0.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/props/tile_paddy_flooded.png",
+      "size": [
+        128.0,
+        128.0
+      ]
+    },
+    "tile_paddy_gold": {
+      "anchor": [
+        0.0,
+        0.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/props/tile_paddy_gold.png",
+      "size": [
+        128.0,
+        128.0
+      ]
+    },
+    "tile_paddy_green": {
+      "anchor": [
+        0.0,
+        0.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/props/tile_paddy_green.png",
+      "size": [
+        128.0,
+        128.0
+      ]
+    },
+    "tile_salt_dry": {
+      "anchor": [
+        0.0,
+        0.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/props/tile_salt_dry.png",
+      "size": [
+        128.0,
+        128.0
+      ]
+    },
+    "tile_salt_pan": {
+      "anchor": [
+        0.0,
+        0.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/props/tile_salt_pan.png",
+      "size": [
+        128.0,
+        128.0
+      ]
+    },
+    "tile_vegetable": {
+      "anchor": [
+        0.0,
+        0.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/props/tile_vegetable.png",
+      "size": [
+        128.0,
+        128.0
+      ]
+    },
+    "tile_wall_h": {
+      "anchor": [
+        0.0,
+        0.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/props/tile_wall_h.png",
+      "size": [
+        128.0,
+        128.0
+      ]
+    },
+    "tile_wall_v": {
+      "anchor": [
+        0.0,
+        0.0
+      ],
+      "footprint": [
+        32.0,
+        32.0
+      ],
+      "path": "res://assets/art/props/tile_wall_v.png",
+      "size": [
+        128.0,
+        128.0
+      ]
+    },
+    "tree_bamboo": {
+      "anchor": [
+        136.0,
+        280.0
+      ],
+      "footprint": [
+        16.0,
+        16.0
+      ],
+      "path": "res://assets/art/props/tree_bamboo.png",
+      "size": [
+        320.0,
+        328.0
+      ]
+    },
+    "tree_broadleaf": {
+      "anchor": [
+        160.0,
+        280.0
+      ],
+      "footprint": [
+        16.0,
+        16.0
+      ],
+      "path": "res://assets/art/props/tree_broadleaf.png",
+      "size": [
+        376.0,
+        328.0
+      ]
+    },
+    "tree_broadleaf_small": {
+      "anchor": [
+        144.0,
+        240.0
+      ],
+      "footprint": [
+        16.0,
+        16.0
+      ],
+      "path": "res://assets/art/props/tree_broadleaf_small.png",
+      "size": [
+        336.0,
+        288.0
+      ]
+    },
+    "tree_cypress": {
+      "anchor": [
+        144.0,
+        312.0
+      ],
+      "footprint": [
+        16.0,
+        16.0
+      ],
+      "path": "res://assets/art/props/tree_cypress.png",
+      "size": [
+        336.0,
+        360.0
+      ]
+    },
+    "tree_willow": {
+      "anchor": [
+        168.0,
+        288.0
+      ],
+      "footprint": [
+        16.0,
+        16.0
+      ],
+      "path": "res://assets/art/props/tree_willow.png",
+      "size": [
+        392.0,
+        336.0
+      ]
+    },
+    "village_fisher": {
+      "anchor": [
+        784.0,
+        1136.0
+      ],
+      "footprint": [
+        352.0,
+        256.0
+      ],
+      "path": "res://assets/art/buildings/village_fisher.png",
+      "size": [
+        1584.0,
+        1184.0
+      ]
+    },
+    "village_paddy": {
+      "anchor": [
+        784.0,
+        1136.0
+      ],
+      "footprint": [
+        352.0,
+        256.0
+      ],
+      "path": "res://assets/art/buildings/village_paddy.png",
+      "size": [
+        1584.0,
+        1184.0
+      ]
+    },
+    "village_salt": {
+      "anchor": [
+        784.0,
+        1136.0
+      ],
+      "footprint": [
+        352.0,
+        256.0
+      ],
+      "path": "res://assets/art/buildings/village_salt.png",
+      "size": [
+        1584.0,
+        1184.0
+      ]
+    },
+    "wallgate_south_floor_closed": {
+      "anchor": [
+        304.0,
+        336.0
+      ],
+      "footprint": [
+        128.0,
+        40.0
+      ],
+      "path": "res://assets/art/buildings/wallgate_south_floor_closed.png",
+      "size": [
+        624.0,
+        368.0
+      ]
+    },
+    "wallgate_south_floor_open": {
+      "anchor": [
+        304.0,
+        336.0
+      ],
+      "footprint": [
+        128.0,
+        40.0
+      ],
+      "path": "res://assets/art/buildings/wallgate_south_floor_open.png",
+      "size": [
+        624.0,
+        368.0
+      ]
+    },
+    "wallgate_south_upper": {
+      "anchor": [
+        304.0,
+        336.0
+      ],
+      "footprint": [
+        128.0,
+        40.0
+      ],
+      "path": "res://assets/art/buildings/wallgate_south_upper.png",
+      "size": [
+        624.0,
+        368.0
+      ]
+    },
+    "windmill": {
+      "anchor": [
+        120.0,
+        344.0
+      ],
+      "footprint": [
+        40.0,
+        40.0
+      ],
+      "path": "res://assets/art/props/windmill.png",
+      "size": [
+        256.0,
+        376.0
+      ]
+    }
+  }
+}
