@@ -5,6 +5,7 @@ extends Node
 signal phase_changed(phase: int, day: int)
 signal materials_changed(amount: int)
 signal materials_mode_changed(enabled: bool)
+signal lumber_delivered(worker_id: int, amount: int)
 
 enum Phase { PREPARATION, NIGHT, DAWN, FINISHED }
 
@@ -19,6 +20,13 @@ var failure_reason: String = ""
 var unlimited_materials: bool:
 	get: return _unlimited_materials
 var _unlimited_materials: bool = false
+var _lumber_last_paid_day: Dictionary = {}
+var _lumber_income_today: int = 0
+var _lumber_total_income: int = 0
+var lumber_income_today: int:
+	get: return _lumber_income_today
+var lumber_total_income: int:
+	get: return _lumber_total_income
 
 
 func _ready() -> void:
@@ -31,6 +39,9 @@ func reset_run() -> void:
 	phase = Phase.PREPARATION
 	failure_reason = ""
 	_unlimited_materials = false
+	_lumber_last_paid_day.clear()
+	_lumber_income_today = 0
+	_lumber_total_income = 0
 	materials_mode_changed.emit(false)
 	materials_changed.emit(materials)
 	phase_changed.emit(phase, day)
@@ -59,6 +70,7 @@ func advance_day() -> bool:
 		_set_phase(Phase.FINISHED)
 	else:
 		day += 1
+		_lumber_income_today = 0
 		materials += rules.daily_materials
 		materials_changed.emit(materials)
 		_set_phase(Phase.PREPARATION)
@@ -74,6 +86,22 @@ func try_spend_materials(amount: int) -> bool:
 		return true
 	materials -= amount
 	materials_changed.emit(materials)
+	return true
+
+
+## A rescued worker earns only after a completed daytime return, starting on
+## the day after rescue. Repeated callbacks cannot mint a second daily payment.
+func grant_lumber_delivery(worker_id: int, rescued_day: int, amount: int) -> bool:
+	if phase != Phase.PREPARATION or worker_id <= 0 or rescued_day < 1 \
+			or rescued_day >= day or amount <= 0 or amount > 100 \
+			or int(_lumber_last_paid_day.get(worker_id, 0)) == day:
+		return false
+	_lumber_last_paid_day[worker_id] = day
+	_lumber_income_today += amount
+	_lumber_total_income += amount
+	materials += amount
+	materials_changed.emit(materials)
+	lumber_delivered.emit(worker_id, amount)
 	return true
 
 

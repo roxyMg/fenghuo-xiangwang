@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-02",
+  "project": "烽火相望",
+  "provider": "OpenAI built-in image_gen",
+  "mode": "built-in",
+  "model": "tool did not return a model identifier",
+  "reference": {
+    "path": "docs/media/assault_carriers_20261202/reference.webp",
+    "original_filename": "1795978447243.png",
+    "role": "user-provided style reference only; not pasted into the runtime scene",
+    "rights_status": "provided by user; original authorship and publishing license not independently verified",
+    "encoding_note": "Original user file has a .png name but contains WebP; copied bytes retained with the correct .webp extension."
+  },
+  "assets": [
+    {
+      "path": "assets/art/enemies/boat_transport.png",
+      "purpose": "six-person troop transport vessel body; passengers are separate runtime state",
+      "prompt": "Generate ONE production game sprite asset: a small Ming-era southeastern Chinese wooden troop transport rowing boat, empty with space for six people, no passengers. The attached image is a STYLE REFERENCE ONLY, not an edit target. Match its muted earth-ochre and grey-green palette, very fine dark ink outlines, worn wood grain, soft watercolor/gouache shading, and detailed hand-painted Chinese historical strategy-game look. Orthographic near-overhead view at about 65 degrees from horizontal: interior and a modest near side of hull visible, no perspective convergence. Boat long axis points toward upper right, from bottom-left stern to upper-right bow, approximately 25 degrees upward from the screen's horizontal. Plain open wooden river boat, gently pointed bow, broader squared stern, five cross benches, modest raised gunwale, rope loops, a pair of short wooden rowing oars tucked close to the sides. Historically plausible simple wood joinery, no sails, no mast, no flags, no modern fittings, no cannons. Clear readable silhouette when reduced to about 80 by 44 game world units. Single centered complete object with comfortable transparent margin, no crop. True transparent alpha background, including between oars and hull; no water, ground, terrain, landscape, labels, letters, symbols, captions, people or other boats. Upper-left diffuse light, subtle self-shading and a very faint local contact shadow only. Do not render shiny 3D, cartoon, pixel-art, or photorealistic product photography. Preserve the delicate natural hand-drawn style of the reference.",
+      "requested_at": {
+        "current_time": "2026-12-01 19:17:21 UTC"
+      },
+      "transparent_background": true,
+      "source_image": "exec-f2a33f6a-a508-4348-9b74-9a5d8834f941.png",
+      "pixel_size": [
+        1679,
+        937
+      ],
+      "rgba8": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        25,
+        21,
+        1623,
+        937
+      ],
+      "alpha32_bbox": [
+        200,
+        107,
+        1546,
+        864
+      ],
+      "baseline_axis_degrees_screen": -25,
+      "inspection": "Complete empty rowing boat, fine ink and worn muted wood, no sail, no people or scenery; transparent alpha verified."
+    },
+    {
+      "path": "assets/art/enemies/ladder_transport.png",
+      "purpose": "portable siege-ladder body; carriers are separate runtime state",
+      "prompt": "Generate ONE game sprite asset: a simple portable Ming-era bamboo-and-wood siege scaling ladder, resting horizontally, isolated on true transparent alpha. The first attached image is the STYLE REFERENCE: reproduce its muted earthy ochre and grey-green colors, fine dark ink outlines, detailed natural hand-drawn wood, watercolor/gouache shading, and Chinese historical strategy-game asset style. The second attached boat sprite is a palette/material consistency reference ONLY; do not include a boat. Orthographic near-overhead camera around 65 degrees from horizontal, no perspective convergence. The ladder's two long parallel rails run EXACTLY horizontally from screen left to screen right (+X); top climbing end is RIGHT, carrying end is LEFT. Nine evenly spaced straight cross rungs between the rails, credible thick bamboo or rough timber construction, individual thin hemp-rope lashings, worn natural edges, restrained green-grey discoloration, light from upper left. The complete structure is a single ladder, no wheels, no siege tower, no cart, no hooks, no people, no weapons, no buildings. Make sturdy simple geometry that remains readable when reduced to roughly 78 by 38 world units. Transparent holes between the rails and rungs must remain actually transparent. Entire complete object centered with comfortable transparent margin, not cropped. Minimal local soft contact shadow, not a large painted background shadow. No water, ground, scenery, background, text, label, symbol, frame, extra props or multiple views. Avoid glossy 3D rendering, modern construction ladders, cartoon exaggeration, photographic product shot, and pixel-art. Match the quiet, intricate illustrated period-world reference.",
+      "requested_at": {
+        "current_time": "2026-12-01 19:20:08 UTC"
+      },
+      "transparent_background": true,
+      "source_image": "exec-29ca28d9-8f73-4320-8126-ca1ee533b484.png",
+      "pixel_size": [
+        1867,
+        842
+      ],
+      "rgba8": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        25,
+        21,
+        1853,
+        832
+      ],
+      "alpha32_bbox": [
+        91,
+        243,
+        1780,
+        626
+      ],
+      "baseline_axis_degrees_screen": 0,
+      "inspection": "Nine wooden cross rungs, bamboo rails and hemp lashings, horizontal +X, transparent spaces and outer alpha verified; no people/wheels/tower."
+    }
+  ],
+  "edits": "Generated native PNGs copied without resizing, compositing, retouching, color changes or alpha edits. Python standard library used only to read PNG metadata and alpha/color counts because Pillow was unavailable. No library installed.",
+  "runtime_note": "Runtime may use alpha >= 32 sprite regions to avoid faint transparent margins; no machine-specific file dependency is required.",
+  "inspection": {
+    "at": {
+      "current_time": "2026-12-01 19:22:38 UTC"
+    },
+    "bright_red_pixels_with_alpha_at_least_32": {
+      "boat": 0,
+      "ladder": 0
+    },
+    "ladder_red_edge_followup": {
+      "reason": "Visual review noticed red/pink-looking fragments around transparent rung gaps.",
+      "criterion": "R >= 130; R-G >= 45; R-B >= 45; R > 1.4*G; R > 1.4*B; alpha > 0",
+      "pixel_count": 12126,
+      "maximum_alpha": 17,
+      "pixels_with_alpha_at_least_32": 0,
+      "pixels_at_alpha_1": 8947,
+      "conclusion": "All detected red/pink edges are very low alpha (max 17/255); no high-alpha artifact. Native PNG preserved without a revision. The runtime alpha32 bounding region clips margins only, not every low-alpha pixel inside that region."
+    }
+  }
+}

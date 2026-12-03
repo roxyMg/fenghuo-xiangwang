@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AssaultSquadDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/assault_squad_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+carrier_kind = "boat"
+passenger_kinds = Array[String](["sword_raider", "sword_raider", "sword_raider", "sword_raider", "elite_swordsman", "spearman"])
+max_health = 72
+speed = 52.0
+deploy_duration = 1.6

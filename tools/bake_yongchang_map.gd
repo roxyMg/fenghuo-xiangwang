@@ -27,15 +27,6 @@ func _bake() -> void:
 		quit(1)
 		return
 	layout = JSON.parse_string(file.get_as_text())
-	# Connected estuary pieces share one depth scale, so a polygon boundary
-	# cannot restart the shallow colour and create a seam across the river mouth.
-	var estuary_bounds := Rect2()
-	var has_estuary_bounds := false
-	for surface: Dictionary in layout["surfaces"]:
-		if surface.get("style", "") == "estuary":
-			var bounds := _polygon_bounds(_points(surface["points"]))
-			estuary_bounds = estuary_bounds.merge(bounds) if has_estuary_bounds else bounds
-			has_estuary_bounds = true
 	level = Node2D.new()
 	level.name = "YongchangGraybox"
 	level.set_script(LevelScript)
@@ -45,6 +36,9 @@ func _bake() -> void:
 	level.set("pixels_per_metre", float(layout["pixels_per_metre"]))
 	level.set_meta("basis", "Documented topology; approximate positions; inferred surroundings. See docs/YONGCHANG_MAP.md")
 	level.set_meta("route_graph", layout["graph"])
+	if compact:
+		level.set_meta("blocked_cells", PackedInt32Array(layout["blocked_cells"]))
+		level.set_meta("terrain_kinds", PackedStringArray(layout["terrain_kinds"]))
 	var views: Array[Rect2] = []
 	for area in layout.get("views", []):
 		views.append(_rect_bounds(area))
@@ -63,50 +57,10 @@ func _bake() -> void:
 	body.collision_layer = 1
 	_adopt(body, level)
 	folders["Collisions"] = body
-	for raw in layout["surfaces"]:
-		var item: Dictionary = raw
-		var points := _points(item["points"])
-		var kind: String = item["kind"]
-		var style: String = item.get("style", "")
-		var is_rice_paddy: bool = style == "rice_paddy" or (compact and kind == "field" \
-			and str(item["name"]).begins_with("NorthRicePaddy"))
-		var surface_color: Color = _surface_color(kind, style, is_rice_paddy)
-		var polygon := _polygon(item["name"], points, surface_color, "Water" if kind == "water" else "Terrain")
-		polygon.set_meta("evidence", item["basis"])
-		polygon.set_meta("basis", item["basis"])
-		polygon.set_meta("kind", kind)
-		polygon.set_meta("footprint", _polygon_bounds(points))
-		if not style.is_empty():
-			polygon.set_meta("style", style)
-		if style == "estuary":
-			# A shore-to-sea colour wash is visual depth only, with unchanged water rules.
-			var depth_colors := PackedColorArray()
-			for point in points:
-				var depth := clampf((point.x - estuary_bounds.position.x) / maxf(1.0, estuary_bounds.size.x), 0.0, 1.0)
-				depth_colors.append(Color("9bb3af").lerp(Color("6d8d9b"), depth))
-			polygon.color = Color.WHITE
-			polygon.vertex_colors = depth_colors
-		if kind == "water":
-			_add_water_collision(points)
-			_line(item["name"] + "Bank", _closed(points), Color("607a83"), 2, "Water")
-		elif kind == "ridge":
-			_collision(item["name"], points)
-		elif kind == "field":
-			var boundary_color := Color("8f895f") if is_rice_paddy else Color("8c988c")
-			var furrow_color := Color("a09568") if is_rice_paddy else Color("94a08f")
-			_line(item["name"] + "Boundary", _closed(points), boundary_color, 2, "Terrain")
-			var box := Rect2(points[0], points[2] - points[0])
-			for y in range(int(box.position.y) + 36, int(box.end.y), 40):
-				_line(item["name"] + "Furrow" + str(y), PackedVector2Array([
-					Vector2(box.position.x + 12, y), Vector2(box.end.x - 12, y)]), furrow_color, 2, "Terrain")
-		_bake_surface_detail(item, points, polygon)
-	_bake_roads()
-	for raw in layout["bridges"]:
-		var item: Dictionary = raw
-		var points := _rect(item["rect"])
-		var polygon := _polygon(item["name"], points, Color("dad8c9"), "Bridges")
-		polygon.set_meta("evidence", item["basis"])
-		_line(item["name"] + "Edge", _closed(points), Color("5b6a69"), 2.5, "Bridges")
+	if compact:
+		_bake_ground_tiles()
+	else:
+		_bake_historical_ground()
 	for raw in layout["walls"] + layout["towers"]:
 		var item: Dictionary = raw
 		var points := _rect(item["rect"])
@@ -178,6 +132,101 @@ func _bake() -> void:
 	print("Yongchang bake: ", error_string(result), "; nodes: ", level.find_children("*", "", true, false).size())
 	level.free()
 	quit(0 if result == OK else 1)
+
+
+func _bake_ground_tiles() -> void:
+	# Compact ground, obstacle rectangles and placement flags come from one
+	# discrete authoring grid. Buildings and walls retain their own geometry.
+	var tiles := TileSet.new()
+	tiles.tile_size = Vector2i(32, 32)
+	tiles.add_physics_layer()
+	tiles.set_physics_layer_collision_layer(0, 1)
+	tiles.add_custom_data_layer()
+	tiles.set_custom_data_layer_name(0, "terrain")
+	tiles.set_custom_data_layer_type(0, TYPE_STRING)
+	tiles.add_custom_data_layer()
+	tiles.set_custom_data_layer_name(1, "style")
+	tiles.set_custom_data_layer_type(1, TYPE_STRING)
+	var atlas := TileSetAtlasSource.new()
+	atlas.texture = load("res://data/maps/yongchang_ground_tiles.svg")
+	atlas.texture_region_size = Vector2i(32, 32)
+	tiles.add_source(atlas, 0)
+	var types: Array = layout["ground_types"]
+	for index in types.size():
+		var kind: Dictionary = types[index]
+		var coords := Vector2i(index, 0)
+		atlas.create_tile(coords)
+		var tile := atlas.get_tile_data(coords, 0)
+		tile.set_custom_data("terrain", str(kind["kind"]))
+		tile.set_custom_data("style", str(kind.get("style", "")))
+		if str(kind["kind"]) in ["water", "ridge"]:
+			tile.set_collision_polygons_count(0, 1)
+			tile.set_collision_polygon_points(0, 0, PackedVector2Array([
+				Vector2(-16, -16), Vector2(16, -16), Vector2(16, 16), Vector2(-16, 16)]))
+	var ground := TileMapLayer.new()
+	ground.name = "Ground"
+	ground.tile_set = tiles
+	_adopt(ground, level)
+	level.move_child(ground, 0)
+	var cells: Array = layout["ground_tiles"]
+	for index in range(0, cells.size(), 3):
+		ground.set_cell(Vector2i(cells[index], cells[index + 1]), 0, Vector2i(cells[index + 2], 0))
+
+
+func _bake_historical_ground() -> void:
+	# Connected estuary pieces share one depth scale, so a polygon boundary
+	# cannot restart the shallow colour and create a seam across the river mouth.
+	var estuary_bounds := Rect2()
+	var has_estuary_bounds := false
+	for surface: Dictionary in layout["surfaces"]:
+		if surface.get("style", "") == "estuary":
+			var bounds := _polygon_bounds(_points(surface["points"]))
+			estuary_bounds = estuary_bounds.merge(bounds) if has_estuary_bounds else bounds
+			has_estuary_bounds = true
+	for raw in layout["surfaces"]:
+		var item: Dictionary = raw
+		var points := _points(item["points"])
+		var kind: String = item["kind"]
+		var style: String = item.get("style", "")
+		var is_rice_paddy: bool = style == "rice_paddy" or (compact and kind == "field" \
+			and str(item["name"]).begins_with("NorthRicePaddy"))
+		var surface_color: Color = _surface_color(kind, style, is_rice_paddy)
+		var polygon := _polygon(item["name"], points, surface_color, "Water" if kind == "water" else "Terrain")
+		polygon.set_meta("evidence", item["basis"])
+		polygon.set_meta("basis", item["basis"])
+		polygon.set_meta("kind", kind)
+		polygon.set_meta("footprint", _polygon_bounds(points))
+		if not style.is_empty():
+			polygon.set_meta("style", style)
+		if style == "estuary":
+			# A shore-to-sea colour wash is visual depth only, with unchanged water rules.
+			var depth_colors := PackedColorArray()
+			for point in points:
+				var depth := clampf((point.x - estuary_bounds.position.x) / maxf(1.0, estuary_bounds.size.x), 0.0, 1.0)
+				depth_colors.append(Color("9bb3af").lerp(Color("6d8d9b"), depth))
+			polygon.color = Color.WHITE
+			polygon.vertex_colors = depth_colors
+		if kind == "water":
+			_add_water_collision(points)
+			_line(item["name"] + "Bank", _closed(points), Color("607a83"), 2, "Water")
+		elif kind == "ridge":
+			_collision(item["name"], points)
+		elif kind == "field":
+			var boundary_color := Color("8f895f") if is_rice_paddy else Color("8c988c")
+			var furrow_color := Color("a09568") if is_rice_paddy else Color("94a08f")
+			_line(item["name"] + "Boundary", _closed(points), boundary_color, 2, "Terrain")
+			var box := Rect2(points[0], points[2] - points[0])
+			for y in range(int(box.position.y) + 36, int(box.end.y), 40):
+				_line(item["name"] + "Furrow" + str(y), PackedVector2Array([
+					Vector2(box.position.x + 12, y), Vector2(box.end.x - 12, y)]), furrow_color, 2, "Terrain")
+		_bake_surface_detail(item, points, polygon)
+	_bake_roads()
+	for raw in layout["bridges"]:
+		var item: Dictionary = raw
+		var points := _rect(item["rect"])
+		var polygon := _polygon(item["name"], points, Color("dad8c9"), "Bridges")
+		polygon.set_meta("evidence", item["basis"])
+		_line(item["name"] + "Edge", _closed(points), Color("5b6a69"), 2.5, "Bridges")
 
 
 ## The authoring mask uses square-ended segment footprints. Build their exact
@@ -453,11 +502,17 @@ func _bake_villages() -> void:
 		for key in ["assembly", "signal_site", "entry"]:
 			var point: Array = item[key]
 			village.set_meta(key, Vector2(point[0], point[1]))
+		if item.has("day_work_paths"):
+			var work_paths: Array[PackedVector2Array] = []
+			for path in item["day_work_paths"]:
+				work_paths.append(_points(path))
+			village.set_meta("day_work_paths", work_paths)
 		for folder_name in ["GroundMarks", "Structures", "Props"]:
 			var folder := Node2D.new()
 			folder.name = folder_name
 			_adopt(folder, village)
-		_bake_village_marks(village)
+		if not compact:
+			_bake_village_marks(village)
 	for raw in layout.get("structures", []):
 		var item: Dictionary = raw
 		var village: Node2D = village_nodes[str(item["village"])]
@@ -692,15 +747,30 @@ func _bake_mask() -> void:
 		var tile := atlas.get_tile_data(Vector2i(index, 0), 0)
 		tile.set_custom_data("terrain", kind)
 		tile.set_custom_data("buildable", kind in ["plain", "field"])
+		if compact and kind in ["plain", "field"]:
+			# Occupied ground keeps its real terrain identity; placement is a
+			# separate property rather than a fabricated reserved terrain kind.
+			atlas.create_alternative_tile(Vector2i(index, 0), 1)
+			var occupied_tile := atlas.get_tile_data(Vector2i(index, 0), 1)
+			occupied_tile.set_custom_data("terrain", kind)
+			occupied_tile.set_custom_data("buildable", false)
 	var mask := TileMapLayer.new()
 	mask.name = "TerrainMask"
 	mask.tile_set = tiles
 	mask.visible = false
 	mask.modulate.a = 0.62
 	_adopt(mask, level)
+	var blocked: Dictionary = {}
+	var blocked_cells: Array = layout.get("blocked_cells", [])
+	for index in range(0, blocked_cells.size(), 2):
+		blocked[Vector2i(blocked_cells[index], blocked_cells[index + 1])] = true
 	var cells: Array = layout["cells"]
 	for index in range(0, cells.size(), 3):
-		mask.set_cell(Vector2i(cells[index], cells[index + 1]), 0, Vector2i(cells[index + 2], 0))
+		var cell := Vector2i(cells[index], cells[index + 1])
+		var kind_index: int = cells[index + 2]
+		var kind: String = layout["terrain_kinds"][kind_index]
+		var alternative: int = 1 if compact and blocked.has(cell) and kind in ["plain", "field"] else 0
+		mask.set_cell(cell, 0, Vector2i(kind_index, 0), alternative)
 
 
 func _add_water_collision(points: PackedVector2Array) -> void:

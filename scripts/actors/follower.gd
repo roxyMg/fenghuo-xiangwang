@@ -4,7 +4,7 @@ extends "res://scripts/actors/player_controller.gd"
 
 signal order_changed
 
-enum OrderMode { FOLLOW, GUARD }
+enum OrderMode { FOLLOW, GUARD, ESCORT }
 
 const NAVIGATION = preload("res://scripts/systems/tactical_navigation.gd")
 
@@ -18,9 +18,15 @@ var order_mode: OrderMode:
 var guard_position: Vector2:
 	get: return _guard_position
 var has_reached_guard_position: bool:
-	get: return _order_mode == OrderMode.GUARD and _guard_arrived
+	get: return _order_mode in [OrderMode.GUARD, OrderMode.ESCORT] and _guard_arrived
 var is_order_blocked: bool:
 	get: return _order_blocked
+var escort_position: Vector2:
+	get: return _escort_position
+var escort_stage: String:
+	get: return _escort_stage if _order_mode == OrderMode.ESCORT else ""
+var escort_count: int:
+	get: return _escort_count if _order_mode == OrderMode.ESCORT else 0
 
 var _leader: CharacterBody2D
 var _slot: int = 0
@@ -38,6 +44,11 @@ var _path_index: int = 1
 var _path_retry: float = 0.0
 var _rejoining: bool = false
 var _rejoin_goal := Vector2.ZERO
+var _escort_position := Vector2.ZERO
+var _escort_stage: String = "assembling"
+var _escort_count: int = 0
+var _escort_paused: bool = false
+var _escort_speed_limit: float = 64.0
 
 
 func _physics_process(delta: float) -> void:
@@ -47,7 +58,7 @@ func _physics_process(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	_path_retry = maxf(0.0, _path_retry - delta)
-	if _order_mode == OrderMode.GUARD:
+	if _order_mode in [OrderMode.GUARD, OrderMode.ESCORT]:
 		_advance_guard(delta)
 	elif _rejoining:
 		_advance_rejoin(delta)
@@ -91,6 +102,7 @@ func command_follow() -> bool:
 	if path.is_empty():
 		return false
 	_order_mode = OrderMode.FOLLOW
+	_clear_escort_activity()
 	_guard_arrived = false
 	_order_blocked = false
 	_rejoining = true
@@ -112,6 +124,7 @@ func command_guard(point: Vector2) -> bool:
 	if path.is_empty():
 		return false
 	_order_mode = OrderMode.GUARD
+	_clear_escort_activity()
 	_guard_position = point
 	_guard_arrived = global_position.distance_to(point) <= 1.0
 	_order_blocked = false
@@ -122,10 +135,84 @@ func command_guard(point: Vector2) -> bool:
 	return true
 
 
+## Escort owns one rally point; its evacuation manager supplies only trip progress.
+## Rejecting an unreachable point leaves the current order and batch unchanged.
+func command_escort(point: Vector2) -> bool:
+	if not _simulation_enabled or is_dead or not point.is_finite():
+		return false
+	var path := _find_path(point, true)
+	if path.is_empty():
+		return false
+	_order_mode = OrderMode.ESCORT
+	_escort_position = point
+	_escort_stage = "assembling"
+	_escort_count = 0
+	_escort_paused = false
+	_guard_position = point
+	_guard_arrived = global_position.distance_to(point) <= 1.0
+	_order_blocked = false
+	_rejoining = false
+	_set_order_path(path)
+	order_changed.emit()
+	queue_redraw()
+	return true
+
+
+## A trip destination is separate from the player's persistent rally point.
+## A blocked trip keeps its requested endpoint and retries instead of teleporting.
+func set_escort_destination(point: Vector2, stage: String) -> bool:
+	if _order_mode != OrderMode.ESCORT or is_dead or not point.is_finite():
+		return false
+	_guard_position = point
+	_guard_arrived = global_position.distance_to(point) <= 1.0
+	_escort_stage = stage
+	_escort_paused = false
+	_set_order_path(_find_path(point, true))
+	_order_blocked = _order_path.is_empty() and not _guard_arrived
+	queue_redraw()
+	return not _order_blocked
+
+
+func set_escort_activity(stage: String, count: int, paused: bool = false,
+		speed_limit: float = 64.0) -> void:
+	if _order_mode != OrderMode.ESCORT:
+		return
+	_escort_stage = stage
+	_escort_count = maxi(0, count)
+	_escort_paused = paused
+	_escort_speed_limit = maxf(1.0, speed_limit)
+	queue_redraw()
+
+
+func get_order_status() -> String:
+	if is_dead:
+		return "负伤退场"
+	if is_order_blocked:
+		return "通路受阻"
+	match _order_mode:
+		OrderMode.FOLLOW: return "跟随"
+		OrderMode.GUARD: return "驻防" if _guard_arrived else "前往驻防"
+		OrderMode.ESCORT:
+			match _escort_stage:
+				"to_refuge": return "护送入祠 · 等候乡民" if _escort_paused else "护送入祠"
+				"unloading": return "护送 · 等待入祠"
+				"returning": return "返回接应点"
+			return "护送 · 集结%d/3" % _escort_count if _guard_arrived else "护送 · 前往接应点"
+	return ""
+
+
+func _clear_escort_activity() -> void:
+	_escort_count = 0
+	_escort_paused = false
+	if is_instance_valid(_gates) and _gates.has_method("release_civilian_passage"):
+		_gates.release_civilian_passage(self)
+
+
 ## Used when the viewer deliberately teleports the commander (Home/map switch).
 ## The spawn offset is tested against map collision before being applied.
 func reset_following() -> void:
 	_order_mode = OrderMode.FOLLOW
+	_clear_escort_activity()
 	_guard_arrived = false
 	_order_blocked = false
 	_rejoining = false
@@ -196,11 +283,11 @@ func _follow_trail(delta: float) -> void:
 		command_follow()
 
 
-func _find_path(goal: Vector2) -> PackedVector2Array:
+func _find_path(goal: Vector2, escort_planning: bool = false) -> PackedVector2Array:
 	if not is_instance_valid(_navigation_map):
 		return PackedVector2Array()
 	return NAVIGATION.find_path(_navigation_map, global_position, goal,
-		_clearance(), _gates, _obstacles)
+		_clearance(), _gates, _obstacles, escort_planning)
 
 
 func _clearance() -> float:
@@ -218,12 +305,15 @@ func _set_order_path(path: PackedVector2Array) -> void:
 
 
 func _advance_guard(delta: float) -> void:
+	if _order_mode == OrderMode.ESCORT and _escort_paused:
+		velocity = Vector2.ZERO
+		return
 	if _guard_arrived:
 		velocity = Vector2.ZERO
 		return
 	if _order_path.is_empty():
 		if _path_retry <= 0.0:
-			_set_order_path(_find_path(_guard_position))
+			_set_order_path(_find_path(_guard_position, _order_mode == OrderMode.ESCORT))
 		_order_blocked = _order_path.is_empty()
 		velocity = Vector2.ZERO
 		return
@@ -258,7 +348,9 @@ func _advance_rejoin(delta: float) -> void:
 
 func _advance_order_path(delta: float) -> void:
 	var initial := global_position
-	var budget := speed * delta
+	var travel_speed := minf(speed, _escort_speed_limit) \
+		if _order_mode == OrderMode.ESCORT and _escort_stage == "to_refuge" else speed
+	var budget := travel_speed * delta
 	for _step in range(32):
 		if budget <= 0.01 or _path_index >= _order_path.size():
 			break
@@ -269,10 +361,17 @@ func _advance_order_path(delta: float) -> void:
 			continue
 		var move_distance := minf(budget, distance)
 		var destination := global_position.move_toward(target, move_distance)
+		if _order_mode == OrderMode.ESCORT and is_instance_valid(_gates) \
+				and not _gates.request_escort_passage(self, global_position, destination):
+			_order_blocked = true
+			break
 		if not NAVIGATION.segment_clear(_navigation_map, global_position, destination,
 				_clearance(), _gates, _obstacles):
 			_order_blocked = true
-			_order_path.clear()
+			if _order_mode != OrderMode.ESCORT:
+				_order_path.clear()
+			elif _path_retry <= 0.0:
+				_set_order_path(_find_path(_guard_position, true))
 			break
 		velocity = global_position.direction_to(target) * move_distance / delta
 		var previous := global_position
@@ -281,9 +380,15 @@ func _advance_order_path(delta: float) -> void:
 		budget -= travelled
 		if travelled < move_distance * 0.25:
 			_order_blocked = true
-			_order_path.clear()
+			if _order_mode != OrderMode.ESCORT:
+				_order_path.clear()
+			elif _path_retry <= 0.0:
+				_set_order_path(_find_path(_guard_position, true))
 			break
 	_order_blocked = _order_path.is_empty()
+	if _order_mode == OrderMode.ESCORT and _path_index < _order_path.size() \
+			and global_position.is_equal_approx(initial):
+		_order_blocked = true
 	velocity = (global_position - initial) / delta
 
 
@@ -291,3 +396,5 @@ func _draw() -> void:
 	super._draw()
 	if _order_mode == OrderMode.GUARD:
 		draw_rect(Rect2(-17, -17, 34, 34), Color("e9d59a"), false, 1.5)
+	elif _order_mode == OrderMode.ESCORT:
+		draw_arc(Vector2.ZERO, 18.0, 0, TAU, 24, Color("9bd8bf"), 1.5)

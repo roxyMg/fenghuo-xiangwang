@@ -365,8 +365,16 @@ for cy in range(BOUNDS[1]//32, (BOUNDS[1]+BOUNDS[3])//32):
         cells.extend([cx, cy, kinds.index(kind)])
 data["cells"] = cells
 
+if compact:
+    from yongchang_tile_layout import bake_ground
+
+    ground_svg = bake_ground(data)
+    cells = data["cells"]
+
 dest = ROOT / "data/maps"
 dest.mkdir(parents=True, exist_ok=True)
+if compact:
+    (dest / "yongchang_ground_tiles.svg").write_text(ground_svg, encoding="utf-8")
 output_name = "yongchang_compact_layout.json" if compact else "yongchang_layout.json"
 (dest / output_name).write_text(json.dumps(data, ensure_ascii=False,
                                          separators=(",", ":")), encoding="utf-8")

@@ -54,7 +54,7 @@ def build_layout():
     width, height, east_y = 768, 1280, 640
     bounds = [-768, -640, 3840, 2688]
     data = {
-        "version": "0.5.1",
+        "version": "0.6",
         "layout_kind": "compact",
         "pixels_per_metre": 0.0,
         "cell_size": 32,
@@ -70,7 +70,7 @@ def build_layout():
         "surfaces": [], "roads": [], "bridges": [], "walls": [],
         "towers": [], "platforms": [], "markers": [], "routes": [],
         "villages": [], "structures": [], "props": [],
-        "zones": [], "reserved_rects": [[32, 64, 160, 256]],
+        "zones": [],
         "graph": {"nodes": {}, "edges": []},
     }
 
@@ -198,7 +198,9 @@ def build_layout():
                   style="salt_pan")
     for index, y in enumerate([160, 416, 768, 1024, 1152]):
         if y != 160:
-            rectangle(f"UpperBranch_{index}", "water", [104, y, 104, 8])
+            # A complete water tile must leave the north cross-street at y448
+            # clear; the refuge footbridge spans this upstream irrigation reach.
+            rectangle(f"UpperBranch_{index}", "water", [104, 384 if y == 416 else y, 104, 8])
         rectangle(f"LowerBranch_{index}", "water", [552, y, 72, 8])
 
     # All five formal eastern approaches retain their old points. Each new
@@ -219,7 +221,8 @@ def build_layout():
     road("NorthGateStreet", [[384, -192], [384, 1472]])
     road("WestApproach", [[-448, east_y], [640, east_y]])
     road("WestFieldLane", [[-144, -192], [-144, 1472]], 40)
-    road("NorthEastLane", frontier_prefixes["North"] + [[1248, 256]])
+    # The northern road stops at the field-side lateral: no road/bridge to the fort.
+    road("NorthEastLane", frontier_prefixes["North"] + [[1664, 256]])
     road("SouthEastLane", frontier_prefixes["South"] + [[1248, 1216]])
     frontier_laterals = [
         [[1664, 256], [1664, 960], [1664, 1216], [1664, 1472]],
@@ -249,7 +252,6 @@ def build_layout():
         ("SouthGateBridge", [352, 1312, 64, 64]),
         ("WestGateBridge", [-96, 608, 64, 64]),
         ("EastDrainMainBridge", [1472, 928, 64, 64]),
-        ("EastDrainNorthBridge", [1472, 224, 64, 64]),
         ("EastDrainSouthBridge", [1472, 1184, 64, 64]),
         ("WestCollectorBridge", [-368, 608, 64, 64]),
         ("WestCollectorNorthBridge", [-368, -224, 64, 64]),
@@ -356,7 +358,6 @@ def build_layout():
     for name, label, kind, assembly, signal_site, entry, route_id, houses, path in village_specs:
         data["villages"].append(dict(name=name, label=label, kind=kind, capacity=3,
             assembly=assembly, signal_site=signal_site, entry=entry, route=route_id, basis="design"))
-        data["reserved_rects"].append([assembly[0] - 32, assembly[1] - 32, 64, 64])
         for index, rect in enumerate(houses, 1):
             facing = [0, 1 if rect[1] < assembly[1] else -1]
             data["structures"].append(dict(name=f"{name}House{index:02}", rect=rect,
@@ -364,8 +365,6 @@ def build_layout():
                 village=name, facing=facing, basis="design"))
         marker("Village" + name, label + " · 3人", assembly, "village",
                "玩法推演村址；4处屋舍、生产区与3人集合预留。绿色路线只预演，不生成乡民。", 0)
-        marker("Signal" + name, "传警预留", signal_site, "signal_site",
-               "可建造信号塔的预留格；需经有效中继链连接宗祠旗台才能传警。", 2)
         if name in ["North", "South"]:
             marker("Entry" + name, "北门入堡点" if name == "North" else "南门入堡点",
                    entry, "entry", "疏散路线的静态安全端点；实际接应计数待系统接入。", 2)
@@ -376,6 +375,17 @@ def build_layout():
     road("SouthVillageLane", [[704, 1920], [704, 1472]], 48)
     road("SouthVillageCross", [[608, 1792], [992, 1792]], 40)
     road("SaltVillageLane", [[1056, -192], [1056, -64]], 40)
+    # Narrow access for the salt village's daytime workers, upstream of the old
+    # attack crossing. It is ordinary walkable ground, not faction-only terrain.
+    salt_field_lane = [[1248, -192], [1504, -192], [1840, -192]]
+    road("SaltFieldFootpath", salt_field_lane, 32)
+    bridge("SaltFieldFootbridge", [1472, -208, 64, 32])
+    salt_village = next(v for v in data["villages"] if v["name"] == "NorthEast")
+    salt_village["day_work_paths"] = [
+        [[1248, -192], [1504, -192], [x, -192]] for x in [1712, 1760, 1808]
+    ]
+    marker("SaltFieldAccess", "盐田劳作小道", [1584, -224], "landmark",
+           "盐户村白天劳作通路；窄桥跨东排水渠，接盐池南岸。", 1)
     road("MixedVillageLane", [[1280, 1152], [1248, 1152]], 40)
     bridge("SouthVillageBridge", [672, 1552, 64, 64])
     marker("SouthVillageWaiting", "桥头等待点", [704, 1632], "checkpoint",
@@ -398,7 +408,6 @@ def build_layout():
         for index, rect in enumerate(rects, 1):
             data["props"].append(dict(name=f"{village}{kind.title()}{index:02}", rect=rect,
                 kind=kind, village=village, basis="design"))
-            data["reserved_rects"].append(rect)
 
     # Standalone countryside details do not become new villages or change the
     # established hamlets' labour points. Only tree footprints block movement.
@@ -410,9 +419,8 @@ def build_layout():
         rect = [x, y, 32, 40]
         data["props"].append(dict(name=f"NorthGrove{index:02}", kind="tree", rect=rect,
             blocking=True, decorative=False, basis="design"))
-        data["reserved_rects"].append(rect)
     for kind, name, rect in [
-        ("dock", "EstuaryDock", [1680, 1832, 128, 40]),
+        ("dock", "EstuaryDock", [1664, 1824, 128, 32]),
         ("boat", "EstuaryBoat01", [1728, 1900, 28, 60]),
         ("boat", "EstuaryBoat02", [1872, 1936, 32, 72]),
         ("net", "EstuaryNet01", [1616, 1760, 64, 40]),
@@ -426,7 +434,6 @@ def build_layout():
     ]:
         data["props"].append(dict(name=name, kind=kind, rect=rect,
             blocking=False, decorative=True, basis="design"))
-        data["reserved_rects"].append(rect)
     estuary_village_lane = [[992, 1792], [1024, 1792], [1024, 1696], [1664, 1696]]
     road("EstuaryVillageLane", estuary_village_lane, 40)
     bridge("EstuaryFishingBridge", [1040, 1664, 64, 64])
@@ -475,7 +482,7 @@ def build_layout():
         ("RefugeArrival", "院内收容 · 12席", [112, 240], "landmark", "床位和收容容量示意；真实乡民与统计待接入，过城门已入堡，不在此重复计数。", 2),
         ("PlayerSpawn", "巡查起点", [688, 640], "player", "可经东门、瓮城与外桥巡查。", 3),
         ("EnemySpawnEast", "东侧来敌", [2944, 960], "enemy", "抽象陆路来敌入口，不代表历史登陆点。", 1),
-        ("EnemySpawnNorth", "东北支路", [2944, 256], "enemy", "沿盐田南侧干路接近，通往北侧分压路。", 2),
+        ("NorthFieldLaneEnd", "北侧田路", [2944, 256], "terrain", "旧北侧公路桥已拆，北门分压出兵路线停用。", 2),
         ("EnemySpawnSouth", "东南支路", [2944, 1216], "enemy", "河口北侧堤道接近，通往南侧分压路。", 2),
         ("VillagerSpawn", "东北村集合点", [1056, -192], "villager", "兼容出生标记；四村分别配置各自集合点及路线。", 3),
         ("GuidanceCheckpoint", "接应检查点", [1248, 448], "checkpoint", "等待传警引导的预留位置。", 1),
@@ -501,8 +508,6 @@ def build_layout():
     north_inside = [[384, 448], [112, 448], [112, 320], [112, 272], [144, 272]]
     south_inside = [[384, 640], [112, 640], [112, 448], [112, 320], [112, 272], [144, 272]]
     route("EastAssault", "东门主攻 → 宗祠核心", east_path + east_inside, "enemy", [3, 4, 5])
-    route("NorthAssault", "北门分压", frontier_prefixes["North"] + [[1248, 256], [1248, -192],
-          [384, -192], [384, 128]] + north_inside, "enemy", [5])
     route("SouthAssault", "南门分压", frontier_prefixes["South"] + [[1248, 1216], [1248, 1472],
           [384, 1472], [384, 1152]] + south_inside, "enemy", [4, 5])
     route("RerouteEastToSouth", "城外道路改道", [[1248, 960], [1248, 1216],
@@ -540,7 +545,8 @@ def build_layout():
         "north_spawn": [2944, 256], "north_old_spawn": [1920, 256],
         "south_spawn": [2944, 1216], "south_old_spawn": [1920, 1216],
         "east_junction": [1248, 960],
-        "north_junction": [1248, 256], "south_junction": [1248, 1216],
+        "north_junction": [1248, 256], "north_field_end": [1664, 256],
+        "south_junction": [1248, 1216],
         "north_turn": [1248, -192], "north_bridge": [384, -192], "north_inside": [384, 128],
         "south_turn": [1248, 1472], "south_bridge": [384, 1472], "south_inside": [384, 1152],
         "barbican_approach": [896, 960], "outer_gate": [896, 800],
@@ -552,7 +558,7 @@ def build_layout():
     data["graph"]["nodes"] = graph_nodes
     data["graph"]["edges"] = [
         ["east_old_spawn", "east_junction"], ["east_junction", "north_junction"],
-        ["north_old_spawn", "north_junction"], ["south_old_spawn", "south_junction"],
+        ["north_old_spawn", "north_field_end"], ["south_old_spawn", "south_junction"],
         ["east_junction", "south_junction"], ["north_junction", "north_turn"],
         ["north_turn", "north_bridge"], ["north_bridge", "north_inside"],
         ["south_junction", "south_turn"], ["south_turn", "south_bridge"],
@@ -573,6 +579,7 @@ def build_layout():
     graph_routes += [("lateral_" + str(index), path)
                      for index, path in enumerate(frontier_laterals)]
     graph_routes += [("estuary_village", [[704, 1792]] + estuary_village_lane)]
+    graph_routes += [("salt_field_access", [[1056, -192]] + salt_field_lane)]
     for prefix, path in graph_routes:
         previous = None
         for index, point in enumerate(path):

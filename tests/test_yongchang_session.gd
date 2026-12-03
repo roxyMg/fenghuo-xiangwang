@@ -55,6 +55,7 @@ func _run() -> void:
 		and not lab.fields_check.disabled, "firing-arc inspection starts off and available")
 	_check_east_art(lab)
 	_check_refuge_comparison(lab)
+	await _check_interface_visibility(lab)
 
 	lab.route_check.button_pressed = true
 	lab.set_developer_route_preview(true)
@@ -298,6 +299,69 @@ func _check_east_art(lab: Node2D) -> void:
 		"compact comparison restores its grid overlay and firing-arc control")
 	lab.grid_check.button_pressed = false
 	lab.fields_check.button_pressed = false
+
+
+func _check_interface_visibility(lab: Node2D) -> void:
+	var interface: CanvasLayer = lab.get_node("Interface")
+	var original_rect: Rect2 = lab.map_rect()
+	var original_zoom: Vector2 = lab.camera.zoom
+	var centre: Vector2 = lab.get_canvas_transform().affine_inverse() * original_rect.get_center()
+	var day: int = lab.session.day
+	var materials: int = lab.session.materials
+	lab.get_node("Interface/ReviewUI/Footer/HideInterface").pressed.emit()
+	_check(lab.ui_hidden and not interface.visible and lab.map_rect() == lab.get_viewport_rect(),
+		"the visible hide button removes the entire UI and gives the map the full viewport")
+	_check(lab.camera.zoom == original_zoom and centre.is_equal_approx(
+		lab.get_canvas_transform().affine_inverse() * lab.map_rect().get_center()),
+		"hiding UI retains the same inspected world centre and zoom")
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.position = Vector2(40, 40)
+	Input.parse_input_event(wheel)
+	await process_frame
+	_check(lab.camera.zoom.x > original_zoom.x,
+		"the newly exposed former sidebar accepts actual map zoom input")
+	var hidden_centre: Vector2 = lab.get_canvas_transform().affine_inverse() * lab.map_rect().get_center()
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_F1
+	key.pressed = true
+	Input.parse_input_event(key.duplicate())
+	await process_frame
+	key.pressed = false
+	Input.parse_input_event(key.duplicate())
+	_check(not lab.ui_hidden and interface.visible and lab.map_rect() == original_rect,
+		"F1 restores the panels and the original map interaction rectangle")
+	_check(hidden_centre.is_equal_approx(
+		lab.get_canvas_transform().affine_inverse() * lab.map_rect().get_center()),
+		"restoring panels retains the world centre after camera interaction")
+	lab.combat_debug_panel.show()
+	var spin: SpinBox = lab.combat_debug_panel.find_children("*", "SpinBox", true, false)[0]
+	spin.get_line_edit().grab_focus()
+	key.pressed = true
+	Input.parse_input_event(key.duplicate())
+	await process_frame
+	key.pressed = false
+	Input.parse_input_event(key.duplicate())
+	_check(lab.ui_hidden and lab.get_viewport().gui_get_focus_owner() == null,
+		"F1 works from a focused parameter field and releases its keyboard focus")
+	key.pressed = true
+	key.echo = true
+	Input.parse_input_event(key.duplicate())
+	await process_frame
+	_check(lab.ui_hidden, "holding F1 does not flicker the interface on key repeat")
+	key.echo = false
+	Input.parse_input_event(key.duplicate())
+	await process_frame
+	key.pressed = false
+	Input.parse_input_event(key.duplicate())
+	_check(not lab.ui_hidden and lab.combat_debug_panel.visible
+		and lab.session.day == day and lab.session.materials == materials
+		and lab.session.phase == GameSession.Phase.PREPARATION,
+		"showing UI restores child panel state without changing the session")
+	lab.combat_debug_panel.hide()
+	lab.camera.zoom = original_zoom
+	lab._center_on(centre)
 
 
 func _sample_east_terrain(level: YongchangGraybox) -> Array[bool]:

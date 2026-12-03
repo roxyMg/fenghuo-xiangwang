@@ -8,7 +8,10 @@ signal network_changed
 const BUILDING_SCENE = preload("res://scenes/buildings/defense_building.tscn")
 const PLATFORM_SCENE = preload("res://scenes/buildings/platform_battery.tscn")
 const BARRICADE_SCENE = preload("res://scenes/buildings/barricade.tscn")
-const COSTS := {"arrow": 5, "signal": 3, "outpost": 4, "barricade": 3}
+const BARRACKS_SCENE = preload("res://scenes/buildings/barracks.tscn")
+const COSTS := {"arrow": 5, "signal": 3, "outpost": 4, "barricade": 3, "barracks": 8}
+const FOOTPRINTS := {"arrow": Vector2i.ONE, "signal": Vector2i.ONE,
+	"outpost": Vector2i.ONE, "barricade": Vector2i.ONE, "barracks": Vector2i(3, 3)}
 const RELAY_RANGE: float = 8.0 * YongchangGraybox.CELL_SIZE
 const TERMINAL_RANGE: float = 6.0 * YongchangGraybox.CELL_SIZE
 
@@ -49,17 +52,20 @@ func bind(session: GameSession, map: YongchangGraybox, core: RefugeCore,
 
 ## All coordinates are shared Level cells. A false result changes no state.
 func can_place(cell: Vector2i, kind: String) -> bool:
-	if not _simulation_enabled or not COSTS.has(kind) or not is_instance_valid(level):
+	if not _simulation_enabled or not COSTS.has(kind) or not is_instance_valid(level) \
+			or not is_instance_valid(_session) or not is_instance_valid(_container):
 		return false
 	if level.layout_kind != "compact" or _session.phase != GameSession.Phase.PREPARATION:
 		return false
-	var valid_ground := _is_barricade_ground(cell) if kind == "barricade" \
-		else level.is_buildable(cell)
-	if not valid_ground or not _session.can_afford_materials(int(COSTS[kind])):
+	if not _session.can_afford_materials(int(COSTS[kind])):
 		return false
-	for building in get_buildings():
-		if building.grid_cell == cell:
+	for occupied in get_footprint_cells(cell, kind):
+		var valid_ground := _is_barricade_ground(occupied) if kind == "barricade" \
+			else level.is_buildable(occupied)
+		if not valid_ground or get_building_at(occupied) != null:
 			return false
+	if kind == "barracks" and not _is_area_clear_of_allies(get_footprint_rect(cell, kind)):
+		return false
 	return true
 
 
@@ -67,22 +73,60 @@ func try_place(cell: Vector2i, kind: String) -> bool:
 	if not can_place(cell, kind):
 		return false
 	var scene: PackedScene = BARRICADE_SCENE if kind == "barricade" else BUILDING_SCENE
+	if kind == "barracks":
+		scene = BARRACKS_SCENE
 	var building := scene.instantiate() as DefenseBuilding
 	building.tower_kind = kind
-	if kind != "barricade":
+	if kind == "barracks":
+		building.max_health = 100
+	elif kind != "barricade":
 		building.max_health = 60 if kind == "arrow" else 50
 	building.grid_cell = cell
+	building.footprint_size = get_footprint_size(kind)
 	if not _session.try_spend_materials(int(COSTS[kind])):
 		building.free()
 		return false
 	_container.add_child(building)
-	building.global_position = level.cell_to_world(cell)
+	building.global_position = get_footprint_rect(cell, kind).get_center()
 	building.bind(_wave, _session)
 	_register_defense(building)
 	_buildings.append(building)
 	rebuild_network()
 	building_placed.emit(building)
 	return true
+
+
+## Build sizes use shared 32-unit cells; unknown kinds have no footprint.
+func get_footprint_size(kind: String) -> Vector2i:
+	return FOOTPRINTS.get(kind, Vector2i.ZERO)
+
+
+## cell is the north-west anchor. A fresh array prevents caller mutation.
+func get_footprint_cells(cell: Vector2i, kind: String) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var size := get_footprint_size(kind)
+	for y in size.y:
+		for x in size.x:
+			cells.append(cell + Vector2i(x, y))
+	return cells
+
+
+## Global world-space rectangle for preview, hover and the built centre.
+func get_footprint_rect(cell: Vector2i, kind: String) -> Rect2:
+	var size := get_footprint_size(kind)
+	if not is_instance_valid(level) or size == Vector2i.ZERO:
+		return Rect2()
+	var start := level.to_global(Vector2(cell) * YongchangGraybox.CELL_SIZE)
+	var end := level.to_global(Vector2(cell + size) * YongchangGraybox.CELL_SIZE)
+	return Rect2(start, end - start).abs()
+
+
+## Return the one live purchase reserving any cell, not only its anchor.
+func get_building_at(cell: Vector2i) -> DefenseBuilding:
+	for building in get_buildings():
+		if cell in building.get_occupied_cells():
+			return building
+	return null
 
 
 ## Includes purchased obstacles for occupancy; get_defenses excludes obstacles.
@@ -97,7 +141,8 @@ func get_buildings() -> Array[DefenseBuilding]:
 func get_barricades() -> Array[Barricade]:
 	var result: Array[Barricade] = []
 	for building in get_buildings():
-		if building is Barricade and building.is_operational:
+		if building is Barricade and building.tower_kind == "barricade" \
+				and building.is_operational:
 			result.append(building)
 	return result
 
@@ -109,12 +154,25 @@ func get_blocking_barricade(start: Vector2, end: Vector2,
 		return null
 	var nearest: Barricade = null
 	var best_fraction := INF
-	for barricade in get_barricades():
+	# The same passive-blocker contract includes a large barracks. Daylight wood
+	# removal and get_barricades remain limited to the actual wooden roadblocks.
+	for building in get_buildings():
+		var barricade := building as Barricade
+		if barricade == null or not barricade.is_blocking:
+			continue
 		var fraction := barricade.segment_hit_fraction(start, end, clearance)
 		if fraction >= 0.0 and fraction < best_fraction:
 			best_fraction = fraction
 			nearest = barricade
 	return nearest
+
+
+func get_barracks() -> Array[DefenseBuilding]:
+	var result: Array[DefenseBuilding] = []
+	for building in get_buildings():
+		if building.tower_kind == "barracks":
+			result.append(building)
+	return result
 
 
 ## Daylight removal is deliberate and gives no material refund.
@@ -247,6 +305,8 @@ func _clear_registered_defenses() -> void:
 
 
 func _is_barricade_ground(cell: Vector2i) -> bool:
+	if level.is_fixed_occupied(cell):
+		return false
 	if not level.is_buildable(cell) and level.terrain_at(cell) != "road":
 		return false
 	var center := level.cell_to_world(cell)
@@ -256,15 +316,11 @@ func _is_barricade_ground(cell: Vector2i) -> bool:
 		local_center + Vector2(-half, -half), local_center + Vector2(half, -half),
 		local_center + Vector2(half, half), local_center + Vector2(-half, half)])
 	for point in footprint:
-		if not level.is_walkable(level.to_global(point)):
+		var world_point := level.to_global(point)
+		if not level.is_walkable(world_point) \
+				or level.terrain_at(level.world_to_cell(world_point)) == "bridge":
 			return false
 	# Bridges and narrow gate openings must remain free, including edge overlap.
-	var bridges := level.get_node_or_null("Bridges")
-	if bridges != null:
-		for bridge in bridges.get_children():
-			if bridge is Polygon2D \
-					and not Geometry2D.intersect_polygons(footprint, bridge.polygon).is_empty():
-				return false
 	var markers := level.get_node_or_null("Markers")
 	if markers != null:
 		for marker in markers.get_children():
@@ -289,6 +345,26 @@ func _is_barricade_ground(cell: Vector2i) -> bool:
 	for civilian in get_tree().get_nodes_in_group("damageable_villagers"):
 		if civilian is Node2D \
 				and center.distance_to(civilian.global_position) < half + 10.0:
+			return false
+	return true
+
+
+func _is_area_clear_of_allies(bounds: Rect2) -> bool:
+	var shape := RectangleShape2D.new()
+	shape.size = bounds.size + Vector2.ONE * 2.0
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, bounds.get_center())
+	query.collision_mask = 2
+	for hit in get_world_2d().direct_space_state.intersect_shape(query, 64):
+		var collider: Object = hit.get("collider")
+		if not is_instance_valid(collider):
+			continue
+		if collider.has_method("take_damage") and bool(collider.get("is_dead")):
+			continue
+		return false
+	for civilian in get_tree().get_nodes_in_group("damageable_villagers"):
+		if civilian is Node2D and bounds.grow(10.0).has_point(civilian.global_position):
 			return false
 	return true
 

@@ -11,9 +11,12 @@ var _body: StaticBody2D
 var _collision: CollisionShape2D
 
 
+func _init() -> void:
+	tower_kind = "barricade"
+
+
 func _ready() -> void:
 	super._ready()
-	tower_kind = "barricade"
 	is_connected = false
 	_body = StaticBody2D.new()
 	_body.name = "WoodenObstacle"
@@ -22,7 +25,7 @@ func _ready() -> void:
 	_collision = CollisionShape2D.new()
 	_collision.name = "ObstacleCollision"
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2.ONE * HALF_SIZE * 2.0
+	shape.size = get_obstacle_bounds().size
 	_collision.shape = shape
 	_body.add_child(_collision)
 	add_child(_body)
@@ -41,6 +44,11 @@ func take_damage(amount: int) -> bool:
 	return accepted
 
 
+## Local physical bounds; larger passively blocking buildings share this sweep.
+func get_obstacle_bounds() -> Rect2:
+	return Rect2(-Vector2.ONE * HALF_SIZE, Vector2.ONE * HALF_SIZE * 2.0)
+
+
 ## Earliest world-segment intersection, padded for the moving actor's radius.
 ## Returns -1 when passable or missed; never mutates health or route state.
 func segment_hit_fraction(start: Vector2, end: Vector2, padding: float = 0.0) -> float:
@@ -48,8 +56,7 @@ func segment_hit_fraction(start: Vector2, end: Vector2, padding: float = 0.0) ->
 		return -1.0
 	var local_start := to_local(start)
 	var segment := to_local(end) - local_start
-	var size := Vector2.ONE * HALF_SIZE * 2.0
-	var bounds := Rect2(-size * 0.5, size).grow(maxf(0.0, padding))
+	var bounds := get_obstacle_bounds().grow(maxf(0.0, padding))
 	var lower := 0.0
 	var upper := 1.0
 	for axis in range(2):

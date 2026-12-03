@@ -2,6 +2,8 @@ class_name Combatant
 extends Node2D
 ## Shared bow rules for the commander and mobile followers. No session writes.
 
+const PROJECTILE_VISIBILITY = preload("res://scripts/systems/projectile_visibility.gd")
+
 @export var attack_range: float = 150.0
 @export var attack_damage: int = 4
 @export var attack_interval: float = 0.55
@@ -56,9 +58,6 @@ func fire_at(world_position: Vector2) -> bool:
 	var origin := global_position
 	var direction := origin.direction_to(world_position)
 	var endpoint := origin + direction * attack_range
-	var obstruction := _wall_hit(origin, endpoint)
-	if not obstruction.is_empty():
-		endpoint = obstruction["position"]
 	var segment_length := origin.distance_to(endpoint)
 	var selected: RouteEnemy = null
 	var selected_distance := segment_length
@@ -70,12 +69,19 @@ func fire_at(world_position: Vector2) -> bool:
 		if along < 0.0 or along > selected_distance:
 			continue
 		var perpendicular := offset - direction * along
-		if perpendicular.length_squared() <= arrow_hit_radius * arrow_hit_radius:
+		var radius := float(enemy.call("get_target_radius")) \
+			if enemy.has_method("get_target_radius") else arrow_hit_radius
+		if perpendicular.length_squared() <= radius * radius \
+				and _wall_hit(origin, enemy.global_position, _allows_water(enemy)).is_empty():
 			selected = enemy
 			selected_distance = along
 	if selected != null:
 		endpoint = selected.global_position
 		selected.take_damage(attack_damage)
+	else:
+		var obstruction := _wall_hit(origin, endpoint)
+		if not obstruction.is_empty():
+			endpoint = obstruction["position"]
 	_shot_end = endpoint
 	_flash_remaining = 0.12
 	_cooldown = attack_interval
@@ -95,7 +101,7 @@ func auto_attack() -> RouteEnemy:
 		var distance := global_position.distance_squared_to(enemy.global_position)
 		if distance > selected_distance:
 			continue
-		if not _wall_hit(global_position, enemy.global_position).is_empty():
+		if not _wall_hit(global_position, enemy.global_position, _allows_water(enemy)).is_empty():
 			continue
 		selected = enemy
 		selected_distance = distance
@@ -112,6 +118,13 @@ func _can_fire() -> bool:
 	)
 
 
-func _wall_hit(origin: Vector2, endpoint: Vector2) -> Dictionary:
-	var query := PhysicsRayQueryParameters2D.create(origin, endpoint, 1)
-	return get_world_2d().direct_space_state.intersect_ray(query)
+func _allows_water(enemy: RouteEnemy) -> bool:
+	return enemy.get_meta("assault_entry_state", "") in ["disembarking", "climbing"] \
+		or (enemy.has_method("allows_water_shots") and bool(enemy.call("allows_water_shots")))
+
+
+func _wall_hit(origin: Vector2, endpoint: Vector2, allow_water: bool = false) -> Dictionary:
+	var map: Node2D = _wave.call("get_combat_level") if is_instance_valid(_wave) \
+		and _wave.has_method("get_combat_level") else null
+	return PROJECTILE_VISIBILITY.obstruction(map, get_world_2d().direct_space_state,
+		origin, endpoint, allow_water)

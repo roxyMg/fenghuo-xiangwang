@@ -150,6 +150,7 @@ func _check_real_map() -> void:
 	for person in manager.get_villagers():
 		person.set_physics_process(false)
 	await _check_day_labor(lab, manager)
+	_check_salt_work_return(lab, manager)
 	lab.session.start_night()
 	_check(manager.get_counts().hidden == 12,
 		"the actual four-village F5 world shelters its twelve unreceived civilians at night")
@@ -245,6 +246,28 @@ func _check_day_labor(lab: Node2D, manager: EvacuationManager) -> void:
 		"returning from H retains the same work positions rather than resetting or receiving villagers")
 	await process_frame
 	await physics_frame
+
+
+func _check_salt_work_return(lab: Node2D, manager: EvacuationManager) -> void:
+	var salt_workers := _people(manager, "NorthEast")
+	var reached: Dictionary = {}
+	var returned: Dictionary = {}
+	var safe := true
+	for _tick in range(500):
+		for worker in salt_workers:
+			var before := worker.global_position
+			worker._physics_process(0.2)
+			safe = safe and TacticalNavigation.segment_clear(lab.level, before,
+				worker.global_position, 6.0, lab.gate_manager, lab.build_manager)
+			if worker.global_position.x >= 1696.0:
+				reached[worker.get_instance_id()] = true
+			if reached.has(worker.get_instance_id()) and worker.global_position.x < 1260.0:
+				returned[worker.get_instance_id()] = true
+	_check(salt_workers.size() == 3 and reached.size() == 3 and returned.size() == 3 and safe,
+		"all three salt workers actually cross upstream, reach the pans and return along the same safe path")
+	_check(manager.waiting_count == 12 and manager.rescued_count == 0
+		and salt_workers[0].is_working and not salt_workers[0].has_departed,
+		"salt-field work keeps population and evacuation bookkeeping unchanged")
 
 
 func _fixture() -> Dictionary:

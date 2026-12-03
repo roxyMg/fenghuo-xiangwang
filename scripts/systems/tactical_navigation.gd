@@ -11,14 +11,15 @@ const DIRECTIONS := [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0
 
 ## Empty means invalid or unreachable. A valid path includes start and exact goal.
 static func find_path(map: Node2D, start: Vector2, goal: Vector2,
-		clearance: float = 7.5, gates: Node = null, obstacles: Node = null) -> PackedVector2Array:
+		clearance: float = 7.5, gates: Node = null, obstacles: Node = null,
+		ignore_gates: bool = false) -> PackedVector2Array:
 	if not is_instance_valid(map) or not map.is_inside_tree() \
 			or not start.is_finite() or not goal.is_finite():
 		return PackedVector2Array()
-	if not segment_clear(map, start, start, clearance, gates, obstacles) \
-			or not segment_clear(map, goal, goal, clearance, gates, obstacles):
+	if not segment_clear(map, start, start, clearance, gates, obstacles, ignore_gates) \
+			or not segment_clear(map, goal, goal, clearance, gates, obstacles, ignore_gates):
 		return PackedVector2Array()
-	if segment_clear(map, start, goal, clearance, gates, obstacles):
+	if segment_clear(map, start, goal, clearance, gates, obstacles, ignore_gates):
 		return PackedVector2Array([start, goal])
 	var bounds: Rect2 = map.get("map_bounds")
 	var first := Vector2i((bounds.position / GRID_STEP).ceil())
@@ -26,8 +27,8 @@ static func find_path(map: Node2D, start: Vector2, goal: Vector2,
 	var region := Rect2i(first, last - first + Vector2i.ONE)
 	var local_start := map.to_local(start)
 	var local_goal := map.to_local(goal)
-	var origin := _nearest_cell(map, local_start, region, start, clearance, gates, obstacles)
-	var destination := _nearest_cell(map, local_goal, region, goal, clearance, gates, obstacles)
+	var origin := _nearest_cell(map, local_start, region, start, clearance, gates, obstacles, ignore_gates)
+	var destination := _nearest_cell(map, local_goal, region, goal, clearance, gates, obstacles, ignore_gates)
 	if origin == Vector2i.MAX or destination == Vector2i.MAX:
 		return PackedVector2Array()
 	var frontier: Array[Dictionary] = []
@@ -49,7 +50,7 @@ static func find_path(map: Node2D, start: Vector2, goal: Vector2,
 				path.append(map.to_global(Vector2(cursor) * GRID_STEP))
 			path.append(start)
 			path.reverse()
-			return _simplify(map, path, clearance, gates, obstacles)
+			return _simplify(map, path, clearance, gates, obstacles, ignore_gates)
 		visited[cell] = true
 		var from := map.to_global(Vector2(cell) * GRID_STEP)
 		for direction: Vector2i in DIRECTIONS:
@@ -58,9 +59,9 @@ static func find_path(map: Node2D, start: Vector2, goal: Vector2,
 				continue
 			var to := map.to_global(Vector2(neighbour) * GRID_STEP)
 			if not passable.has(neighbour):
-				passable[neighbour] = segment_clear(map, to, to, clearance, gates, obstacles)
+				passable[neighbour] = segment_clear(map, to, to, clearance, gates, obstacles, ignore_gates)
 			if not bool(passable[neighbour]) \
-					or not segment_clear(map, from, to, clearance, gates, obstacles):
+					or not segment_clear(map, from, to, clearance, gates, obstacles, ignore_gates):
 				continue
 			var cost: float = float(costs[cell]) + Vector2(direction).length()
 			if costs.has(neighbour) and cost >= float(costs[neighbour]):
@@ -75,7 +76,8 @@ static func find_path(map: Node2D, start: Vector2, goal: Vector2,
 ## A swept circle prevents cutting corners or crossing water, gates and wood.
 ## Pure query: unlike enemy gate checks, this never raises an attack alert.
 static func segment_clear(map: Node2D, start: Vector2, goal: Vector2,
-		clearance: float = 7.5, gates: Node = null, obstacles: Node = null) -> bool:
+		clearance: float = 7.5, gates: Node = null, obstacles: Node = null,
+		ignore_gates: bool = false) -> bool:
 	if not is_instance_valid(map) or not map.is_inside_tree() \
 			or not start.is_finite() or not goal.is_finite():
 		return false
@@ -83,7 +85,7 @@ static func segment_clear(map: Node2D, start: Vector2, goal: Vector2,
 	if not bounds.grow(-maxf(0.0, clearance)).has_point(map.to_local(start)) \
 			or not bounds.grow(-maxf(0.0, clearance)).has_point(map.to_local(goal)):
 		return false
-	if is_instance_valid(gates) and gates.has_method("get_gates"):
+	if not ignore_gates and is_instance_valid(gates) and gates.has_method("get_gates"):
 		for gate in gates.get_gates():
 			if gate.segment_hit_fraction(start, goal, clearance) >= 0.0:
 				return false
@@ -96,6 +98,13 @@ static func segment_clear(map: Node2D, start: Vector2, goal: Vector2,
 	query.shape = shape
 	query.transform = Transform2D(0.0, start)
 	query.collision_mask = 1
+	# Escort planning may cross closed doors; actual movement still requests a safe opening.
+	if ignore_gates and is_instance_valid(gates) and gates.has_method("get_gates"):
+		var doors: Array[RID] = []
+		for gate in gates.get_gates():
+			if gate is CollisionObject2D:
+				doors.append(gate.get_rid())
+		query.exclude = doors
 	var space := map.get_world_2d().direct_space_state
 	if not space.intersect_shape(query, 1).is_empty():
 		return false
@@ -105,7 +114,7 @@ static func segment_clear(map: Node2D, start: Vector2, goal: Vector2,
 
 
 static func _nearest_cell(map: Node2D, local: Vector2, region: Rect2i,
-		world: Vector2, clearance: float, gates: Node, obstacles: Node) -> Vector2i:
+		world: Vector2, clearance: float, gates: Node, obstacles: Node, ignore_gates: bool) -> Vector2i:
 	var centre := Vector2i((local / GRID_STEP).round())
 	var selected := Vector2i.MAX
 	var best := INF
@@ -116,20 +125,20 @@ static func _nearest_cell(map: Node2D, local: Vector2, region: Rect2i,
 				continue
 			var point := map.to_global(Vector2(cell) * GRID_STEP)
 			var distance := world.distance_squared_to(point)
-			if distance < best and segment_clear(map, world, point, clearance, gates, obstacles):
+			if distance < best and segment_clear(map, world, point, clearance, gates, obstacles, ignore_gates):
 				selected = cell
 				best = distance
 	return selected
 
 
 static func _simplify(map: Node2D, path: PackedVector2Array, clearance: float,
-		gates: Node, obstacles: Node) -> PackedVector2Array:
+		gates: Node, obstacles: Node, ignore_gates: bool) -> PackedVector2Array:
 	var result := PackedVector2Array([path[0]])
 	var index := 0
 	while index < path.size() - 1:
 		var next := index + 1
 		for candidate in range(path.size() - 1, index, -1):
-			if segment_clear(map, path[index], path[candidate], clearance, gates, obstacles):
+			if segment_clear(map, path[index], path[candidate], clearance, gates, obstacles, ignore_gates):
 				next = candidate
 				break
 		if result[-1].distance_squared_to(path[next]) > 0.0001:

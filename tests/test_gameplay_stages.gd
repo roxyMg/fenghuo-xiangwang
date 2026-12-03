@@ -94,7 +94,7 @@ func _check_map_features() -> void:
 	lab.set_developer_route_preview(true)
 	lab.night_preview.select(5)
 	lab.night_preview.item_selected.emit(5)
-	_check(lab.can_display_route(lab.level.get_route("NorthAssault"))
+	_check(lab.can_display_route(lab.level.get_route("SouthAssault"))
 		and session.day == 1 and session.materials == 12 and wave.pending_count == 0,
 		"development route inspection may review a future night without starting it")
 	lab.set_developer_route_preview(false)
@@ -176,6 +176,12 @@ func _check_map_features() -> void:
 		"the distant inner east gate remains open while the assault is blocked outside the barbican")
 	var original_gate_health := east.health
 	enemy._physics_process(1.1)
+	var swordsman := enemy as SwordRaider
+	_check(swordsman != null and swordsman.is_winding_up
+		and east.health == original_gate_health and lab.refuge_core.health == core_health,
+		"the new swordsman telegraphs its first gate strike without immediate gate or core damage")
+	if swordsman != null:
+		enemy._physics_process(swordsman.melee_windup + 0.01)
 	_check(east.health < original_gate_health and lab.refuge_core.health == core_health,
 		"the blocked enemy attacks gate durability instead of damaging the protected core")
 	_check(gates.get_gate("GateNorth").is_open and gates.get_gate("GateSouth").is_open

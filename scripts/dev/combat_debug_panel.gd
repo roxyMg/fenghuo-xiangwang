@@ -13,6 +13,10 @@ var result_label: Label
 var damage_button: Button
 var refill_button: Button
 var route_preview_check: CheckBox
+var boat_group_button: Button
+var ladder_group_button: Button
+var archer_button: Button
+var matchlock_button: Button
 
 var _session: GameSession
 var _wave: WaveManager
@@ -52,7 +56,7 @@ func bind(session: GameSession, wave: WaveManager, player: PlayerController) -> 
 	player_health_spin.set_value_no_signal(_player.max_health)
 	_on_materials_mode_changed(bool(_session.get("unlimited_materials")))
 	_on_player_health_changed(_player.health, _player.max_health)
-	result_label.text = "应用后补满当前玩家及存活敌人，并影响后续出兵。"
+	result_label.text = "默认普通12、精锐24、长枪22、弓手16、鸟铳18；应用后统一覆盖并补满。"
 
 
 ## Drop subscriptions before replacing the run; this never changes the bound state.
@@ -95,10 +99,16 @@ func _build_controls() -> void:
 	style.corner_radius_bottom_left = 4
 	style.corner_radius_bottom_right = 4
 	add_theme_stylebox_override("panel", style)
+	var scroll := ScrollContainer.new()
+	scroll.name = "Scroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	add_child(scroll)
 	var content := VBoxContainer.new()
 	content.name = "Content"
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 8)
-	add_child(content)
+	scroll.add_child(content)
 	var heading := HBoxContainer.new()
 	heading.name = "Heading"
 	content.add_child(heading)
@@ -118,7 +128,7 @@ func _build_controls() -> void:
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 6)
 	content.add_child(grid)
-	grid.add_child(_label("敌人最大血量"))
+	grid.add_child(_label("统一敌人最大血量"))
 	enemy_health_spin = _health_input("EnemyHealthInput")
 	grid.add_child(enemy_health_spin)
 	grid.add_child(_label("玩家最大血量"))
@@ -162,6 +172,42 @@ func _build_controls() -> void:
 	route_preview_check.focus_mode = Control.FOCUS_NONE
 	route_preview_check.toggled.connect(func(value: bool): route_preview_toggled.emit(value))
 	content.add_child(route_preview_check)
+	var assault_actions := HBoxContainer.new()
+	assault_actions.name = "AssaultGroupActions"
+	content.add_child(assault_actions)
+	boat_group_button = Button.new()
+	boat_group_button.name = "SpawnBoatGroup"
+	boat_group_button.text = "生成舟载组 · 6人"
+	boat_group_button.focus_mode = Control.FOCUS_NONE
+	boat_group_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	boat_group_button.pressed.connect(_on_spawn_assault.bind("boat"))
+	assault_actions.add_child(boat_group_button)
+	ladder_group_button = Button.new()
+	ladder_group_button.name = "SpawnLadderGroup"
+	ladder_group_button.text = "生成携梯组 · 6人"
+	ladder_group_button.focus_mode = Control.FOCUS_NONE
+	ladder_group_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ladder_group_button.pressed.connect(_on_spawn_assault.bind("ladder"))
+	assault_actions.add_child(ladder_group_button)
+	content.add_child(_label("开发增兵：夜间生成；每类两条支路依次交替。"))
+	var ranged_actions := HBoxContainer.new()
+	ranged_actions.name = "RangedEnemyActions"
+	content.add_child(ranged_actions)
+	archer_button = Button.new()
+	archer_button.name = "SpawnArcher"
+	archer_button.text = "生成弓手 · 1人"
+	archer_button.focus_mode = Control.FOCUS_NONE
+	archer_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	archer_button.pressed.connect(_on_spawn_ranged.bind("archer"))
+	ranged_actions.add_child(archer_button)
+	matchlock_button = Button.new()
+	matchlock_button.name = "SpawnMatchlock"
+	matchlock_button.text = "生成鸟铳手 · 1人"
+	matchlock_button.focus_mode = Control.FOCUS_NONE
+	matchlock_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	matchlock_button.pressed.connect(_on_spawn_ranged.bind("matchlock_gunner"))
+	ranged_actions.add_child(matchlock_button)
+	content.add_child(_label("远程增援从东来路入场；正式配比暂不调整。"))
 	result_label = _label("")
 	result_label.name = "Result"
 	result_label.custom_minimum_size.x = 324
@@ -197,6 +243,26 @@ func _set_controls_enabled(enabled: bool) -> void:
 	damage_button.disabled = not enabled
 	refill_button.disabled = not enabled
 	unlimited_check.disabled = not enabled
+	boat_group_button.disabled = not enabled
+	ladder_group_button.disabled = not enabled
+	archer_button.disabled = not enabled
+	matchlock_button.disabled = not enabled
+
+
+func _on_spawn_assault(kind: String) -> void:
+	if not is_instance_valid(_wave):
+		return
+	var accepted := bool(_wave.call("spawn_assault_group", kind))
+	result_label.text = "已加入本夜：%s6人组。" % ("舟载" if kind == "boat" else "携梯") \
+		if accepted else "未生成：请在真实夜间守备中操作，并检查通路。"
+
+
+func _on_spawn_ranged(kind: String) -> void:
+	if not is_instance_valid(_wave):
+		return
+	var accepted := _wave.spawn_developer_enemy(kind)
+	result_label.text = "已加入本夜东来路：%s1人。" % ("弓手" if kind == "archer" else "鸟铳手") \
+		if accepted else "未生成：请在紧凑图真实夜间守备中操作。"
 
 
 func _on_apply_health() -> void:

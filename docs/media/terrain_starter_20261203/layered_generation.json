@@ -1,0 +1,81 @@
+{
+  "status": "Only base_landscape.png is accepted; road/field/salt overlay and bridge were rejected and replaced by terrain_revision_20261203/generation.json.",
+  "date": "2026-12-03",
+  "tool": "OpenAI built-in image_gen",
+  "model_version": "not returned",
+  "method": "layered hand-painted full images, no visual TileMap",
+  "user_direction": "Base: grass, water and shoreline; surface: roads, farmland and salt pans; buildings: independent structures; decorations: independently placeable objects.",
+  "reference": "docs/media/art_direction_20261203/yongchang_wartime_map_preview.png",
+  "layout_guides": [
+    "layered_base_layout.png",
+    "layered_surface_layout.png"
+  ],
+  "prompts": {
+    "base_landscape": "Create the BASE LANDSCAPE LAYER for a layered hand-drawn 2D game map. Image 1 is the approved STYLE reference only. Image 2 is a flat geometric POSITION guide only; replace all its flat colors with a coherent hand-painted landscape, do not copy its geometric appearance. Use one continuous large illustration, not tiles, no repeating stamps or texture grid. Landscape canvas 3:2, full bleed, opaque. In the same top-down map view as image 1, paint subdued olive-gray grassy ground with organic varied worn earth patches, tiny irregular grass brush marks, soft transitions and subtle hand-painted paper texture. A calm slate-blue river runs vertically through the CENTER from the top edge to the bottom edge; keep its west bank at about 41.7% of canvas width and east bank at 58.3%, so the water occupies the middle sixth. At the middle height, preserve this opening precisely for a separate east-west bridge. Let banks have small naturally irregular details, not a completely straight mechanical line: uneven stones partly sunk into earth, gentle soil erosion, a few tufts at the shoreline, softly darkened water edges. The silhouette may wander only slightly while retaining the guide's water corridor. Water has varied sparse short fine brush ripples with no periodic spacing or rectangular repeats. Warm gray ink outlines on shoreline details, soft ambient upper-left light. This must look like one artist painted the whole ground and river together, with coherent varied texture, not a stamped tilemap. Do not include roads, bridges, fields, salt pans, trees, rocks as independent props, buildings, people, flags, labels, borders, grids or UI. Avoid glossy realism, dense scratchy texture and strong watercolor blooms. The ENTIRE image is ground, water and shoreline. The position guide is not the final art.",
+    "roads_fields_overlay": "Create the SECOND SURFACE LAYER for a layered hand-drawn game map on a GENUINELY TRANSPARENT background. Image 1 is the approved illustration STYLE reference. Image 2 is the exact full-canvas PLACEMENT guide: black areas in the displayed guide are already transparent and must remain truly transparent; guide colors are only placeholders to replace with final hand-painted art. Preserve the guide's 3:2 canvas and the exact relative layout, do not center, crop or rearrange the objects. Paint ONLY these four disconnected ground features: (1) a wide dusty warm beige earth road from the left edge to x=41.7% of canvas, centered at y=50%, height about12.5% canvas; (2) continuation of the same road from x=58.3% to the right edge, at the same height; leave the central river crossing area transparent for a separate bridge; (3) an upper-left cultivated rice plot within x=6.25..31.25%, y=9.375..31.25%, with varied golden-green crop strokes, low hand-drawn earthy bunds and a slightly irregular outline; (4) a lower-right salt-pan group within x=66.67..91.67%, y=68.75..90.625%, divided into a few shallow pale blue-white evaporation basins with narrow sandy dividers, subtle salt crystals and no large salt piles. Follow the reference's muted palette, warm gray slightly varied outlines, organic edges, sparse paper brush texture. Road margins must be gently worn and hand-painted, not perfectly straight rectangular bars. Roads, rice and salt beds each have their own soft local material texture. Do not paint surrounding grass, river water, sky, background color, buildings, bridge, trees, people, stones as props, text, a grid, guide marks, labels or a checkerboard. Keep all other pixels genuinely transparent. Do not merge these features into one landscape image."
+  },
+  "images": {
+    "base": {
+      "source": "base_landscape_source.png",
+      "runtime": "assets/art/terrain/terrain_starter_01/base_landscape.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "processing": "Unchanged generated PNG copied to project."
+    },
+    "surface": {
+      "source": "roads_fields_overlay_source.png",
+      "runtime": "assets/art/terrain/terrain_starter_01/roads_fields_overlay.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": "true alpha, empty regions and river center checked at alpha 0",
+      "processing": "Unchanged generated PNG copied to project."
+    },
+    "bridge": {
+      "runtime": "assets/art/terrain/terrain_starter_01/bridge.png",
+      "previous_generation_record": "generation.json"
+    }
+  },
+  "display": {
+    "world_size": [
+      768,
+      512
+    ],
+    "full_image_scale": 0.5,
+    "bridge_scale": 0.25,
+    "bridge_position": [
+      384,
+      256
+    ]
+  },
+  "scope": "Replaces only the independent terrain sample. No main gameplay map layout, code, collision, route or state changes.",
+  "limits": [
+    "BuildingLayer currently contains only the stone bridge; walls/gates not created.",
+    "DecorationLayer is intentionally empty, ready for individually added props.",
+    "SurfaceLayer currently groups roads and farm/salt plots in one transparent image; individual assets can be split in future work."
+  ],
+  "validation": {
+    "engine": "Godot 4.7.2",
+    "standard_check": {
+      "groups": 41,
+      "checks": 2080,
+      "failures": 0,
+      "stderr": "empty",
+      "rebuild_map": false
+    },
+    "build_exit_code": 0,
+    "no_tilemap_or_tileset_in_sample": true,
+    "old_tileset_removed": true,
+    "native_render": {
+      "frames": 6,
+      "width": 1280,
+      "height": 720,
+      "likely_blank": false,
+      "saved_frame": "layered_sample_overview.png"
+    },
+    "visual_review": "Continuous painted base and transparent road/rice/salt overlay match the layered intent; no visible alpha rectangle or road-bridge gap. Existing bridge is visually more regular and bold than the new painted land. Building/decoration content not complete."
+  }
+}

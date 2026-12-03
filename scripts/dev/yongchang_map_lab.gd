@@ -5,6 +5,8 @@ const SESSION_PANEL_SCENE = preload("res://scenes/dev/session_debug_panel.tscn")
 const REFERENCE_MAP_PATH := "res://scenes/levels/yongchang_graybox.tscn"
 const COMPACT_MAP_PATH := "res://scenes/levels/yongchang_compact_graybox.tscn"
 const FOLLOWER_SCENE = preload("res://scenes/actors/follower.tscn")
+const MUSTER_POINT := Vector2(896,944)
+const SELECTION_DRAG_THRESHOLD: float = 6.0
 
 const INK := Color("e1e6dc")
 const MUTED := Color("a7b2ab")
@@ -20,6 +22,7 @@ const ACCENT := Color("dbc796")
 @onready var east_art: Node2D = $Level/EastArt
 @onready var refuge_core: RefugeCore = $Level/RefugeCore
 
+var ui_hidden: bool = false
 var show_routes: bool = false
 var show_inference: bool = true
 var show_grid: bool = false
@@ -70,16 +73,40 @@ var evacuation_hint: Label
 var evacuation_panel: Panel
 var selected_followers: Array[int] = [0, 1]
 var guard_order_pending: bool = false
+var escort_order_pending: bool = false
 var order_buttons: Array[Button] = []
 var order_status: Label
+var garrison_button: Button
+var _last_drowned_count: int = 0
 var _compact_player_position := Vector2.ZERO
+var tutorial_panel: PanelContainer
+var end_panel: ColorRect
+var end_card: PanelContainer
+var end_title: Label
+var end_stats: Label
+var lumber_manager: LumberManager
+var ally_recovery: AllyRecoveryManager
+var ally_spacing: AllySpacingManager
+var lumber_label: Label
+var selection_drag_active: bool:
+	get: return _selection_pressed and _selection_dragged
+var selection_rect: Rect2:
+	get: return Rect2(_selection_start, _selection_end - _selection_start).abs() if selection_drag_active else Rect2()
+var _selection_pressed: bool = false
+var _selection_dragged: bool = false
+var _selection_start := Vector2.ZERO
+var _selection_end := Vector2.ZERO
+var _selection_additive: bool = false
+var _selection_box: Panel
+var _selection_feedback: Control
 
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("b5b9b1"))
 	theme_font = SystemFont.new()
 	theme_font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
-	player.position = level.get_marker("PlayerSpawn").global_position
+	_prepare_runtime_spawn(level)
+	player.global_position = level.get_marker("PlayerSpawn").global_position
 	player.set("movement_bounds", level.map_bounds.grow(-8))
 	# The debug mask must remain visible above the optional visual sample.
 	level.get_node("TerrainMask").z_index = 5
@@ -94,13 +121,62 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_on_resize)
 	set_view(0)
 	_setup_combat()
+	_build_run_panels()
+	evacuation_manager.counters_changed.connect(_on_outcome_counts_changed)
+	_setup_ally_spacing()
+	_setup_rule_closeout()
+	_setup_selection_box()
+	get_window().focus_exited.connect(_cancel_unit_selection)
+
+
+## The playable marker moves at runtime; authored map data is left intact.
+func _prepare_runtime_spawn(map: YongchangGraybox) -> void:
+	if map.layout_kind != "compact":
+		return
+	var marker := map.get_marker("PlayerSpawn")
+	marker.global_position = map.to_global(MUSTER_POINT)
+	marker.set_meta("label", "瓮城前集结点")
+	marker.set_meta("detail", "玩家初生与将士休整归队位置；入口受阻时在附近合法干地等待归队。")
+
+
+func _setup_rule_closeout() -> void:
+	lumber_manager = LumberManager.new()
+	lumber_manager.name = "LumberManager"
+	lumber_manager.materials_per_worker = session.rules.lumber_materials_per_worker
+	lumber_manager.away_duration = session.rules.lumber_away_seconds
+	add_child(lumber_manager)
+	lumber_manager.bind(session, level, evacuation_manager, combat_world, gate_manager, build_manager)
+	ally_recovery = AllyRecoveryManager.new()
+	ally_recovery.name = "AllyRecoveryManager"
+	ally_recovery.recovery_delay = session.rules.ally_recovery_seconds
+	add_child(ally_recovery)
+	ally_recovery.bind(session, level, gate_manager, build_manager,
+		player as PlayerController, followers, level.to_global(MUSTER_POINT))
+	ally_recovery.actor_recovered.connect(_on_actor_recovered)
+	_refresh_combat_status()
+
+
+func _on_actor_recovered(actor: PlayerController) -> void:
+	combat_hint.text = "玩家已在瓮城前归队。" if actor == player else "将士休整结束，已在瓮城前归队。"
+	_refresh_combat_status()
+
+
+func _setup_ally_spacing() -> void:
+	ally_spacing = AllySpacingManager.new()
+	ally_spacing.name = "AllySpacingManager"
+	add_child(ally_spacing)
+	ally_spacing.bind(session, level, gate_manager, build_manager, player, followers)
+	evacuation_manager.bind_spacing_manager(ally_spacing)
 
 
 func _on_session_phase_changed(phase: int, day: int) -> void:
+	_cancel_unit_selection()
 	match phase:
 		GameSession.Phase.NIGHT: world_tint.color = Color(0.72, 0.78, 0.92)
 		GameSession.Phase.DAWN: world_tint.color = Color(1.0, 0.95, 0.88)
 		_: world_tint.color = Color.WHITE
+	if phase == GameSession.Phase.FINISHED and is_instance_valid(end_panel):
+		_show_end_screen()
 	night_preview.set_item_text(0, "跟随回合 · 第 %d 夜" % day)
 	_on_preview_night_selected(night_preview.selected)
 
@@ -142,6 +218,7 @@ func _on_restart_requested() -> void:
 
 
 func _on_reference_toggled(enabled: bool) -> void:
+	_cancel_unit_selection()
 	if is_instance_valid(wave):
 		if enabled:
 			_compact_player_position = player.global_position
@@ -160,6 +237,7 @@ func _on_reference_toggled(enabled: bool) -> void:
 	add_child(replacement)
 	move_child(replacement, index)
 	level = replacement
+	_prepare_runtime_spawn(level)
 	level.add_child(east_art)
 	if level.layout_kind == "compact":
 		var fresh_core := level.get_refuge_core()
@@ -178,9 +256,16 @@ func _on_reference_toggled(enabled: bool) -> void:
 	set_view(current_view)
 	if is_instance_valid(build_manager):
 		build_manager.level = level
+		wave.set_level(level)
 		scout_intel.set_level(level)
 		if is_instance_valid(evacuation_manager):
 			evacuation_manager.set_level(level)
+		if is_instance_valid(lumber_manager):
+			lumber_manager.set_level(level)
+		if is_instance_valid(ally_recovery):
+			ally_recovery.set_level(level)
+		if is_instance_valid(ally_spacing):
+			ally_spacing.set_level(level)
 		if not enabled:
 			for follower in followers:
 				follower.bind_navigation(level, gate_manager, build_manager)
@@ -220,11 +305,14 @@ func _update_refuge_readout() -> void:
 
 
 func map_rect() -> Rect2:
+	if ui_hidden:
+		return get_viewport_rect()
 	var size := get_viewport_rect().size
 	return Rect2(292, 92, maxf(size.x - 316, 320), maxf(size.y - 350, 240))
 
 
 func set_view(index: int) -> void:
+	_cancel_unit_selection()
 	index = clampi(index, 0, 7 if level.layout_kind == "compact" else 3)
 	current_view = index
 	follow_player = false
@@ -274,6 +362,7 @@ func _process(delta: float) -> void:
 	var direction := Vector2.ZERO if editing_text else Vector2(
 		Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
 	if direction != Vector2.ZERO:
+		_cancel_unit_selection()
 		follow_player = false
 		camera.position += direction * 460 * delta / camera.zoom.x
 		camera.force_update_scroll()
@@ -288,12 +377,73 @@ func _process(delta: float) -> void:
 			or network_button.button_pressed
 		build_manager.queue_redraw()
 	overlay.queue_redraw()
+	if is_instance_valid(_selection_feedback):
+		_selection_feedback.queue_redraw()
+
+
+## F1 works even while a SpinBox owns keyboard focus, and also restores hidden UI.
+func _input(event: InputEvent) -> void:
+	# A started world gesture must receive its release even over a GUI panel.
+	if _selection_pressed:
+		if event is InputEventMouseMotion:
+			_update_unit_selection(event.position)
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventMouseButton:
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				if not event.pressed:
+					_finish_unit_selection(event.position)
+				get_viewport().set_input_as_handled()
+				return
+			if event.pressed:
+				_cancel_unit_selection()
+				if event.button_index == MOUSE_BUTTON_RIGHT:
+					get_viewport().set_input_as_handled()
+					return
+		if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+			_cancel_unit_selection()
+			selected_followers.clear()
+			_refresh_follower_orders()
+			get_viewport().set_input_as_handled()
+			return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	match event.physical_keycode:
+		KEY_F1:
+			set_ui_hidden(not ui_hidden)
+			get_viewport().set_input_as_handled()
+		KEY_F3:
+			_toggle_tutorial()
+			get_viewport().set_input_as_handled()
+		KEY_ESCAPE:
+			if is_instance_valid(tutorial_panel) and tutorial_panel.is_visible_in_tree():
+				tutorial_panel.hide()
+				get_viewport().set_input_as_handled()
+
+
+## Preserve the inspected world centre and zoom; hiding panels never pauses a run.
+func set_ui_hidden(hidden: bool) -> void:
+	_cancel_unit_selection()
+	if ui_hidden == hidden:
+		return
+	var centre := get_canvas_transform().affine_inverse() * map_rect().get_center()
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus != null:
+		focus.release_focus()
+	ui_hidden = hidden
+	$Interface.visible = not hidden
+	_center_on(centre)
+	overlay.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(end_panel) and end_panel.is_visible_in_tree():
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_F2:
+				_cancel_unit_selection()
 				if is_instance_valid(combat_debug_panel):
 					combat_debug_panel.toggle_visibility()
 			KEY_1: set_view(0)
@@ -319,24 +469,31 @@ func _unhandled_input(event: InputEvent) -> void:
 				if not art_check.disabled:
 					art_check.button_pressed = not art_check.button_pressed
 			KEY_SPACE:
+				_cancel_unit_selection()
 				follow_player = not follow_player
 				if follow_player:
 					camera.zoom = Vector2.ONE * 1.0
 			KEY_HOME:
-				player.position = level.get_marker("PlayerSpawn").global_position
-				for follower in followers:
-					follower.reset_following()
+				if not player.is_dead:
+					player.global_position = level.get_marker("PlayerSpawn").global_position
+					for follower in followers:
+						if not follower.is_dead:
+							follower.reset_following()
 				set_view(1)
 			KEY_Q: _select_followers(-1)
 			KEY_V: _command_followers_follow()
 			KEY_B: _prepare_guard_order()
+			KEY_N: _prepare_escort_order()
 			KEY_ESCAPE:
+				if build_kind.is_empty() and not guard_order_pending and not escort_order_pending:
+					selected_followers.clear()
+					_refresh_follower_orders()
 				guard_order_pending = false
 				_select_build("")
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_MIDDLE:
 			is_dragging = event.pressed
-		if not map_rect().has_point(event.position):
+		if not _is_map_input_point(event.position):
 			return
 		var world_position: Vector2 = get_canvas_transform().affine_inverse() * event.position
 		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
@@ -357,7 +514,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					var placed := build_manager.try_place(selected_cell, build_kind)
 					if placed:
 						var building: DefenseBuilding = build_manager.get_buildings()[-1]
-						if build_kind == "barricade":
+						if build_kind == "barracks":
+							combat_hint.text = "3×3兵营已建造，白天依次出1长牌＋2长枪；点击“营兵”选择，右键驻守。"
+						elif build_kind == "barricade":
 							combat_hint.text = "拒马已布置 · 敌军将停步拆障，也会挡住我军和乡民。白天可拆除。"
 						else:
 							combat_hint.text = "建造完成 · 传警已接通。" if building.is_connected \
@@ -367,10 +526,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					if guard_order_pending:
 						_command_followers_guard(world_position)
-					elif not _select_follower_at(event.position, event.shift_pressed):
-						player.attack_at(world_position)
+					elif escort_order_pending:
+						_command_followers_escort(world_position)
+					else:
+						_begin_unit_selection(event.position, event.shift_pressed)
 		elif event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-			if not build_kind.is_empty() or guard_order_pending:
+			if not build_kind.is_empty() or guard_order_pending or escort_order_pending:
 				guard_order_pending = false
 				_select_build("")
 			elif player.get_global_transform_with_canvas().origin.distance_to(event.position) <= 18:
@@ -384,7 +545,139 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_resize() -> void:
+	_cancel_unit_selection()
 	set_view(current_view)
+	_layout_run_panels()
+
+
+## Screen-space feedback remains visible during F1's full-map play. Layer zero
+## sits above the world and below ordinary panels; it never consumes input.
+func _setup_selection_box() -> void:
+	var canvas := CanvasLayer.new()
+	canvas.name = "UnitSelectionCanvas"
+	canvas.layer = 0
+	add_child(canvas)
+	_selection_feedback = Control.new()
+	_selection_feedback.name = "SelectedUnits"
+	_selection_feedback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(_selection_feedback)
+	_selection_feedback.draw.connect(_draw_selected_units)
+	_selection_box = Panel.new()
+	_selection_box.name = "SelectionBox"
+	_selection_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.35,0.72,0.60,0.12)
+	style.border_color = Color(0.64,0.90,0.74,0.95)
+	style.set_border_width_all(2)
+	_selection_box.add_theme_stylebox_override("panel",style)
+	canvas.add_child(_selection_box)
+	_selection_box.hide()
+
+
+func _draw_selected_units() -> void:
+	if not _orders_enabled():
+		return
+	for index in selected_followers:
+		if not _is_selectable_follower(index):
+			continue
+		var transform := followers[index].get_global_transform_with_canvas()
+		if not _is_map_input_point(transform.origin):
+			continue
+		var radius := maxf(7.0, 14.0 * transform.get_scale().abs().x)
+		_selection_feedback.draw_arc(transform.origin, radius, 0, TAU, 32, Color("f1d486"), 1.8)
+		if selected_followers.size() == 1:
+			var caption := followers[index].get_order_status()
+			var label_point := transform.origin + Vector2(radius + 5.0, -12.0)
+			_selection_feedback.draw_string_outline(theme_font, label_point, caption,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color("27332f"))
+			_selection_feedback.draw_string(theme_font, label_point, caption,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f1d486"))
+
+
+func _is_map_input_point(point: Vector2) -> bool:
+	if not map_rect().has_point(point):
+		return false
+	if ui_hidden:
+		return true
+	if (is_instance_valid(tutorial_panel) and tutorial_panel.is_visible_in_tree()) \
+			or (is_instance_valid(end_panel) and end_panel.is_visible_in_tree()):
+		return false
+	var panels: Array[Control] = [evacuation_panel, combat_debug_panel]
+	if is_instance_valid(detail_label):
+		panels.append(detail_label.get_parent() as Control)
+	for panel in panels:
+		if is_instance_valid(panel) and panel.is_visible_in_tree() \
+				and panel.get_global_rect().has_point(point):
+			return false
+	return true
+
+
+func _begin_unit_selection(point: Vector2, additive: bool) -> void:
+	if not _orders_enabled() or not build_kind.is_empty() or guard_order_pending or escort_order_pending \
+			or not _is_map_input_point(point):
+		return
+	_selection_pressed = true
+	_selection_dragged = false
+	_selection_start = point
+	_selection_end = point
+	_selection_additive = additive
+
+
+func _update_unit_selection(point: Vector2) -> void:
+	if not _selection_pressed:
+		return
+	if not _orders_enabled():
+		_cancel_unit_selection()
+		return
+	var area := map_rect()
+	_selection_end = point.clamp(area.position, area.end)
+	if _selection_start.distance_to(point) >= SELECTION_DRAG_THRESHOLD:
+		_selection_dragged = true
+		follow_player = false
+	if is_instance_valid(_selection_box):
+		_selection_box.visible = selection_drag_active
+		_selection_box.position = selection_rect.position
+		_selection_box.size = selection_rect.size
+
+
+func _finish_unit_selection(point: Vector2) -> void:
+	if not _selection_pressed:
+		return
+	_update_unit_selection(point)
+	if not _selection_pressed:
+		return
+	var dragged := _selection_dragged
+	var rectangle := selection_rect
+	var additive := _selection_additive
+	_cancel_unit_selection()
+	if dragged:
+		if not additive:
+			selected_followers.clear()
+		for index in range(followers.size()):
+			if not _is_selectable_follower(index):
+				continue
+			var screen := followers[index].get_global_transform_with_canvas().origin
+			if rectangle.grow(0.5).has_point(screen) and _is_map_input_point(screen) \
+					and index not in selected_followers:
+				selected_followers.append(index)
+		selected_followers.sort()
+		_refresh_follower_orders()
+	elif _is_map_input_point(point):
+		if not _select_follower_at(point, additive):
+			player.attack_at(get_canvas_transform().affine_inverse() * point)
+
+
+func _cancel_unit_selection() -> void:
+	_selection_pressed = false
+	_selection_dragged = false
+	if is_instance_valid(_selection_box):
+		_selection_box.hide()
+
+
+func _is_selectable_follower(index: int) -> bool:
+	return index >= 0 and index < followers.size() and is_instance_valid(followers[index]) \
+		and not followers[index].is_queued_for_deletion() and not followers[index].is_dead \
+		and followers[index].is_visible_in_tree() and followers[index].modulate.a > 0.01
 
 
 func _update_inspection() -> void:
@@ -410,17 +703,35 @@ func _update_inspection() -> void:
 		detail_label.text = "%s\n%s" % [nearest.get_meta("label"), nearest.get_meta("detail")]
 	else:
 		var names := {"plain": "平地", "field": "田地", "water": "水面", "road": "道路", "wall": "城防",
-			"slope": "山麓", "ridge": "山脊", "wetland": "湿地", "bridge": "桥面", "reserved": "设施 / 集合预留", "outside": "图外"}
-		detail_label.text = "地块 (%d, %d) · %s\n%s" % [cell.x, cell.y, names[level.terrain_at(cell)],
-			"静态地形允许建造；还需系统检查占位、阶段与工料。" if level.is_buildable(cell) else "此格不可建造。道路、水面、城防与预留位已排除。"]
+			"slope": "山麓", "ridge": "山脊", "wetland": "湿地", "bridge": "桥面", "reserved": "历史参考预留", "outside": "图外"}
+		var terrain := level.terrain_at(cell)
+		var description := "静态地形允许建造；还需系统检查占位、阶段与工料。"
+		if not level.is_buildable(cell):
+			description = "此格不可建造：道路、水面、城防或图外。"
+			if level.layout_kind == "compact" and terrain in ["plain", "field"]:
+				description = "此处已有固定设施或树木占地，不可建造。"
+			elif terrain == "reserved":
+				description = "原比例参考图的预留位置。"
+		detail_label.text = "地块 (%d, %d) · %s\n%s" % [cell.x, cell.y, names.get(terrain, terrain), description]
 	if is_instance_valid(build_manager) and level.layout_kind == "compact":
 		if not build_kind.is_empty():
 			detail_label.text = placement_description(cell, build_kind)
 			return
+		var occupied := build_manager.get_building_at(cell)
+		if occupied != null and occupied.tower_kind == "barracks":
+			detail_label.text = "兵营 · 占地3×3 · 耐久%d/%d\n%s\n首次出1长牌＋2长枪；白天出兵，出口被堵会等待。" % [
+				occupied.health, occupied.max_health, occupied.call("get_production_status")]
+			return
+		for follower in followers:
+			if follower.get_global_transform_with_canvas().origin.distance_to(mouse) <= 18:
+				var unit_name: String = follower.display_name if follower is GroundSoldier else "弓随从"
+				detail_label.text = "%s · %s\n生命%d/%d · 点选后V跟随 / B驻防 / N护送" % [
+					unit_name, follower.get_order_status(), follower.health, follower.max_health]
+				return
 		for barricade in build_manager.get_barricades():
 			var point := barricade.get_global_transform_with_canvas().origin
 			if point.distance_to(mouse) <= 22:
-				detail_label.text = "拒马木障 · 耐久 %d/%d\n阻挡双方通行；敌军会拆障，白天可选择拆除。" % [
+				detail_label.text = "拒马木障 · 占地1×1 · 耐久 %d/%d\n阻挡双方通行；敌军会拆障，白天可选择拆除。" % [
 					barricade.health, barricade.max_health]
 				return
 		for building in build_manager.get_defenses():
@@ -433,7 +744,8 @@ func _update_inspection() -> void:
 				if building.network_role == "relay":
 					status = "已接通 · 向外中继 8 格" if building.is_connected \
 						else "未接通 · 需距旗台或有效中继 8 格内"
-				detail_label.text = "%s · %s\n%s" % [label, status,
+				detail_label.text = "%s · %s%s\n%s" % [label,
+					"占地1×1 · " if not building is PlatformBattery else "", status,
 					"仅传警，不射击；箭塔和敌台是接收终端。" if building.network_role == "relay" \
 					else "当前射程 %.1f 格 · 每 %.2f 秒一箭" % [
 						building.effective_range / 32.0, building.effective_interval]]
@@ -441,6 +753,42 @@ func _update_inspection() -> void:
 					detail_label.text = "%s · %s\n%s" % [label, status,
 						scout_intel.get_outpost_status(building)]
 				break
+	if is_instance_valid(wave) and level.layout_kind == "compact" and build_kind.is_empty():
+		for enemy in wave.get_enemies():
+			if not enemy.has_method("get_combat_status"):
+				continue
+			var point := enemy.get_global_transform_with_canvas().origin
+			var inspect_radius := maxf(18.0, float(enemy.call("get_target_radius")) * camera.zoom.x) \
+				if enemy.has_method("get_target_radius") else 18.0
+			if point.distance_to(mouse) <= inspect_radius:
+				detail_label.text = describe_enemy(enemy)
+				return
+
+
+## A read-only description shared by pointer inspection and current-unit views.
+func describe_enemy(enemy: RouteEnemy) -> String:
+	if not is_instance_valid(enemy) or not enemy.has_method("get_combat_status"):
+		return ""
+	if enemy.has_method("get_carrier_kind"):
+		var passengers: Array = enemy.call("get_passenger_kinds")
+		return "%s · %s · %s\n载具耐久%d/%d · 乘员%d人受载具保护\n%s" % [
+			enemy.get("display_name"), enemy.get_meta("assault_route_label", ""),
+			enemy.get_combat_status(), enemy.health, enemy.max_health,
+			passengers.size(), enemy.get_attack_description()]
+	var description: String = enemy.get_attack_description() if enemy.has_method("get_attack_description") \
+		else "红球短刀；黄弧蓄力，白弧挥刀。拉开或隔断可避开攻击。"
+	var combat_state: String = enemy.get_combat_status()
+	match str(enemy.get_meta("assault_entry_state", "")):
+		"disembarking": combat_state = "离舟上岸"
+		"climbing": combat_state = "沿梯攀城"
+		"dispersing": combat_state = "梯毁，散开交战"
+	if str(enemy.get("enemy_kind")) in ["archer", "matchlock_gunner"]:
+		return "%s · %s\n生命%d/%d · 射击%d伤 / 射程%d\n%s" % [
+			enemy.get("display_name"), combat_state, enemy.health, enemy.max_health,
+			enemy.get("ranged_damage"), int(enemy.get("ranged_range")), description]
+	return "%s · %s\n生命 %d/%d · 近战伤害 %d\n%s" % [
+		enemy.get("display_name"), combat_state, enemy.health, enemy.max_health,
+		enemy.get("melee_damage"), description]
 
 
 ## Explain the preview using the same currently reachable sources as the BFS.
@@ -449,9 +797,13 @@ func placement_description(cell: Vector2i, kind: String) -> String:
 		return "拆除拒马 · 点击后移除，不返还工料。" if build_manager.can_remove(cell) \
 			else "拆除拒马 · 此格无法拆除\n仅白天可拆我方拒马。"
 	if kind == "barricade":
-		return "拒马木障 · 可布置，3 工料 / 48 耐久\n阻挡双方，不需传警；不要封死乡民接应路。" if build_manager.can_place(cell, kind) \
+		return "拒马木障 · 1×1，3 工料 / 48 耐久\n阻挡双方，不需传警；不要封死乡民接应路。" if build_manager.can_place(cell, kind) \
 			else "拒马木障 · 此格无法放置\n需白天空地或道路；门洞、桥水、预留位及占用处不可建。"
-	var label: String = {"signal":"信号塔", "outpost":"前沿哨站", "arrow":"箭塔"}[kind]
+	if kind == "barracks":
+		return "兵营 · 3×3，8工料含1长牌＋2长枪\n九格均须合法、未占用；白天依次出兵，需留出口。" \
+			if build_manager.can_place(cell, kind) else \
+			"兵营 · 3×3无法放置\n需白天、8工料、九格合法且未占用，避开将士及通路。"
+	var label: String = {"signal":"信号塔1×1", "outpost":"前沿哨站1×1", "arrow":"箭塔1×1"}[kind]
 	if not build_manager.can_place(cell, kind):
 		return "%s · 此格无法放置\n需白天、合法空地、未占用且工料足够。" % label
 	var position := level.cell_to_world(cell)
@@ -486,7 +838,7 @@ func _build_interface() -> void:
 	rail.offset_top = 74
 	rail.offset_right = 272
 	_label(ui, "Brand", "烽火相望  /  关卡研究", Vector2(24, 23), 20, INK)
-	_label(ui, "Version", "YONGCHANG / EASTERN FRONTIER 0.10", Vector2(24, 52), 10, MUTED)
+	_label(ui, "Version", "YONGCHANG / ESCORT ORDERS 0.20", Vector2(24, 52), 10, MUTED)
 	session_panel = SESSION_PANEL_SCENE.instantiate()
 	ui.add_child(session_panel)
 	session_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -578,8 +930,196 @@ func _build_interface() -> void:
 	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	footer.offset_left = 272
 	footer.offset_top = -58
+	var hide_ui := Button.new()
+	hide_ui.name = "HideInterface"
+	hide_ui.text = "隐藏界面 [F1]"
+	hide_ui.focus_mode = Control.FOCUS_NONE
+	footer.add_child(hide_ui)
+	hide_ui.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	hide_ui.offset_left = -154
+	hide_ui.offset_right = -12
+	hide_ui.offset_top = 4
+	hide_ui.offset_bottom = 28
+	hide_ui.pressed.connect(set_ui_hidden.bind(true))
 	status_label = _label(footer, "MapStatus", "", Vector2(20, 8), 11, ACCENT)
-	_label(footer, "Controls", "WASD 巡查  ·  空格跟随  ·  Home 归位  ·  滚轮缩放  ·  中键拖移 / 方向键平移", Vector2(20, 29), 12, INK)
+	_label(footer, "Controls", "WASD 巡查 · 空格跟随 · Home 归位 · 滚轮缩放 · 中键拖移 / 方向键平移 · F1 界面", Vector2(20, 29), 12, INK)
+	var guide := _dialog_button(footer, "TutorialToggle", "操作指南 [F3]", _toggle_tutorial)
+	guide.custom_minimum_size.y = 24
+	guide.add_theme_font_size_override("font_size", 12)
+	guide.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	guide.offset_left = -302
+	guide.offset_right = -164
+	guide.offset_top = 4
+	guide.offset_bottom = 28
+
+
+## Selectively adapted from zz's tutorial/outcome work; no sprite or map-art dependency.
+func _build_run_panels() -> void:
+	var ui := get_node("Interface/ReviewUI") as Control
+	tutorial_panel = _dialog_card(ui, "Tutorial")
+	var content := VBoxContainer.new()
+	content.name = "Content"
+	content.add_theme_constant_override("separation", 10)
+	tutorial_panel.add_child(content)
+	_dialog_text(content, "Title", "操作指南 · 烽火相望", 22, ACCENT)
+	_dialog_text(content, "Hint", "F3 / Esc 关闭 · F1 隐藏／恢复界面。查看指南时回合继续。", 12, MUTED)
+	var scroll := ScrollContainer.new()
+	scroll.name = "Sections"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(scroll)
+	var sections := VBoxContainer.new()
+	sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sections.add_theme_constant_override("separation", 9)
+	scroll.add_child(sections)
+	var rules := session.rules
+	var instructions := [
+		["巡查与镜头", "WASD 移动；空格切换跟随；Home 归位。滚轮缩放，中键或方向键平移。1–4 查看四村，5–7 查看东侧前沿，C 查看宗祠，H 对照原比例。"],
+		["白天布防", "底部选择箭塔、信号塔、哨站或拒马，绿格左键放置，红格不可建。右键、Esc 或“取消”结束选择。拒马可堵道路，也会阻挡乡民；仅白天可拆除，不返还工料。"],
+		["传警与敌情", "旗台为主源，信号塔和哨站中继 8 格，箭塔与驻军接收 6 格。Tab 查看连接；断联射程减半、攻速降至 30%。白天 R 仅显示前沿哨站探明的敌情。"],
+		["选中单位", "左键拖框可选中多名随从和营兵，Shift拖框追加。点击未选单位可单选，Shift点击追加；再次点击已选单位将它移出选中组。Q全选，Esc清空选择。框选不会射击，空地短点击仍射击。"],
+		["单位指令", "先单选或框选随从／营兵，再点跟随[V]、驻防[B]或护送[N]。驻防和护送需再点可达地点，只改变选中者；右键地面仍可驻防。小范围站位自动分开，按钮和悬停显示当前状态。"],
+		["护送乡民", "护送单位先到指定接应点等候，夜间叫出附近乡民。本队至少3名乡民实际集结后，自动带往宗祠，照顾乡民速度；到床位才计收容。全批送达后回原接应点等下一批。改令、倒地或道路受阻会等待接手／清障，白天不叫出新的乡民。"],
+		["夜间守备", "顶部“开始夜晚”出兵，左键射击，随从和防御设施自动攻击。持刀者会追击，精锐可突进；紫色长枪手残血15%时会蓄势冲锋一次，横移可躲。敌军出兵结束且全部清除后进入黎明。"],
+		["舟载与携梯", "乘舟、携梯和展开准备时仅装备受伤。击沉舟船可消灭整组6人；击破梯具会使6人散开继续战斗。正常登岸或架梯完成后，各人独立受伤；调营兵拦截，留意瓮城内回防。"],
+		["敌方弓铳", "弓手连续远射；鸟铳手瞄准后单发重击，随后长时间装填。看到瞄准线可横移躲避，利用墙和障碍遮挡。当前用F2额外生成查看，正式夜次和载具乘员配比稍后统一调整。"],
+		["乡民接应", "白天乡民劳务，不撤离；夜间将士近村口 3 格叫人随队。领队失效或通路受阻会等候；城门安全时临时放行。乡民到宗祠床位才计收容，门内只是途中点。"],
+		["乡民伐木", "已到宗祠的乡民从次日白天开始，经西侧出耕小门和桥到后山伐木。出门后淡出，返程带木料回宗祠，每人每天一趟、额外%d工料。提前入夜会暂停，未交付不入账。" % rules.lumber_materials_per_worker],
+		["将士归队", "玩家和随从归零血后随机向左或右渐隐退场，休整%d秒，再从瓮城外门前满血归队。入口受阻时等待附近合法位置，H参考与终局冻结计时；原有营兵不会因此重复招募。" % int(rules.ally_recovery_seconds)],
+		["胜负与次日", "宗祠被毁立即失守。确认黎明结算进入次日并获得工料；完成第 %d 夜后，收容至少 %d / %d 人为完整胜利，不足则为守城完成。结算区分收容、损失与未收容。" % [rules.total_nights, rules.rescue_goal, rules.total_villagers]],
+		["开发查看", "F2 调参；G 禁建格，F 射界，I 地貌推演。F1 隐藏全部界面后可再按恢复。“重置整局”会清除本局状态；调参仅供开发验证。"],
+	]
+	for index in instructions.size():
+		_dialog_text(sections, "Heading%d" % index, instructions[index][0], 14, ACCENT)
+		_dialog_text(sections, "Body%d" % index, instructions[index][1], 13, INK)
+	_dialog_button(content, "TutorialClose", "返回巡查 [F3 / Esc]", tutorial_panel.hide)
+	end_panel = ColorRect.new()
+	end_panel.name = "EndScreen"
+	end_panel.color = Color(0.04, 0.07, 0.05, 0.65)
+	end_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(end_panel)
+	end_card = _dialog_card(end_panel, "Panel")
+	var result := VBoxContainer.new()
+	result.name = "Content"
+	result.add_theme_constant_override("separation", 16)
+	end_card.add_child(result)
+	end_title = _dialog_text(result, "EndTitle", "", 24, ACCENT)
+	end_stats = _dialog_text(result, "EndStats", "", 15, INK)
+	end_stats.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_dialog_button(result, "EndRestart", "再开一局", _on_restart_requested)
+	end_panel.hide()
+	_layout_run_panels()
+
+
+func _dialog_card(parent: Control, node_name: String) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.name = node_name
+	var style := _style(PANEL)
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.content_margin_top = 16
+	style.content_margin_bottom = 16
+	card.add_theme_stylebox_override("panel", style)
+	parent.add_child(card)
+	card.set_anchors_preset(Control.PRESET_CENTER)
+	return card
+
+
+func _dialog_text(parent: Control, node_name: String, text: String,
+		font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.name = node_name
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	parent.add_child(label)
+	return label
+
+
+func _dialog_button(parent: Control, node_name: String, text: String,
+		handler: Callable) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size.y = 30
+	button.add_theme_color_override("font_color", Color("28352e"))
+	button.add_theme_stylebox_override("normal", _style(ACCENT))
+	button.add_theme_stylebox_override("hover", _style(Color("e8dab0")))
+	button.add_theme_stylebox_override("pressed", _style(Color("c9b47e")))
+	button.pressed.connect(handler)
+	parent.add_child(button)
+	return button
+
+
+func _layout_run_panels() -> void:
+	var viewport := get_viewport_rect().size
+	if is_instance_valid(tutorial_panel):
+		var half := Vector2(minf(640, viewport.x - 32), minf(580, viewport.y - 32)) * 0.5
+		tutorial_panel.offset_left = -half.x
+		tutorial_panel.offset_right = half.x
+		tutorial_panel.offset_top = -half.y
+		tutorial_panel.offset_bottom = half.y
+	if is_instance_valid(end_card):
+		var half := Vector2(minf(540, viewport.x - 32), minf(300, viewport.y - 32)) * 0.5
+		end_card.offset_left = -half.x
+		end_card.offset_right = half.x
+		end_card.offset_top = -half.y
+		end_card.offset_bottom = half.y
+
+
+func _toggle_tutorial() -> void:
+	_cancel_unit_selection()
+	if not is_instance_valid(tutorial_panel) or session.phase == GameSession.Phase.FINISHED:
+		return
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus != null:
+		focus.release_focus()
+	if ui_hidden:
+		set_ui_hidden(false)
+		tutorial_panel.show()
+	else:
+		tutorial_panel.visible = not tutorial_panel.visible
+
+
+func _show_end_screen() -> void:
+	_cancel_unit_selection()
+	tutorial_panel.hide()
+	combat_debug_panel.hide()
+	guard_order_pending = false
+	escort_order_pending = false
+	_select_build("")
+	set_ui_hidden(false)
+	player.set_simulation_enabled(false)
+	for follower in followers:
+		follower.set_simulation_enabled(false)
+	_refresh_end_screen()
+	end_panel.show()
+
+
+func _on_outcome_counts_changed() -> void:
+	if session.phase == GameSession.Phase.FINISHED and is_instance_valid(end_stats):
+		_refresh_end_screen()
+
+
+## Presentation only: the existing session and evacuation manager own all rules/counts.
+func _refresh_end_screen() -> void:
+	var rescued := evacuation_manager.rescued_count
+	var lost_count := evacuation_manager.lost_count
+	var total := session.rules.total_villagers
+	var pending := maxi(0, total - rescued - lost_count)
+	var core_lost := session.failure_reason == GameSession.FAILURE_CORE_DESTROYED
+	var survived := not core_lost and session.day >= session.rules.total_nights
+	end_title.text = "失守 · 宗祠避难院被毁" if core_lost else (
+		"胜利 · 乡民已入堡" if survived and rescued >= session.rules.rescue_goal else (
+			"守城完成 · 接应不足" if survived else "本局结束"))
+	end_title.add_theme_color_override("font_color", Color("d06a4b") if core_lost else ACCENT)
+	var progress := "第 %d 日失守，宗祠核心已毁。" % session.day if core_lost else (
+		"已完成全部 %d 夜守备。" % session.rules.total_nights if survived else "本局提前结束。")
+	end_stats.text = "%s\n收容 %d / %d 人 · 沿途损失 %d 人 · 未收容 %d 人\n完整胜利目标：收容至少 %d 人。" % [
+		progress, rescued, total, lost_count, pending, session.rules.rescue_goal]
 
 
 func _setup_combat() -> void:
@@ -594,6 +1134,7 @@ func _setup_combat() -> void:
 	build_manager.name = "BuildManager"
 	add_child(build_manager)
 	build_manager.bind(session, level, refuge_core, wave, combat_world)
+	build_manager.building_placed.connect(_on_building_placed)
 	wave.bind_build_manager(build_manager)
 	gate_manager = GateManager.new()
 	gate_manager.name = "GateManager"
@@ -625,17 +1166,17 @@ func _setup_combat() -> void:
 	panel.offset_bottom = -58
 	combat_label = _label(panel, "CombatStatus", "", Vector2(14, 8), 13, ACCENT)
 	var names := ["ArrowBuild", "SignalBuild", "CancelBuild", "NetworkView", "OutpostBuild", "DeveloperSettings",
-		"BarricadeBuild", "BarricadeRemove"]
-	var texts := ["箭塔 · 5 工料", "信号塔 · 3 工料", "取消 / 攻击", "查看传警 [Tab]", "哨站 · 4 工料", "开发调参 [F2]",
-		"拒马 · 3 工料", "拆除拒马"]
-	var slots := [0, 1, 7, 4, 2, 5, 3, 6]
+		"BarricadeBuild", "BarricadeRemove", "BarracksBuild"]
+	var texts := ["箭塔1×1 · 5", "信号塔1×1 · 3", "取消 / 攻击", "查看传警 [Tab]", "哨站1×1 · 4", "开发调参 [F2]",
+		"拒马1×1 · 3", "拆除拒马", "兵营3×3 · 8"]
+	var slots := [0, 1, 9, 5, 2, 6, 3, 8, 4]
 	for index in range(names.size()):
 		var button := Button.new()
 		button.name = names[index]
 		button.text = texts[index]
 		var slot: int = slots[index]
-		button.position = Vector2(14 + (slot % 4) * 218, 34 + floori(slot / 4.0) * 36)
-		button.size = Vector2(210, 30)
+		button.position = Vector2(14 + (slot % 5) * 174, 34 + floori(slot / 5.0) * 36)
+		button.size = Vector2(166, 30)
 		button.focus_mode = Control.FOCUS_NONE
 		button.toggle_mode = index != 2
 		panel.add_child(button)
@@ -646,6 +1187,16 @@ func _setup_combat() -> void:
 	build_buttons[4].pressed.connect(_select_build.bind("outpost"))
 	build_buttons[6].pressed.connect(_select_build.bind("barricade"))
 	build_buttons[7].pressed.connect(_select_build.bind("demolish"))
+	build_buttons[8].pressed.connect(_select_build.bind("barracks"))
+	garrison_button = Button.new()
+	garrison_button.name = "SelectGarrison"
+	garrison_button.text = "营兵 · 0人"
+	garrison_button.position = Vector2(362, 70)
+	garrison_button.size = Vector2(166, 30)
+	garrison_button.focus_mode = Control.FOCUS_NONE
+	garrison_button.toggle_mode = true
+	panel.add_child(garrison_button)
+	garrison_button.pressed.connect(_select_garrison)
 	_setup_follower_orders(panel)
 	network_button = build_buttons[3]
 	combat_debug_panel = CombatDebugPanel.new()
@@ -654,14 +1205,15 @@ func _setup_combat() -> void:
 	combat_debug_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	combat_debug_panel.offset_left = -404
 	combat_debug_panel.offset_right = -24
-	combat_debug_panel.offset_top = 158
-	combat_debug_panel.offset_bottom = 542
+	combat_debug_panel.offset_top = 88
+	combat_debug_panel.offset_bottom = 696
 	combat_debug_panel.bind(session, wave, player as PlayerController)
 	combat_debug_panel.route_preview_toggled.connect(set_developer_route_preview)
 	build_buttons[5].pressed.connect(combat_debug_panel.toggle_visibility)
 	combat_debug_panel.visibility_changed.connect(func():
+		_cancel_unit_selection()
 		build_buttons[5].set_pressed_no_signal(combat_debug_panel.visible))
-	combat_hint = _label(panel, "CombatHint", "白天选建筑后点击地块；拒马可堵道路。夜晚左键射击，随从自动作战。",
+	combat_hint = _label(panel, "CombatHint", "红球短刀普通兵；橙金双环长刀精锐；紫球长枪手残血15%冲锋一次，横移可躲。悬停查看状态。",
 		Vector2(14, 148), 12, INK)
 	session.phase_changed.connect(_on_combat_phase_changed)
 	_setup_evacuation()
@@ -669,10 +1221,10 @@ func _setup_combat() -> void:
 
 
 func _setup_follower_orders(panel: Control) -> void:
-	var names := ["SelectAllFollowers", "SelectFollower1", "SelectFollower2", "FollowOrder", "GuardOrder"]
-	var texts := ["全选 [Q]", "随从 1", "随从 2", "跟随玩家 [V]", "驻守点选 [B]"]
-	var positions := [14, 110, 274, 438, 610]
-	var widths := [88, 156, 156, 164, 164]
+	var names := ["SelectAllFollowers", "SelectFollower1", "SelectFollower2", "FollowOrder", "GuardOrder", "EscortOrder"]
+	var texts := ["全选 [Q]", "随从 1", "随从 2", "跟随 [V]", "驻防 [B]", "护送点选 [N]"]
+	var positions := [14, 110, 258, 406, 530, 654]
+	var widths := [88, 140, 140, 116, 116, 128]
 	for index in range(names.size()):
 		var button := Button.new()
 		button.name = names[index]
@@ -680,7 +1232,8 @@ func _setup_follower_orders(panel: Control) -> void:
 		button.position = Vector2(positions[index], 106)
 		button.size = Vector2(widths[index], 30)
 		button.focus_mode = Control.FOCUS_NONE
-		button.toggle_mode = index < 3 or index == 4
+		button.toggle_mode = true
+		button.clip_text = true
 		panel.add_child(button)
 		order_buttons.append(button)
 	order_buttons[0].pressed.connect(_select_followers.bind(-1))
@@ -688,23 +1241,66 @@ func _setup_follower_orders(panel: Control) -> void:
 	order_buttons[2].pressed.connect(_select_followers.bind(1))
 	order_buttons[3].pressed.connect(_command_followers_follow)
 	order_buttons[4].pressed.connect(_prepare_guard_order)
+	order_buttons[5].pressed.connect(_prepare_escort_order)
 	order_status = _label(panel, "OrderStatus", "", Vector2(790, 114), 11, ACCENT)
+	order_status.size = Vector2(148, 32)
+	order_status.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 func _orders_enabled() -> bool:
 	return level.layout_kind == "compact" and session.phase != GameSession.Phase.FINISHED
 
 
+func _select_garrison() -> void:
+	if not _orders_enabled():
+		return
+	_cancel_unit_selection()
+	var group: Array[int] = []
+	for index in range(followers.size()):
+		if _is_selectable_follower(index) and followers[index] is GroundSoldier:
+			group.append(index)
+	if _group_fully_selected(group):
+		for index in group:
+			selected_followers.erase(index)
+	else:
+		selected_followers = group
+	_refresh_follower_orders()
+
+
+func _on_building_placed(building: DefenseBuilding) -> void:
+	if building.tower_kind != "barracks":
+		return
+	building.connect("soldier_spawned", _on_soldier_spawned)
+	building.call("bind_garrison_context", player, wave, session, level, gate_manager,
+		build_manager, combat_world, followers.size())
+
+
+func _on_soldier_spawned(soldier: Follower) -> void:
+	followers.append(soldier)
+	if is_instance_valid(ally_recovery):
+		ally_recovery.add_actor(soldier)
+	if is_instance_valid(ally_spacing):
+		ally_spacing.add_actor(soldier)
+	evacuation_manager.add_follower(soldier)
+	wave.bind_combat_targets(player, followers, evacuation_manager)
+	_refresh_follower_orders()
+	combat_hint.text = "营兵已出阵：单选／框选后，V跟随、B驻防、N护送；指令只作用于选中者。"
+
+
 func _select_followers(index: int) -> void:
 	if not _orders_enabled():
 		return
-	selected_followers.clear()
+	_cancel_unit_selection()
 	if index < 0:
+		selected_followers.clear()
 		for slot in range(followers.size()):
-			if not followers[slot].is_dead:
+			if _is_selectable_follower(slot):
 				selected_followers.append(slot)
-	elif index < followers.size() and not followers[index].is_dead:
-		selected_followers.append(index)
+	elif _is_selectable_follower(index):
+		if index in selected_followers:
+			selected_followers.erase(index)
+		else:
+			selected_followers.assign([index])
 	_refresh_follower_orders()
 
 
@@ -712,11 +1308,13 @@ func _select_follower_at(screen_point: Vector2, additive: bool) -> bool:
 	var nearest := -1
 	var distance := 16.0
 	for index in range(followers.size()):
-		if followers[index].is_dead:
+		if not _is_selectable_follower(index):
 			continue
 		var point := followers[index].get_global_transform_with_canvas().origin
 		var candidate := point.distance_to(screen_point)
-		if candidate <= distance:
+		var scale := followers[index].get_global_transform_with_canvas().get_scale().abs()
+		var radius := maxf(16.0, 14.0 * maxf(scale.x, scale.y))
+		if candidate <= radius and (nearest < 0 or candidate <= distance):
 			distance = candidate
 			nearest = index
 	if nearest < 0 or not _orders_enabled():
@@ -728,6 +1326,15 @@ func _select_follower_at(screen_point: Vector2, additive: bool) -> bool:
 	else:
 		selected_followers.append(nearest)
 	_refresh_follower_orders()
+	return true
+
+
+func _group_fully_selected(group: Array[int]) -> bool:
+	if group.is_empty():
+		return false
+	for index in group:
+		if index not in selected_followers:
+			return false
 	return true
 
 
@@ -748,40 +1355,125 @@ func _prepare_guard_order() -> void:
 	if not _orders_enabled():
 		return
 	_select_build("")
+	if selected_followers.is_empty():
+		combat_hint.text = "先单选或框选需要驻防的随从／营兵。"
+		return
 	guard_order_pending = true
-	combat_hint.text = "点击地图上的可达位置驻守；到位后自动防守。右键 / Esc 取消点选。"
+	combat_hint.text = "为选中者点选驻防位置；自动分开站位，到位后防守。右键 / Esc 取消。"
+	_refresh_follower_orders()
+
+
+func _prepare_escort_order() -> void:
+	if not _orders_enabled():
+		return
+	_select_build("")
+	if selected_followers.is_empty():
+		combat_hint.text = "先单选或框选需要护送的随从／营兵。"
+		return
+	escort_order_pending = true
+	combat_hint.text = "点选护送接应点：每名将士集结本队3名乡民后送往宗祠，再返回等候。右键 / Esc 取消。"
 	_refresh_follower_orders()
 
 
 func _command_followers_guard(world_point: Vector2) -> void:
+	_command_selected_to(world_point, false)
+
+
+func _command_followers_escort(world_point: Vector2) -> void:
+	_command_selected_to(world_point, true)
+
+
+func _command_selected_to(world_point: Vector2, escort: bool) -> void:
 	if not _orders_enabled():
 		return
-	guard_order_pending = false
+	_select_build("")
+	_refresh_follower_orders()
 	var accepted := 0
+	var spear_slot := 0
+	var reserved: Array[Vector2] = []
 	for index in selected_followers:
-		if followers[index].command_guard(world_point):
+		var goal := world_point
+		if followers[index] is GroundSoldier and selected_followers.size() > 1 \
+				and followers[index].get("unit_kind") == "spear":
+			goal += Vector2(-36, -18 if spear_slot % 2 == 0 else 18)
+			spear_slot += 1
+		if is_instance_valid(ally_spacing):
+			goal = ally_spacing.find_free_destination(followers[index], goal, reserved, escort)
+		if not goal.is_finite():
+			continue
+		var changed := followers[index].command_escort(goal) if escort \
+			else followers[index].command_guard(goal)
+		if changed:
+			reserved.append(goal)
 			accepted += 1
-	combat_hint.text = "%d 名随从前往驻守，其他随从保留原指令。" % accepted if accepted > 0 \
-		else "无法驻守：请选中存活随从，并指定可达地面；门、水、墙和拒马会阻断通路。"
+	var command_name := "护送接应点" if escort else "驻防点"
+	combat_hint.text = "%d 名选中将士前往%s；其他单位保留原指令。" % [accepted, command_name] if accepted > 0 \
+		else "无法下令：请选择存活将士及可达空地；墙、水、城门和拒马可能阻断通路。"
 	_refresh_follower_orders()
 
 
 func _refresh_follower_orders() -> void:
-	if order_buttons.size() < 5:
+	if order_buttons.size() < 6:
 		return
 	var enabled := _orders_enabled()
+	for index in selected_followers.duplicate():
+		if enabled and not _is_selectable_follower(index):
+			selected_followers.erase(index)
+	var living: Array[int] = []
+	var garrison: Array[int] = []
+	for index in range(followers.size()):
+		if _is_selectable_follower(index):
+			living.append(index)
+			if followers[index] is GroundSoldier:
+				garrison.append(index)
 	for button in order_buttons:
 		button.disabled = not enabled
-	order_buttons[0].set_pressed_no_signal(selected_followers.size() == followers.size())
-	for index in range(followers.size()):
+	order_buttons[0].set_pressed_no_signal(_group_fully_selected(living))
+	for index in range(mini(2, followers.size())):
 		var follower := followers[index]
-		var status := "倒地" if follower.is_dead else "跟随"
-		if not follower.is_dead and follower.order_mode == Follower.OrderMode.GUARD:
-			status = "驻守" if follower.has_reached_guard_position else "前往驻守"
+		var status := follower.get_order_status()
+		if follower.is_dead and is_instance_valid(ally_recovery):
+			status = ally_recovery.get_status(follower)
 		order_buttons[index + 1].text = "随从 %d · %s" % [index + 1, status]
+		order_buttons[index + 1].tooltip_text = "随从%d · %s" % [index + 1, status]
+		order_buttons[index + 1].disabled = not enabled or follower.is_dead
 		order_buttons[index + 1].set_pressed_no_signal(index in selected_followers)
-	order_buttons[4].set_pressed_no_signal(guard_order_pending)
-	order_status.text = "选中 %d 人" % selected_followers.size()
+	var common_mode := -1
+	var descriptions := PackedStringArray()
+	for index in selected_followers:
+		var follower := followers[index]
+		if common_mode == -1:
+			common_mode = follower.order_mode
+		elif common_mode != follower.order_mode:
+			common_mode = -2
+		var unit_name: String = follower.display_name if follower is GroundSoldier else "随从%d" % (index + 1)
+		descriptions.append("%s · %s" % [unit_name, follower.get_order_status()])
+	for index in range(3, 6):
+		order_buttons[index].disabled = not enabled or selected_followers.is_empty()
+	order_buttons[3].set_pressed_no_signal(not guard_order_pending and not escort_order_pending \
+		and common_mode == Follower.OrderMode.FOLLOW)
+	order_buttons[4].set_pressed_no_signal(guard_order_pending \
+		or (not escort_order_pending and common_mode == Follower.OrderMode.GUARD))
+	order_buttons[5].set_pressed_no_signal(escort_order_pending \
+		or (not guard_order_pending and common_mode == Follower.OrderMode.ESCORT))
+	var mode_name: String = {0:"跟随", 1:"驻防", 2:"护送", -2:"混合指令"}.get(common_mode, "先选单位")
+	order_status.text = "选中 %d 人\n%s" % [selected_followers.size(), mode_name]
+	order_status.tooltip_text = "\n".join(descriptions)
+	for index in range(3, 6):
+		order_buttons[index].tooltip_text = "仅对选中者下令：\n" + "\n".join(descriptions)
+	var garrison_count := 0
+	var garrison_away := 0
+	for follower in followers:
+		if follower is GroundSoldier and not follower.is_dead:
+			garrison_count += 1
+		elif follower is GroundSoldier and follower.is_dead:
+			garrison_away += 1
+	if garrison_button != null:
+		garrison_button.set_pressed_no_signal(_group_fully_selected(garrison))
+		garrison_button.text = "营兵 · %d人" % garrison_count
+		if garrison_away > 0:
+			garrison_button.text += " / 待归%d" % garrison_away
+		garrison_button.disabled = not enabled or garrison_count == 0
 
 
 func _setup_evacuation() -> void:
@@ -791,7 +1483,7 @@ func _setup_evacuation() -> void:
 	evacuation_panel.offset_left = -330
 	evacuation_panel.offset_right = -24
 	evacuation_panel.offset_top = 224
-	evacuation_panel.offset_bottom = 448
+	evacuation_panel.offset_bottom = 466
 	_label(evacuation_panel, "Heading", "乡民接应 · 四村十二人", Vector2(14, 10), 14, ACCENT)
 	evacuation_label = _label(evacuation_panel, "EvacuationCounts", "", Vector2(14, 36), 12, INK)
 	evacuation_label.size = Vector2(278, 58)
@@ -801,12 +1493,14 @@ func _setup_evacuation() -> void:
 		"白天乡民在村内劳作，不能接应。\n夜间将士近村口 3 格带往宗祠。",
 		Vector2(14, 182), 11, ACCENT)
 	evacuation_hint.size = Vector2(278, 34)
+	lumber_label = _label(evacuation_panel, "LumberStatus", "", Vector2(14,216), 11, ACCENT)
 	ui.move_child(combat_debug_panel, ui.get_child_count() - 1)
 	evacuation_manager = EvacuationManager.new()
 	evacuation_manager.name = "EvacuationManager"
 	add_child(evacuation_manager)
 	evacuation_manager.bind(session, level, build_manager, gate_manager,
 		player, followers, combat_world)
+	wave.bind_combat_targets(player, followers, evacuation_manager)
 	evacuation_manager.counters_changed.connect(_refresh_evacuation_status)
 	_refresh_evacuation_status()
 
@@ -836,6 +1530,11 @@ func _refresh_evacuation_status() -> void:
 			village.rescued, village.total, status])
 	evacuation_villages_label.text = "\n".join(lines)
 	evacuation_panel.visible = level.layout_kind == "compact"
+	if is_instance_valid(lumber_manager) and lumber_label != null:
+		var work := lumber_manager.get_counts()
+		lumber_label.text = "外出%d · 山中%d · 回程%d · 今日+%d工料" % [
+			int(work.get("outbound", 0)), int(work.get("away", 0)),
+			int(work.get("returning", 0)), session.lumber_income_today]
 	if session.phase == GameSession.Phase.FINISHED:
 		evacuation_hint.text = "本局已结束 · 宗祠收容 %d 人，仍未抵达 %d 人。" % [
 			counts.rescued, counts.total - counts.rescued - counts.lost]
@@ -846,8 +1545,10 @@ func _refresh_evacuation_status() -> void:
 
 
 func _select_build(kind: String) -> void:
+	_cancel_unit_selection()
 	build_kind = kind
 	guard_order_pending = false
+	escort_order_pending = false
 	if build_buttons.is_empty():
 		return
 	build_buttons[0].set_pressed_no_signal(kind == "arrow")
@@ -855,8 +1556,11 @@ func _select_build(kind: String) -> void:
 	build_buttons[4].set_pressed_no_signal(kind == "outpost")
 	build_buttons[6].set_pressed_no_signal(kind == "barricade")
 	build_buttons[7].set_pressed_no_signal(kind == "demolish")
+	build_buttons[8].set_pressed_no_signal(kind == "barracks")
 	if kind.is_empty():
-		combat_hint.text = "左键射击 / 点选随从 · Shift 多选 · 右键地面驻守 / 玩家跟随 · Q 全选 · V 跟随 · B 驻守"
+		combat_hint.text = "左拖框选 / Shift追加 · 再点取消 · V跟随 / B驻防 / N护送 · 空地短点射击"
+	elif kind == "barracks":
+		combat_hint.text = "兵营3×3：8工料含1长牌＋2长枪。白天出兵，出口被堵会等待；点击位置为西北格。"
 	elif kind == "barricade":
 		combat_hint.text = "拒马：3 工料 / 48 耐久，堵路但不攻击、不传警。也挡我方，白天可拆除。右键取消。"
 	elif kind == "demolish":
@@ -875,15 +1579,24 @@ func _on_combat_phase_changed(_phase: int, _day: int) -> void:
 
 func _set_combat_enabled(enabled: bool) -> void:
 	wave.set_simulation_enabled(enabled)
+	for building in build_manager.get_buildings():
+		if building.tower_kind == "barracks":
+			building.call("set_level", level)
 	build_manager.set_simulation_enabled(enabled)
 	gate_manager.set_simulation_enabled(enabled)
 	scout_intel.set_simulation_enabled(enabled)
 	if is_instance_valid(evacuation_manager):
 		evacuation_manager.set_simulation_enabled(enabled)
+	if is_instance_valid(lumber_manager):
+		lumber_manager.set_simulation_enabled(enabled)
+	if is_instance_valid(ally_spacing):
+		ally_spacing.set_simulation_enabled(enabled)
 	player.set_simulation_enabled(enabled)
 	combat_world.visible = enabled
 	for follower in followers:
 		follower.set_simulation_enabled(enabled)
+	if is_instance_valid(ally_recovery):
+		ally_recovery.set_simulation_enabled(enabled)
 	_select_build("")
 
 
@@ -897,16 +1610,38 @@ func _refresh_combat_status() -> void:
 	for gate in gate_manager.get_gates():
 		if gate.is_blocking:
 			closed_gates += 1
-	combat_label.text = "敌 %d / 待出 %d · 玩家 %d/%d · 驻军 %d/%d 通 · 闭门 %d/%d · 情报 %d 路 · 核心 %d/%d" % [
-		wave.living_count, wave.pending_count, player.health, player.max_health,
+	var enemies_note := "敌 %d（精锐%d / 枪%d）/ 待出%d / 撤退%d" % [
+		wave.living_count, wave.elite_living_count, wave.spearman_living_count,
+		wave.pending_count, wave.withdrawn_count]
+	if wave.carrier_living_count > 0 or wave.drowned_count > 0:
+		enemies_note = "目标%d / 载具%d / 乘员%d / 溺亡%d / 待出%d" % [
+			wave.living_count, wave.carrier_living_count, wave.passenger_pending_count,
+			wave.drowned_count, wave.pending_count]
+	if wave.archer_living_count > 0 or wave.matchlock_living_count > 0:
+		enemies_note += " / 弓%d 铳%d" % [wave.archer_living_count, wave.matchlock_living_count]
+	if session.phase == GameSession.Phase.PREPARATION:
+		var composition := wave.get_night_enemy_composition(session.day)
+		enemies_note = "本夜 %d 普通 + %d 精锐" % [composition.ordinary, composition.elite]
+		if composition.spearman > 0:
+			enemies_note += " + %d 长枪" % composition.spearman
+		if composition.get("boat_groups", 0) + composition.get("ladder_groups", 0) > 0:
+			enemies_note = "本夜%d人 · 舟载%d组 / 携梯%d组" % [
+				composition.total, composition.boat_groups, composition.ladder_groups]
+	if wave.drowned_count > _last_drowned_count:
+		combat_hint.text = "舟船已击沉：船上%d人溺亡，本夜累计%d人。" % [
+			wave.drowned_count - _last_drowned_count, wave.drowned_count]
+	_last_drowned_count = wave.drowned_count
+	combat_label.text = "%s · 玩家 %d/%d · 驻军 %d/%d 通 · 闭门 %d/%d · 情报 %d 路 · 核心 %d/%d" % [
+		enemies_note, player.health, player.max_health,
 		connected_platforms, build_manager.get_platform_batteries().size(), closed_gates,
 		gate_manager.get_gates().size(),
 		scout_intel.get_revealed_route_ids().size(), refuge_core.health, refuge_core.max_health]
 	if player.is_dead:
-		combat_hint.text = "玩家已倒地，无法移动或射击；开发阶段可按 F2 补满 / 起身。"
+		combat_hint.text = "玩家正在%s；休整结束后在瓮城前归队。" % ally_recovery.get_status(player) \
+			if is_instance_valid(ally_recovery) else "玩家已退出战斗。"
 	_refresh_evacuation_status()
 	_refresh_follower_orders()
-	for index in [0, 1, 4, 6, 7]:
+	for index in [0, 1, 4, 6, 7, 8]:
 		build_buttons[index].disabled = not enabled or session.phase != GameSession.Phase.PREPARATION
 	if not enabled:
 		combat_label.text = "原比例参考中 · 战斗与出阵已冻结，按 H 返回继续"

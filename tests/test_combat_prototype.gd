@@ -19,7 +19,7 @@ func _run() -> void:
 	_check_build_transactions_and_network()
 	_check_enemy_route_and_core()
 	_check_wave_completion()
-	_check_real_wave_plans()
+	await _check_real_wave_plans()
 	await _check_entry_integration()
 	print("Combat prototype checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)
@@ -247,7 +247,10 @@ func _check_wave_completion() -> void:
 func _check_real_wave_plans() -> void:
 	var level := load("res://scenes/levels/yongchang_compact_graybox.tscn").instantiate() as YongchangGraybox
 	root.add_child(level)
-	var expected := [3, 6, 4, 8, 15]
+	await physics_frame
+	await physics_frame
+	var expected := [3, 6, 4, 3, 2]
+	var people := [3, 6, 4, 8, 12]
 	for night in range(1, 6):
 		var fixture := Node2D.new()
 		root.add_child(fixture)
@@ -262,8 +265,9 @@ func _check_real_wave_plans() -> void:
 		wave.bind(session, level, level.get_refuge_core(), fixture)
 		wave.set_physics_process(false)
 		session.start_night()
-		_check(wave.pending_count == expected[night - 1],
-			"real night %d excludes all coverage-test spawns" % night)
+		_check(wave.pending_count == expected[night - 1]
+			and wave.get_night_enemy_composition(night).total == people[night - 1],
+			"real night %d separates queued targets from passengers and excludes coverage-test spawns" % night)
 		wave._physics_process(100.0)
 		var only_live_routes := true
 		for enemy in wave.get_enemies():
@@ -282,6 +286,7 @@ func _check_entry_integration() -> void:
 	current_scene = lab
 	await process_frame
 	await process_frame
+	lab.tutorial_panel.hide()
 	var session: GameSession = lab.session
 	var wave: WaveManager = lab.wave
 	_check(lab.build_manager.get_platform_batteries().size() == 12 and session.materials == 12,

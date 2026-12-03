@@ -34,174 +34,248 @@ func _run() -> void:
 		"the compact map's own bounds reject off-map movement")
 	_check_grid(level)
 	_check_static_geometry(level, layout)
-	_check_road_merging(layout)
-	_check_baked_road_surface(level, layout)
+	_check_ground_tiles(level, layout)
 	_check_villages(level, layout)
 	_check_refuge(level, layout)
 	_check_routes(level)
 	_check_platforms(level)
 	_check_graph(level)
+	_check_salt_field_access(level)
+	await _check_ground_editing(level, layout)
 	level.free()
 	_finish()
 
 
-func _check_road_merging(layout: Dictionary) -> void:
-	var segments: Array[PackedVector2Array] = []
-	for road in layout["roads"]:
-		var points: Array = road["points"]
-		for index in range(points.size() - 1):
-			segments.append(PackedVector2Array([
-				Vector2(points[index][0], points[index][1]),
-				Vector2(points[index + 1][0], points[index + 1][1])]))
-	var no_shared_segments := true
-	for first in range(segments.size()):
-		var a := segments[first][0]
-		var b := segments[first][1]
-		var direction := (b - a).normalized()
-		for second in range(first + 1, segments.size()):
-			var c := segments[second][0]
-			var d := segments[second][1]
-			if absf(direction.cross(d - c)) > 0.001 \
-					or absf(direction.cross(c - a)) > 0.001:
-				continue
-			var low := minf(direction.dot(c - a), direction.dot(d - a))
-			var high := maxf(direction.dot(c - a), direction.dot(d - a))
-			if minf(a.distance_to(b), high) - maxf(0.0, low) > 0.001:
-				no_shared_segments = false
-	_check(no_shared_segments, "road geometry has no positive-length shared centreline segments")
+func _check_salt_field_access(level: YongchangGraybox) -> void:
+	_check(_ground_kind(level, Vector2(1504, 256)) == "water"
+		and not level.is_walkable(Vector2(1504, 256)),
+		"the removed northern road bridge is visible water with matching collision")
+	var old_banks_have_road := false
+	for point in [Vector2(1408, 256), Vector2(1600, 256)]:
+		old_banks_have_road = old_banks_have_road or _ground_kind(level, point) in ["road", "bridge"]
+	_check(not old_banks_have_road, "the old crossing loses its connecting road on both banks")
+	_check(level.get_route("NorthAssault") == null and level.get_marker("EnemySpawnNorth") == null,
+		"the removed northern crossing is no longer a formal enemy spawn or attack route")
+	_check(_ground_kind(level, Vector2(1504, -192)) == "bridge"
+		and TacticalNavigation.segment_clear(level, Vector2(1248, -192), Vector2(1840, -192), 7.2),
+		"the upstream salt-field work path crosses actual bridge tiles with actor clearance")
+	_check(not level.is_walkable(Vector2(1504, -240))
+		and not level.is_walkable(Vector2(1504, -144)),
+		"the tile-aligned work bridge leaves the canal blocked beyond both banks")
+	_check(level.get_node("Villages/NorthEast").get_meta("day_work_paths", []).size() == 3,
+		"the salt village provides three work destinations without adding new villagers")
 
 
-func _check_baked_road_surface(level: YongchangGraybox, layout: Dictionary) -> void:
-	var footprints: Array[Rect2] = []
-	var x_cuts: Dictionary = {}
-	var y_cuts: Dictionary = {}
-	for road: Dictionary in layout["roads"]:
-		var raw: Array = road["points"]
-		var half: float = float(road["width"]) * 0.5
-		for index in range(raw.size() - 1):
-			var first := Vector2(raw[index][0], raw[index][1])
-			var second := Vector2(raw[index + 1][0], raw[index + 1][1])
-			var start := first.min(second) - Vector2.ONE * half
-			var rect := Rect2(start, (second - first).abs() + Vector2.ONE * half * 2.0)
-			footprints.append(rect)
-			x_cuts[rect.position.x] = true
-			x_cuts[rect.end.x] = true
-			y_cuts[rect.position.y] = true
-			y_cuts[rect.end.y] = true
-	var polygons: Array[PackedVector2Array] = []
-	var polygon_bounds: Array[Rect2] = []
-	var outlines: Array[Line2D] = []
-	for child in level.get_node("Roads").get_children():
-		if child is Polygon2D and bool(child.get_meta("road_surface", false)):
-			var polygon := PackedVector2Array()
-			for point: Vector2 in child.polygon:
-				polygon.append(level.to_local(child.to_global(point)))
-			polygons.append(polygon)
-			polygon_bounds.append(_road_polygon_bounds(polygon))
-		elif child is Line2D and bool(child.get_meta("road_outline", false)):
-			outlines.append(child)
-	_check(not polygons.is_empty() and not outlines.is_empty(),
-		"roads bake as a unified surface with explicit exterior outlines")
-	var actual_area := 0.0
-	var no_overlap := true
-	for first in range(polygons.size()):
-		actual_area += _road_polygon_area(polygons[first])
-		for second in range(first):
-			if not polygon_bounds[first].intersects(polygon_bounds[second]):
-				continue
-			for intersection: PackedVector2Array in Geometry2D.intersect_polygons(polygons[first], polygons[second]):
-				if _road_polygon_area(intersection) > 0.01:
-					no_overlap = false
-	_check(no_overlap, "baked road surfaces have no positive-area overlap at crossings or bends")
-	var sorted_x: Array = x_cuts.keys()
-	var sorted_y: Array = y_cuts.keys()
-	sorted_x.sort()
-	sorted_y.sort()
-	var expected_area := _road_union_area(footprints, sorted_y)
-	_check(absf(actual_area - expected_area) <= 0.1,
-		"unified road area matches the authored footprint union without losing widths or filling fields: %.1f / %.1f"
-		% [actual_area, expected_area])
-	var only_authored_ground := true
-	for index in range(polygons.size()):
-		var bounds := polygon_bounds[index]
-		for xi in range(sorted_x.size() - 1):
-			var x: float = (float(sorted_x[xi]) + float(sorted_x[xi + 1])) * 0.5
-			if x < bounds.position.x or x > bounds.end.x:
-				continue
-			for yi in range(sorted_y.size() - 1):
-				var y: float = (float(sorted_y[yi]) + float(sorted_y[yi + 1])) * 0.5
-				if y < bounds.position.y or y > bounds.end.y:
-					continue
-				var point := Vector2(x, y)
-				if Geometry2D.is_point_in_polygon(point, polygons[index]) \
-						and not _point_in_road_rects(point, footprints):
-					only_authored_ground = false
-	_check(only_authored_ground,
-		"surface pieces cover only authored roads and preserve irregular interior holes")
-	var retained_field_holes := true
-	for point in [Vector2(640, 208), Vector2(2048, 672)]:
-		retained_field_holes = retained_field_holes and not _point_in_road_rects(point, footprints)
-		for polygon in polygons:
-			retained_field_holes = retained_field_holes \
-				and not Geometry2D.is_point_in_polygon(point, polygon)
-	_check(retained_field_holes,
-		"both an inner-fort field and a new eastern field remain holes inside surrounding roads")
-	var no_internal_outline := true
-	for outline in outlines:
-		for index in range(outline.points.size() - 1):
-			var first := level.to_local(outline.to_global(outline.points[index]))
-			var second := level.to_local(outline.to_global(outline.points[index + 1]))
-			var normal := first.direction_to(second).orthogonal() * 0.25
-			var middle := (first + second) * 0.5
-			if _point_in_road_rects(middle + normal, footprints) \
-					== _point_in_road_rects(middle - normal, footprints):
-				no_internal_outline = false
-	_check(no_internal_outline, "road outlines separate road from non-road instead of drawing seams inside intersections")
+func _check_ground_tiles(level: YongchangGraybox, layout: Dictionary) -> void:
+	var ground := level.get_node_or_null("Ground") as TileMapLayer
+	_check(ground != null and ground.visible and ground.tile_set != null
+		and ground.tile_set.tile_size == Vector2i(32, 32),
+		"the editable visible ground is one native TileMapLayer with 32-unit tiles")
+	if ground == null or ground.tile_set == null:
+		return
+	var types: Array = layout.get("ground_types", [])
+	var raw: Array = layout.get("ground_tiles", [])
+	var expected: Dictionary = {}
+	var valid_serialization: bool = not types.is_empty() and raw.size() % 3 == 0
+	for index in range(0, raw.size() - 2, 3):
+		var cell := Vector2i(raw[index], raw[index + 1])
+		var tile_id: int = int(raw[index + 2])
+		if expected.has(cell) or tile_id < 0 or tile_id >= types.size():
+			valid_serialization = false
+		expected[cell] = tile_id
+	var required_cells := roundi(level.map_bounds.size.x / 32) * roundi(level.map_bounds.size.y / 32)
+	_check(valid_serialization and expected.size() == required_cells
+		and ground.get_used_cells().size() == required_cells,
+		"serialized and baked ground cover the map exactly once without blended duplicate cells")
+	var matching_types := true
+	var matching_barriers := true
+	var clear_bridges := true
+	var real_bridges := 0
+	var actual_reservations := false
+	var blocked: Dictionary = {}
+	var raw_blocked: Array = layout.get("blocked_cells", [])
+	var valid_blocked: bool = raw_blocked.size() % 2 == 0
+	for index in range(0, raw_blocked.size() - 1, 2):
+		var cell := Vector2i(raw_blocked[index], raw_blocked[index + 1])
+		if blocked.has(cell) or not expected.has(cell):
+			valid_blocked = false
+		blocked[cell] = true
+	var occupied_ground := 0
+	var matching_physics: bool = ground.tile_set.get_physics_layers_count() == 1
+	if matching_physics:
+		matching_physics = ground.tile_set.get_physics_layer_collision_layer(0) == 1
+	for cell: Vector2i in ground.get_used_cells():
+		var tile: TileData = ground.get_cell_tile_data(cell)
+		if tile == null or not expected.has(cell):
+			matching_types = false
+			continue
+		var tile_id: int = int(expected[cell])
+		if tile_id < 0 or tile_id >= types.size():
+			matching_types = false
+			continue
+		var definition: Dictionary = types[tile_id]
+		var kind := str(tile.get_custom_data("terrain"))
+		matching_types = matching_types and kind == str(definition["kind"]) \
+			and str(tile.get_custom_data("style")) == str(definition.get("style", "")) \
+			and level.terrain_at(cell) == kind \
+			and level.map_bounds.has_point(Vector2(cell) * 32 + Vector2(16, 16))
+		if ground.tile_set.get_physics_layers_count() == 1:
+			var expected_polygons: int = 1 if kind in ["water", "ridge"] else 0
+			matching_physics = matching_physics \
+				and tile.get_collision_polygons_count(0) == expected_polygons
+		actual_reservations = actual_reservations or kind == "reserved" or level.terrain_at(cell) == "reserved"
+		var center := Vector2(cell) * 32 + Vector2(16, 16)
+		if kind in ["water", "ridge"]:
+			matching_barriers = matching_barriers and not level.is_walkable(level.to_global(center))
+		elif kind == "bridge":
+			real_bridges += 1
+			if not blocked.has(cell):
+				clear_bridges = clear_bridges and _has_actor_clearance(level, center)
+		if blocked.has(cell):
+			valid_blocked = valid_blocked and not level.is_buildable(cell)
+			if kind in ["plain", "field"]:
+				occupied_ground += 1
+	_check(matching_types, "each visible tile exposes exactly the authored ground kind and style")
+	_check(matching_barriers, "every visible water or ridge tile also blocks its physical cell center")
+	_check(matching_physics,
+		"water and ridge tiles carry native whole-cell physics while other ground stays clear")
+	_check(real_bridges > 0 and clear_bridges,
+		"bridge tiles are traversable across their clear cell centers with actor clearance")
+	_check(not actual_reservations and layout.get("reserved_rects", []).is_empty(),
+		"the compact map has no facility-or-assembly reservation masquerading as a land type")
+	_check(valid_blocked and occupied_ground > 0,
+		"fixed facility occupancy forbids construction without replacing the visible ground kind")
+	var legacy_ground_shapes := false
+	for folder_name in ["Terrain", "Water", "Roads", "Bridges"]:
+		var folder := level.get_node_or_null(folder_name)
+		if folder != null:
+			for child in folder.get_children():
+				legacy_ground_shapes = legacy_ground_shapes or child is Polygon2D or child is Line2D
+	_check(not legacy_ground_shapes,
+		"ground tiles replace the old overlapping surface polygons rather than hiding duplicate scenery")
+	_check(_ground_kind(level, Vector2(640, 208)) == "field"
+		and _ground_kind(level, Vector2(2048, 672)) == "field",
+		"the interior and eastern crop patches remain distinct cells inside the surrounding roads")
 
 
-func _road_polygon_area(points: PackedVector2Array) -> float:
-	var twice := 0.0
-	for index in range(points.size()):
-		twice += points[index].cross(points[(index + 1) % points.size()])
-	return absf(twice) * 0.5
+func _check_ground_editing(level: YongchangGraybox, layout: Dictionary) -> void:
+	var ground := level.get_node("Ground") as TileMapLayer
+	var mask := level.get_node("TerrainMask") as TileMapLayer
+	var cell := Vector2i(92, -5)
+	var center := level.to_local(level.cell_to_world(cell))
+	var original_source := ground.get_cell_source_id(cell)
+	var original_coords := ground.get_cell_atlas_coords(cell)
+	var original_alternative := ground.get_cell_alternative_tile(cell)
+	var type_ids: Dictionary = {}
+	var types: Array = layout["ground_types"]
+	for index in types.size():
+		var definition: Dictionary = types[index]
+		if str(definition.get("style", "")).is_empty():
+			type_ids[str(definition["kind"])] = index
+	var fixture := Node2D.new()
+	root.add_child(fixture)
+	var session := GameSession.new()
+	session.rules = SessionRules.new()
+	session.rules.initial_materials = 100
+	fixture.add_child(session)
+	var wave := WaveManager.new()
+	fixture.add_child(wave)
+	wave.set_physics_process(false)
+	var manager := BuildManager.new()
+	fixture.add_child(manager)
+	manager.bind(session, level, level.get_refuge_core(), wave, fixture)
+	var actor := CharacterBody2D.new()
+	actor.collision_layer = 2
+	actor.collision_mask = 1
+	var collision := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = 4
+	collision.shape = circle
+	actor.add_child(collision)
+	actor.position = level.to_global(center - Vector2(24, 0))
+	fixture.add_child(actor)
+	await physics_frame
+	await physics_frame
+	_check(level.terrain_at(cell) == "plain" and level.is_buildable(cell)
+		and manager.can_place(cell, "arrow") and manager.can_place(cell, "barricade")
+		and not actor.test_move(actor.global_transform, Vector2(48, 0)),
+		"the editing fixture starts as clear purchasable ground without a physical obstacle")
+	ground.set_cell(cell, 0, Vector2i(int(type_ids["water"]), 0))
+	await process_frame
+	await physics_frame
+	await physics_frame
+	level.set_mask_visible(true)
+	var tile := mask.get_cell_tile_data(cell)
+	_check(level.terrain_at(cell) == "water"
+		and not level.is_walkable(level.cell_to_world(cell)) and not level.is_buildable(cell)
+		and not manager.can_place(cell, "arrow") and not manager.can_place(cell, "barricade")
+		and tile != null and str(tile.get_custom_data("terrain")) == "water"
+		and not bool(tile.get_custom_data("buildable")),
+		"painting water changes gameplay immediately and opening G reflects that ground")
+	_check(actor.test_move(actor.global_transform, Vector2(48, 0)),
+		"painting water adds an actual native physics obstacle without rebaking the scene")
+	ground.set_cell(cell, 0, Vector2i(int(type_ids["bridge"]), 0))
+	await process_frame
+	await physics_frame
+	await physics_frame
+	level.set_mask_visible(true)
+	tile = mask.get_cell_tile_data(cell)
+	_check(level.terrain_at(cell) == "bridge" and level.is_walkable(level.cell_to_world(cell))
+		and not level.is_buildable(cell) and not manager.can_place(cell, "barricade")
+		and tile != null and str(tile.get_custom_data("terrain")) == "bridge"
+		and not actor.test_move(actor.global_transform, Vector2(48, 0)),
+		"replacing water with a bridge releases native physics while keeping construction off it")
+	ground.set_cell(cell, 0, Vector2i(int(type_ids["road"]), 0))
+	await process_frame
+	_check(level.terrain_at(cell) == "road" and level.is_walkable(level.cell_to_world(cell))
+		and not level.is_buildable(cell) and manager.can_place(cell, "barricade")
+		and not manager.can_place(cell, "arrow"),
+		"painting road applies its real road construction rules without editing a second layer")
+	ground.erase_cell(cell)
+	await process_frame
+	await process_frame
+	await process_frame
+	level.set_mask_visible(true)
+	_check(level.terrain_at(cell) == "outside" and not level.is_walkable(level.cell_to_world(cell))
+		and not level.is_buildable(cell) and mask.get_cell_tile_data(cell) == null,
+		"erasing ground removes the stale debug cell and rejects empty ground queries")
+	ground.set_cell(cell, original_source, original_coords, original_alternative)
+	await process_frame
+	await physics_frame
+	await physics_frame
+	_check(level.terrain_at(cell) == "plain" and level.is_buildable(cell)
+		and manager.can_place(cell, "arrow")
+		and not actor.test_move(actor.global_transform, Vector2(48, 0)),
+		"restoring the painted cell restores placement and clears its temporary physical obstacle")
+	var occupied_cell := Vector2i(3, 7)
+	var occupied_source := ground.get_cell_source_id(occupied_cell)
+	var occupied_coords := ground.get_cell_atlas_coords(occupied_cell)
+	var occupied_alternative := ground.get_cell_alternative_tile(occupied_cell)
+	ground.set_cell(occupied_cell, 0, Vector2i(int(type_ids["plain"]), 0))
+	await process_frame
+	await process_frame
+	await process_frame
+	level.set_mask_visible(true)
+	tile = mask.get_cell_tile_data(occupied_cell)
+	_check(level.terrain_at(occupied_cell) == "plain" and level.is_fixed_occupied(occupied_cell)
+		and not level.is_buildable(occupied_cell)
+		and not manager.can_place(occupied_cell, "arrow")
+		and not manager.can_place(occupied_cell, "barricade")
+		and tile != null and str(tile.get_custom_data("terrain")) == "plain"
+		and not bool(tile.get_custom_data("buildable")),
+		"repainting a facility keeps its real ground identity and independent fixed occupancy")
+	ground.set_cell(occupied_cell, occupied_source, occupied_coords, occupied_alternative)
+	await process_frame
+	level.set_mask_visible(false)
+	fixture.free()
 
 
-func _road_polygon_bounds(points: PackedVector2Array) -> Rect2:
-	if points.is_empty():
-		return Rect2()
-	var result := Rect2(points[0], Vector2.ZERO)
-	for point in points:
-		result = result.expand(point)
-	return result
-
-
-func _point_in_road_rects(point: Vector2, rects: Array[Rect2]) -> bool:
-	for rect in rects:
-		if rect.has_point(point):
-			return true
-	return false
-
-
-## Integrate horizontal interval lengths over authored y strips; independent of
-## the baked polygon decomposition and its surface-area metadata.
-func _road_union_area(rects: Array[Rect2], y_cuts: Array) -> float:
-	var area := 0.0
-	for index in range(y_cuts.size() - 1):
-		var top: float = y_cuts[index]
-		var bottom: float = y_cuts[index + 1]
-		var middle := (top + bottom) * 0.5
-		var intervals: Array[Vector2] = []
-		for rect in rects:
-			if middle >= rect.position.y and middle < rect.end.y:
-				intervals.append(Vector2(rect.position.x, rect.end.x))
-		intervals.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
-		var previous_end := -INF
-		var width := 0.0
-		for interval in intervals:
-			width += maxf(0.0, interval.y - maxf(previous_end, interval.x))
-			previous_end = maxf(previous_end, interval.y)
-		area += width * (bottom - top)
-	return area
+func _ground_kind(level: YongchangGraybox, local_point: Vector2) -> String:
+	var ground := level.get_node_or_null("Ground") as TileMapLayer
+	if ground == null:
+		return "outside"
+	var tile := ground.get_cell_tile_data(level.world_to_cell(level.to_global(local_point)))
+	return str(tile.get_custom_data("terrain")) if tile != null else "outside"
 
 
 func _check_grid(level: YongchangGraybox) -> void:
@@ -414,7 +488,7 @@ func _check_refuge(level: YongchangGraybox, layout: Dictionary) -> void:
 			graph_reaches_core = graph_distance <= path.curve.get_baked_length() + arrival.distance_to(flag) + 1.0
 		_check(graph_reaches_core,
 			"the road graph reaches the same core without a post-entry detour: " + str(pair[0]))
-	for route_id in ["EastAssault", "NorthAssault", "SouthAssault", "RerouteEastToSouth", "WestInfiltration"]:
+	for route_id in ["EastAssault", "SouthAssault", "RerouteEastToSouth", "WestInfiltration"]:
 		var path := level.get_route(route_id)
 		var reaches_core: bool = path != null and path.curve != null and path.curve.point_count > 0
 		if reaches_core:
@@ -452,8 +526,8 @@ func _check_routes(level: YongchangGraybox) -> void:
 		"early raids stay outside instead of becoming an immediate gate siege")
 	_check(level.route_is_available("EastAssault", 3)
 		and level.route_is_available("SouthAssault", 4)
-		and level.route_is_available("NorthAssault", 5),
-		"night progression retains east, double-front and multiple-front pressure")
+		and not level.route_is_available("NorthAssault", 5),
+		"night progression retains east and south pressure without the removed northern attack")
 
 
 func _check_platforms(level: YongchangGraybox) -> void:

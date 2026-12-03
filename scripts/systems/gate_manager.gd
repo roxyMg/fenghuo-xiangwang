@@ -141,6 +141,16 @@ func request_civilian_passage(civilian: Node2D, start: Vector2, end: Vector2) ->
 
 
 ## Pure passability query for civilian movement: never raises an enemy alert.
+## Escort leaders request the same short, threat-checked real opening as civilians.
+## Only a current escort order is accepted; planning never calls this mutation.
+func request_escort_passage(leader: Node2D, start: Vector2, end: Vector2) -> bool:
+	if not is_instance_valid(leader) or not leader.has_method("command_escort") \
+			or str(leader.get("escort_stage")).is_empty():
+		return false
+	return request_civilian_passage(leader, start, end)
+
+
+## Pure passability query for civilian movement: never raises an enemy alert.
 func get_civilian_blocking_gate(start: Vector2, end: Vector2) -> GateController:
 	if not _simulation_enabled:
 		return null

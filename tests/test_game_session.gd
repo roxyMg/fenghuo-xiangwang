@@ -37,6 +37,7 @@ func _run() -> void:
 	session.reset_run()
 	_check(session.day == 1 and session.materials == 12 and session.phase == SessionScript.Phase.PREPARATION, "restart clears run state")
 	_check_refuge_loss(session)
+	_check_lumber_income(session)
 	session.free()
 	print("GameSession checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)
@@ -97,6 +98,42 @@ func _check_refuge_loss(session: GameSession) -> void:
 	_check(fresh_core.health == fresh_core.max_health and fresh_core.is_operational,
 		"a newly created refuge has fresh durability after the old instance is removed")
 	fresh_core.free()
+
+
+func _check_lumber_income(session: GameSession) -> void:
+	session.reset_run()
+	_check(not session.grant_lumber_delivery(101,1,2), "a rescue cannot produce lumber on its rescue day")
+	session.start_night()
+	_check(not session.grant_lumber_delivery(101,1,2), "nighttime cannot pay a lumber return")
+	session.report_night_cleared()
+	session.advance_day()
+	var reserve := session.materials
+	_check(not session.grant_lumber_delivery(0,1,2)
+		and not session.grant_lumber_delivery(101,0,2)
+		and not session.grant_lumber_delivery(101,1,0),
+		"invalid worker, rescue day or nonpositive lumber income is refused")
+	_check(session.grant_lumber_delivery(101,1,2) and session.materials == reserve+2
+		and session.lumber_income_today == 2 and session.lumber_total_income == 2,
+		"a completed return from yesterday's rescued worker grants real materials once")
+	_check(not session.grant_lumber_delivery(101,1,2) and session.materials == reserve+2,
+		"duplicate arrival callbacks cannot pay one worker twice in a day")
+	_check(not session.grant_lumber_delivery(102,2,2), "a civilian rescued this morning waits until tomorrow")
+	session.set_unlimited_materials(true)
+	_check(session.grant_lumber_delivery(103,1,2) and session.materials == reserve+4,
+		"development unlimited spending does not discard a real lumber delivery")
+	session.start_night()
+	session.report_night_cleared()
+	_check(not session.grant_lumber_delivery(104,1,2), "dawn settlement cannot mint an unfinished work trip")
+	session.advance_day()
+	_check(session.lumber_income_today == 0 and session.lumber_total_income == 4
+		and session.grant_lumber_delivery(101,1,2),
+		"the next day resets the daily total and permits a new trip by the same worker")
+	session.report_core_destroyed()
+	_check(not session.grant_lumber_delivery(105,1,2), "a finished run rejects a late lumber callback")
+	session.reset_run()
+	_check(session.lumber_income_today == 0 and session.lumber_total_income == 0
+		and session.materials == session.rules.initial_materials,
+		"reset clears lumber income and its per-worker daily ledger")
 
 
 func _check(condition: bool, message: String) -> void:

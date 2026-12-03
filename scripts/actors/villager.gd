@@ -14,6 +14,7 @@ enum State { WAITING, EVACUATING, GATE_WAITING, RESCUED, DEAD, ROAD_WAITING,
 const IDENTITY_GROUP := "villagers"
 const DAMAGEABLE_GROUP := "damageable_villagers"
 const NAVIGATION = preload("res://scripts/systems/tactical_navigation.gd")
+const HIT_FLASH_DURATION: float = 0.15
 
 @export var speed: float = 72.0
 @export var labor_speed: float = 28.0
@@ -46,6 +47,10 @@ var is_working: bool:
 	get: return _state == State.WAITING and not _night_shelter and _labor_route.size() >= 2
 var escort_leader: Node2D:
 	get: return _escort_leader.get_ref() as Node2D if _escort_leader != null else null
+var is_ready_for_escort: bool:
+	get: return _escort_mode and _state == State.ESCORTING and _departure_delay <= 0.0
+var refuge_arrival: Vector2:
+	get: return _refuge_arrival
 var has_departed: bool:
 	get: return _state in [State.EVACUATING, State.GATE_WAITING, State.ROAD_WAITING,
 		State.RESCUED, State.ESCORTING, State.ESCORT_WAITING]
@@ -82,6 +87,7 @@ var _labor_next_point: int = 1
 var _labor_pause: float = 0.0
 var _labor_clock: float = 0.0
 var _labor_kind: String = "labor"
+var _hit_flash: float = 0.0
 
 
 func _ready() -> void:
@@ -100,6 +106,9 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	if not _simulation_enabled:
 		return
+	if _hit_flash > 0.0:
+		_hit_flash = maxf(0.0, _hit_flash - maxf(0.0, delta))
+		queue_redraw()
 	if is_working:
 		_work_during_day(maxf(0.0, delta))
 		return
@@ -240,6 +249,26 @@ func start_escort(leader: Node2D, slot: int = 0, delay: float = 0.0) -> bool:
 	return true
 
 
+## A changed/dead leader leaves the same civilian awaiting another rescue.
+func release_escort(leader: Node2D = null) -> bool:
+	if not _escort_mode or is_dead or is_rescued \
+			or (leader != null and escort_leader != leader):
+		return false
+	_escort_mode = false
+	_escort_leader = null
+	_escort_points.clear()
+	_departure_delay = 0.0
+	_release_gate_passage()
+	_set_state(State.ESCORT_WAITING)
+	return true
+
+
+## Re-number one locked escort batch without changing its sampled travel trail.
+func set_escort_slot(slot: int) -> void:
+	if _escort_mode:
+		_escort_gap = 24.0 * float(maxi(0, slot) + 1)
+
+
 ## Join the known evacuation route at a reachable nearby point, never teleport.
 func resume_refuge_route() -> bool:
 	if not _escort_mode or is_dead or is_rescued:
@@ -310,6 +339,7 @@ func take_damage(amount: int) -> bool:
 	if amount <= 0 or is_dead or is_rescued or is_hidden:
 		return false
 	_health = maxi(0, _health - amount)
+	_hit_flash = HIT_FLASH_DURATION
 	if _health == 0:
 		remove_from_group(DAMAGEABLE_GROUP)
 		_escort_mode = false
@@ -477,6 +507,8 @@ func _set_state(value: State) -> void:
 	if _state == value:
 		return
 	_state = value
+	if value in [State.HIDDEN, State.RESCUED, State.DEAD]:
+		_hit_flash = 0.0
 	state_changed.emit(self)
 	queue_redraw()
 
@@ -492,11 +524,14 @@ func _draw() -> void:
 		colour = Color("8dc6a2")
 	elif is_dead:
 		colour = Color("746c65")
+	elif _hit_flash > 0.0:
+		colour = Color("fff0c8")
 	elif is_waiting_at_gate or is_waiting_at_roadblock:
 		colour = Color("e7a95d")
 	draw_circle(Vector2(0, 3), 7.0, Color(0, 0, 0, 0.18))
 	draw_circle(Vector2.ZERO, 5.5, colour)
-	draw_circle(Vector2.ZERO, 5.5, Color("4c5141"), false, 1.1)
+	var outline := Color("dc725c") if _hit_flash > 0.0 else Color("4c5141")
+	draw_circle(Vector2.ZERO, 5.5, outline, false, 1.1)
 	draw_line(Vector2(-4, 6), Vector2(4, 6), colour, 2.0)
 	if is_working:
 		var stroke := sin(_labor_clock * 4.0) * 3.0 if _labor_pause > 0.0 else 0.0

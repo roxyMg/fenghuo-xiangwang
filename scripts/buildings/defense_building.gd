@@ -4,18 +4,20 @@ extends Node2D
 
 signal destroyed(building: DefenseBuilding)
 
-@export_enum("arrow", "signal", "outpost", "barricade") var tower_kind: String = "arrow"
+@export_enum("arrow", "signal", "outpost", "barricade", "barracks") var tower_kind: String = "arrow"
 @export var max_health: int = 60
 @export var attack_range: float = 128.0
 @export var attack_interval: float = 1.0
 @export var damage: int = 4
 
 var grid_cell := Vector2i.ZERO
+## North-west anchor and grid size are separate from the visual/physical centre.
+var footprint_size := Vector2i.ONE
 var is_connected: bool = false
 var health: int = 60
 var network_role: String:
 	get:
-		if tower_kind == "barricade":
+		if tower_kind in ["barricade", "barracks"]:
 			return "none"
 		return "terminal" if tower_kind == "arrow" else "relay"
 var is_operational: bool:
@@ -69,6 +71,15 @@ func _physics_process(delta: float) -> void:
 func bind(wave: WaveManager, session: GameSession) -> void:
 	_wave = wave
 	_session = session
+
+
+## Snapshot of all reserved build cells, including the north-west anchor.
+func get_occupied_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y in maxi(1, footprint_size.y):
+		for x in maxi(1, footprint_size.x):
+			cells.append(grid_cell + Vector2i(x, y))
+	return cells
 
 
 func set_connected(value: bool) -> void:

@@ -239,7 +239,12 @@ func _check_real_map_placement() -> void:
 		and not manager.can_place(Vector2i(3, 7), "barricade")
 		and not manager.can_place(Vector2i(10, 0), "barricade")
 		and not manager.can_place(Vector2i(6, 8), "barricade"),
-		"village assemblies, refuge reservation, walls and water remain protected")
+		"village assemblies, the refuge courtyard, walls and water remain protected")
+	_check(level.terrain_at(Vector2i(3, 7)) == "road"
+		and level.is_fixed_occupied(Vector2i(3, 7))
+		and not level.is_buildable(Vector2i(3, 7))
+		and not manager.can_place(Vector2i(3, 7), "barricade"),
+		"road terrain under a fixed courtyard cannot bypass facility occupancy for wood")
 	_check(not manager.can_place(Vector2i(999, 999), "barricade"),
 		"off-map wood placement remains invalid")
 	fixture.free()

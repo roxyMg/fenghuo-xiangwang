@@ -1,9 +1,29 @@
 # 素材来源登记
 
+2026-12-02 舟与梯：`assets/art/enemies/boat_transport.png`、`ladder_transport.png`通过OpenAI内置image_gen参考用户所附场景风格生成，具体模型标识未返回；真透明PNG，原图未后期修改。`AssaultCarrier`按有效区域缩放、旋转显示，不修改源像素。参考原图仅按实际WebP编码修正归档后缀，来源为用户提供，外部作者/发布许可未独立核实，不直接作为场景素材。详见[完整生成记录](media/assault_carriers_20261202/generation.json)与[玩法说明](ASSAULT_GROUPS.md)。载具上的小人、生命/准备条、木屑及远景符号由项目内程序绘制，无新增外部字体或音频。
+
+2026-12-02 兵营与地面小队：新增兵营与GroundSoldier脚本/独立场景由OpenAI Codex辅助编写，用Godot程序绘制营房、旗帜、长牌、长枪、血条与近战反馈。`docs/media/barracks_20261202/`为本机Godot 4.7.2原生截图，无修图。无新增外部图片、字体文件或音频，继续作为可替换开发占位；[建筑尺寸与玩法](BUILDING_FOOTPRINTS.md)属于游戏规则。
+
+2026-12-01 长枪手：`scripts/actors/enemies/spearman.gd`、对应独立场景及现有地图覆盖层由OpenAI Codex辅助编写，使用Godot程序绘制紫色圆球、长枪、残血预警箭头与冲锋轨迹。`docs/media/spearman_20261201/`五张PNG来自本机Godot 4.7.2原生运行截取并目视检查，无修图。无新增外部图像、字体或音频；作为开发占位，残血冲锋是玩法设计。详见[长枪手规则](COMBAT_PROTOTYPE.md#长枪手)。
+
 由 B 维护，素材接入者补充记录。外部下载、队友提供和 AI 生成的素材在接入时登记，发布前确认使用依据。自制占位几何与程序绘制可按模块合并记录，无需逐个节点列出。
 
 | 项目路径/范围 | 用途/使用范围 | 来源链接或生成工具 | 作者/提供者 | 许可名称、链接或使用依据 | 修改与当前状态 |
 |---|---|---|---|---|---|
+| [永昌堡整图底层 PNG](../assets/art/terrain/yongchang_base_landscape_01.png) 与配套 `.import` | 覆盖紧凑玩法地图的草地、水面与河岸底层 | OpenAI 内置 image_gen（具体模型未返回）、[生成记录](media/art_direction_20261203/yongchang_base_landscape_generation.json) | 用户提供项目预览作为风格参考，Codex 依据项目水陆格位生成、导出并复核 | 项目内 AI 辅助美术，参考来自已归档的项目预览，无第三方游戏贴图 | 2026-12-03 等比重采样为 3840×2688 PNG，对应 120×84 格和左上角 `(-768, -640)`。Godot 4.7.2 独立导入通过，启用 mipmap。部分水岸仍需配准，主地图尚未引用 |
+| `assets/art/terrain/terrain_starter_01/` 中 road_horizontal/rice_field/salt_pan/stone_bridge_horizontal 四张PNG、独立样板与装配工具 | 保留认可底图，替换被否决的道路/农田/盐田/桥，改为逐物件摆放 | OpenAI内置image_gen，具体模型未返回；用户参考图局部裁剪；[本轮完整生成记录](media/terrain_revision_20261203/generation.json) | 用户指定风格/透视/作物越界要求，Codex编排并复核 | 输入参考为项目内已存AI地图预览；生成PNG原样保存，无外部游戏贴图 | 2026-12-03 四类分别生成，桥额外调整并最终依局部参考重绘；旧运行素材撤下。各Sprite等比缩放，透明余量和稻梢完整保留，道路仅按region裁取长度；草地底图哈希保持不变，最终风格待用户验收 |
+| base_landscape.png、roads_fields_overlay.png、四层 terrain_starter_sample.tscn 与装配工具 | 连续手绘底图、透明道路/农田/盐田叠层，以及独立建筑/装饰容器 | OpenAI 内置 image_gen，具体模型未返回；[分层生成记录](media/terrain_starter_20261203/layered_generation.json) | 用户明确指定四层方案，Codex 生成及装配 | 用户授权的项目内制作，参考为已存项目预览；两张生成PNG原样保存，无重绘或改色 | 2026-12-03 取代本轮 TileMap 试版；整图1536×1024按0.5显示，复用独立小石桥，装饰层暂空。只替换独立小样，不改主地图；旧素材和检查保留作历史记录 |
+| `assets/art/terrain/terrain_starter_01/`、`data/art/terrain_starter_01.tres`、`scenes/levels/art/terrain_starter_sample.tscn`、对应装配工具及 `docs/media/terrain_starter_20261203/` | 草地/土路/河水/石岸/小桥五类素材与独立32单位拼接样板 | OpenAI 内置 image_gen；参考用户已确认的[项目地图预览](media/art_direction_20261203/yongchang_wartime_map_preview.png)，具体模型版本未返回；[完整提示词与记录](media/terrain_starter_20261203/generation.json) | 用户确定风格与制作范围，Codex 生成、归一尺寸并装配 | 用户授权的项目内 AI 素材；输入参考为已归档的项目预览，未引入第三方游戏贴图；本记录不替代官方声明 | 2026-12-03 分别生成五类素材，小桥做一次桥面/护栏修订。源图原样存档，仅确定性缩图、桥透明留白裁切与原生节点拼接；PNG旁保留.import，使用多级贴图。主地图未替换，第一版风格待用户验收；具体规格与局限见[地形说明](ART_TERRAIN.md) |
+| `docs/media/art_direction_20261203/yongchang_wartime_map_preview.png`、`yongchang_layout_reference.png`、`wartime_generation.json` | 当前整图的低饱和灰暗卡通战争配色预览及布局参考 | OpenAI 内置 image_gen，具体模型标识未返回；Codex 按当前 `yongchang_compact_layout.json` v0.6 用 System.Drawing 绘制底图，沿用同目录上一版卡通图作风格参考；[生成记录](media/art_direction_20261203/wartime_generation.json) | 用户认可简化卡通方向，并要求颜色灰暗、贴合当前地图；Codex 核对与生成 | AI 概念预览与项目数据派生布局图；未下载或拼贴第三方游戏素材，正式资源采用及发布使用依据按项目流程核对 | 2026-12-03 生成 1 张整图预览，原图无后期修图。以 120×84 格底图约束纵长主堡、南开瓮城、四村、堡内西北宗祠、东侧田渠/盐池及南河口；低饱和配色维持路径辨识。布局底图来自当前 JSON，非运行截图；生成插画仍为示意，未改地图或接入游戏 |
+| `docs/media/art_direction_20261203/yongchang_east_cartoon_preview.png`、同目录 `generation.json` | 东门瓮城的简化卡通 2D 塔防风格试稿，回应原预览细节过多的反馈 | OpenAI 内置 image_gen；参考本项目 2026-11-29 的 2D 预览，具体模型标识未返回；[生成记录](media/art_direction_20261203/generation.json) | 用户指定《王国保卫战》风格，Codex 编排与生成 | AI 生成概念参考；未下载或拼贴《王国保卫战》的角色、建筑或界面素材，正式素材采用与发布使用依据仍按项目流程核对 | 2026-12-03 生成 1 张 PNG，无后期修图；减少瓦片、石缝、草叶等纹理，增加大色块、清晰轮廓与卡通角色。已目视检查，保留水乡与南向瓮城外门；只供风格比较，用户尚未确认本试稿作为最终方案，未接入运行资源 |
+| `data/maps/yongchang_ground_tiles.svg`、紧凑地图 `Ground` 的 TileSet | 32单位单层拼接地表：12种地貌/样式组合的可替换灰盒图集 | OpenAI Codex编写 `tools/yongchang_tile_layout.py`，现有生成器输出SVG，Godot烘焙器装配TileMapLayer与地表物理 | 项目内AI辅助制作 | 项目内程序生成图形，无新增外部图像、字体或音频 | 2026-12-01底模0.6采用32×32采样切片，每格显示32×32世界单位；水面/山脊图块含整格物理，桥面无水碰撞。未采用草地样板或正式手绘图，后续可独立替换图集/TileSet，保持地貌、占地和通行边界 |
+| `assets/art/terrain/grass_meadow_sample_02.png`、`data/art/grass_meadow_sample_02.tres`、`docs/media/grass_sample_20261201/` | 手绘草地风格样板、4×4 手工铺设图集和连续铺设预览 | OpenAI 内置 ImageGen，具体模型版本未返回；[完整提示词与记录](media/grass_sample_20261201/generation.json) | 用户提出草地样板需求，Codex 编排提示词、导出与图集 | 用户授权本轮 AI 生成的开发样板；无外部参考图输入，本记录不代表官方声明定稿 | 2026-12-01生成并做一次边缘修订；源图缩为512×512，TileSet切16个128×128采样区。若采用须显式校准缩放/采样与32世界单位占地，不能只改tile_size。已检查不透明边缘与3×3预览；非随机无缝变体，尚未接入F5地图 |
+| 已撤回的手绘外门局部试铺 | 曾用于外门、地表、桥、草石与单乡民动画 | OpenAI内置ImageGen，具体模型版本未返回 | 用户提供参考，Codex生成及试接 | 2026-12-01按用户要求撤回，生成文件及提示词说明移至本地备份，不在本版运行资源中 | 保留来源记录，不能作为已采用正式美术 |
+| `docs/media/handpainted_gate_20261201/` 两张 webp | 人物建筑造型及连续场景透视参考 | 用户本次附图，原样归档 | 用户提供；外部作者未另核实 | 仅登记当前可确认的输入来源，不声称已取得正式发布授权 | 供本轮生成与验收对照，不直接作为场景底图或动画图集 |
+| `Villager_SouthEast_1` / `GateEast` 游戏内小样 | 单乡民劳作/四向行走、东门开关与分层遮挡 | 复用 zz 的 `56bd5ca` / `d0ec5df` 素材，见[精灵图说明](ART_SPRITES.md#首个游戏内小样)；Codex 编写接入代码 | zz 提供程序素材，Codex 接入 | 沿用下列 ZCode 素材登记，无新增外部图像/字体/音频 | 2026-11-30 本地试接；乡民附加 0.65 缩放，东门仅调整视觉比例和偏移，毁坏用暗色开门地面暂代。其余未接入，手绘风格和最终比例待用户验收 ；2026-12-01 按用户要求撤下本次矢量试接，源素材保留 |
+| `assets/art/actors/` 六张精灵图与 `character_frames.tres` | 平民 4 个变体、守城士兵 2 个变体的四方向待机/行走/动作 | ZCode（GLM-5.4）编写 `tools/bake_art_sprites.gd` 与 `tools/art/figure_artist.gd`，Godot 4.7.2 无头栅格化程序生成的 SVG | 项目内 AI 辅助制作 | 无外部图像、字体或音频；程序生成的矢量图形 | 2026-11-30 生成 v0.1。扁平矢量风，配色与构图取自用户提供的俯视手绘参考图；未接入游戏，风格与角色比例待用户和 A/B 验收 |
+| `assets/art/buildings/`、`assets/art/props/`、`data/art/sprites.json` | 突出炮台、城门（三层）、宗祠、三种村庄合成图，民居、树木、生产道具与 32 单位地砖 | ZCode（GLM-5.4）编写 `tools/art/building_artist.gd`、`prop_artist.gd`、`svg_canvas.gd`，同一烘焙脚本生成 | 项目内 AI 辅助制作 | 无外部图像、字体或音频；程序生成的矢量图形 | 2026-11-30 生成 v0.1，共 48 张。占地对齐紧凑地图的村屋、敌台与宗祠尺寸；盐田与煎盐棚形制为示意，未接入游戏，待用户验收 |
+| `docs/media/art_sprites_20261130/` 三张截图 | 美术查看室的实机记录 | 本机 Godot 4.7.2 运行 `scenes/dev/art_lab.tscn` 截取 | 项目内制作 | 画面内容为上述程序生成素材 | 2026-11-30 截取并目视检查；不代表已接入游戏 |
 | 东侧扩图的盐田/稻田/河口/树林/木埠及实机截图 | 东侧地形识别与玩法灰盒展示 | OpenAI Codex编写布局与Godot原生几何绘制；截图来自本机Godot运行 | 项目内AI辅助制作 | 无新增外部图像/字体/音频，沿用既有系统字体；程序生成的地形与景观 | 2026-11-30按用户选型接入；新增岸线/村外景观为玩法推演，未制作正式手绘地图或声称历史测绘复原 |
 | Villager白天劳务动作、作业提示和接应面板 | 四村乡民白天村内往返/停留，夜间才可接应 | OpenAI Codex原生GDScript绘制和移动，复用现有村庄Props/地形 | 项目内AI辅助制作 | 无新增外部图片、字体文件或音频 | 2026-11-30接入；当前为程序占位劳作表现，不增加工料产出，正式角色动画待后续 |
 | Follower指令界面、选中圆环/驻守十字、乡民藏屋和随队状态 | RTS选择与命令反馈、村庄昼夜接应状态 | OpenAI Codex原生GDScript与Control绘制，复用现有友军/乡民几何和村屋 | 项目内AI辅助制作 | 无新增外部图片、字体文件或音频 | 2026-11-30接入；藏屋为状态隐藏、出屋为程序移动，非新增人物动画，正式美术与体验待用户验收 |
@@ -15,11 +35,15 @@
 | `scripts/actors/enemies/route_enemy.gd`、玩家/随从与 `scripts/buildings/defense_building.gd` 程序绘制 | 红球敌军、蓝圈友军、箭迹与箭塔/信号塔原型占位 | OpenAI Codex 编写 GDScript 原生绘制；随从复用已有 player 场景，包括原有 Dirt 纹理 | 项目内 AI 辅助制作 | 项目内生成几何，未新增外部下载素材；随从复用的 Dirt SVG 沿用已有登记 | 2026-11-28 接入真实战斗；非正式美术，最终表现由 A/B 复核。历史设施建议另见战斗原型文档 |
 | `data/maps/terrain_mask.svg` | 灰盒地形遮罩图集 | 仓库 `tools/generate_yongchang_layout.py` 生成，代码由 Codex 协助 | 项目内制作 | 项目生成占位图形；最终授权待团队确认 | 开发占位；历史依据另见地图文档 |
 | 当前角色、地图程序绘制与原生几何节点 | 开发验证显示 | 仓库角色脚本与地图烘焙工具，Codex 协助编写 | 项目内制作 | 项目生成占位图形；最终授权待团队确认 | 无外部贴图；人工试玩复核待完成 |
-| 紧凑图 `Villages/` 四村灰盒屋舍、集合地标、稻田与生产道具 | 北稻田、南河埠、东北盐户、东南农渔村的布局及疏散起点占位 | `tools/yongchang_compact_layout.py` 布局，`tools/bake_yongchang_map.gd` 生成原生 Polygon2D/Line2D；Codex 协助编写 | 项目内 AI 辅助制作 | 项目内生成占位几何，无外部下载贴图；最终资产授权由 A+B 确认 | 2026-11-27 增加，房屋有碰撞，道具为装饰；村址、规模和生产类型是玩法推演，非历史实测或正式美术 |
+| 紧凑图 `Villages/` 四村灰盒屋舍、稻田与生产道具 | 北稻田、南河埠、东北盐户、东南农渔村的布局及疏散起点 | `tools/yongchang_compact_layout.py` 布局，`tools/bake_yongchang_map.gd` 生成原生 Polygon2D/Line2D；Codex 协助编写 | 项目内 AI 辅助制作 | 项目内生成占位几何，无外部下载贴图；最终资产授权由 A+B 确认 | 2026-11-27增加，房屋有碰撞，道具为装饰；2026-12-01删除集合圈、三槽及传警预留地标，不再为其生成禁建区；村落元数据及真实乡民规则保留。村址、规模和生产类型是玩法推演，非历史实测或正式美术 |
 | 紧凑图 `RefugeCore` 宗祠避难院、义军旗台与收容区灰盒 | 堡内西北保护核心、主信号源位置和入堡后的收容场景 | `tools/yongchang_compact_layout.py` 布局，`tools/bake_yongchang_map.gd` 生成正堂、两厢房、院落、旗台及收容标记等原生几何；Codex 协助编写 | 项目内 AI 辅助制作 | 项目内生成占位几何，无外部下载图像；最终资产授权由 A+B 确认 | 2026-11-27 增加；设施位置、形制、5×8 格院落及 12 人容量均为玩法推演或静态示意，不声称历史宗祠复原；未改原比例图或旧东门美术 |
 | `assets/art/terrain/` 下 `yongchang_tiles.svg`、`water.svg`、`dirt.svg`、`stone.svg`、`wall_top.svg`、`wall_face.svg` | 东门局部 TileMap 地表、田垄及精细道路/河岸/桥/墙的视觉材质 | OpenAI Codex 编写 SVG 矢量源；`tools/bake_yongchang_east_art.gd` 装配子场景 | 项目内 AI 辅助制作 | 项目内生成的 SVG 开发样例，无外部下载图像；最终资产授权由 A+B 确认 | 32 单位切片、8 类材质各 4 个变体及 5 张重复纹理；图集已修正为 Godot 可正确定位的 SVG 分组；完成本轮实际渲染检查，最终美术风格待人工确认 |
 
 2026-11-30 水渠/路面修正：`tools/yongchang_compact_layout.py` 与 `tools/bake_yongchang_map.gd` 继续生成原生程序灰盒。新增引水/回水渠、过渠桥及并集道路轮廓由 OpenAI Codex 辅助编写，无新增外部图片、字体文件或音频；水利布局属玩法推演，历史技术依据及局限见[地图说明](YONGCHANG_MAP.md)。
+
+2026-11-30 普通持刀者：`scripts/actors/enemies/sword_raider.gd` 及对应场景采用Godot程序绘制红色圆球、短刀纹、朝向和攻击弧；玩家/随从/乡民以程序闪烁表现受击。OpenAI Codex辅助编写，无新增外部图像、字体文件或音频；属于可替换的开发占位，历史参考与设计边界见[原型说明](COMBAT_PROTOTYPE.md#普通持刀者)。
+
+2026-11-30 善刀突击者：`scripts/actors/enemies/elite_swordsman.gd` 与对应场景由OpenAI Codex辅助编写，使用Godot原生圆球、双层圈、长刀和突进方向/刀弧表现精锐。颜色和动作属于可替换程序占位，无新增外部图像、字体文件或音频；类别依据与设计边界见[原型说明](COMBAT_PROTOTYPE.md#善刀突击者)。
 
 字体若只通过 `SystemFont` 引用本机字体，不代表字体文件已随项目分发。以后打包字体文件时，另列实际路径、来源和许可。历史资料来源继续保存在 [YONGCHANG_MAP.md](YONGCHANG_MAP.md)，不与美术素材许可混记。
 

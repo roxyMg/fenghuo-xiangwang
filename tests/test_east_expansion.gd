@@ -10,12 +10,11 @@ const VILLAGE_PATHS := {
 	"SouthEast": [Vector2(1280, 1152), Vector2(1248, 1152), Vector2(1248, 960), Vector2(896, 960), Vector2(896, 824), Vector2(896, 640), Vector2(720, 640)],
 }
 const OLD_ROUTE_LENGTHS := {"CoastalRaid":2016.0, "EastProbe":1160.0,
-	"EastAssault":2528.0, "NorthAssault":3104.0, "SouthAssault":3296.0}
+	"EastAssault":2528.0, "SouthAssault":3296.0}
 const ROUTE_TAILS := {
 	"CoastalRaid": [Vector2(1248, 960), Vector2(1248, 448), Vector2(1248, -192), Vector2(1056, -192)],
 	"EastProbe": [Vector2(1248, 960), Vector2(896, 960), Vector2(896, 824)],
 	"EastAssault": [Vector2(1248, 960), Vector2(896, 960), Vector2(896, 800), Vector2(896, 640), Vector2(720, 640), Vector2(640, 640), Vector2(384, 640), Vector2(112, 640), Vector2(112, 448), Vector2(112, 320), Vector2(112, 272), Vector2(144, 272)],
-	"NorthAssault": [Vector2(1248, 256), Vector2(1248, -192), Vector2(384, -192), Vector2(384, 128), Vector2(384, 448), Vector2(112, 448), Vector2(112, 320), Vector2(112, 272), Vector2(144, 272)],
 	"SouthAssault": [Vector2(1248, 1216), Vector2(1248, 1472), Vector2(384, 1472), Vector2(384, 1152), Vector2(384, 640), Vector2(112, 640), Vector2(112, 448), Vector2(112, 320), Vector2(112, 272), Vector2(144, 272)],
 }
 
@@ -64,10 +63,9 @@ func _check_extents_and_old_landmarks(level: YongchangGraybox) -> void:
 		"the refuge source and twelve staffed bastions retain their existing identities")
 	_check(level.get_marker("WallApproachSouthTarget").position.is_equal_approx(Vector2(921, 942)),
 		"the earlier manual southern validation-target adjustment survives rebaking")
-	var bridge := level.get_node_or_null("Bridges/SouthVillageBridge") as Polygon2D
-	_check(bridge != null and _polygon_rect(bridge.polygon).is_equal_approx(Rect2(672, 1552, 64, 64))
+	_check(_ground_kind(level, Vector2(704, 1584)) == "bridge"
 		and _has_clearance(level, Vector2(704, 1584)),
-		"the southern village's original evacuation bridge is retained and passable")
+		"the southern village's evacuation crossing remains visible bridge tiles with clear passage")
 
 
 func _check_old_village_routes(level: YongchangGraybox) -> void:
@@ -111,7 +109,7 @@ func _check_eastern_terrain(level: YongchangGraybox, layout: Dictionary) -> void
 		"FrontierCanalEast":Vector2(2464, 600), "EstuaryWater":Vector2(2208, 1888)}
 	for identifier: String in wet_samples:
 		var point: Vector2 = wet_samples[identifier]
-		_check(level.get_node_or_null("Water/" + identifier) != null
+		_check(_ground_kind(level, point) == "water"
 			and not level.is_walkable(level.to_global(point))
 			and not level.is_buildable(level.world_to_cell(level.to_global(point))),
 			"visible eastern water is a real movement and construction obstacle: " + identifier)
@@ -126,13 +124,13 @@ func _check_eastern_terrain(level: YongchangGraybox, layout: Dictionary) -> void
 	for side in ["West", "East"]:
 		for lane in ["North", "Main", "South"]:
 			var name: String = "Frontier" + side + lane
-			var bridge := level.get_node_or_null("Bridges/" + name) as Polygon2D
-			clear_crossings = clear_crossings and bridge != null
-			if bridge != null:
-				clear_crossings = clear_crossings \
-					and _has_clearance(level, _polygon_rect(bridge.polygon).get_center())
+			var point := _bridge_center(layout, name)
+			clear_crossings = clear_crossings and point.is_finite()
+			if point.is_finite():
+				clear_crossings = clear_crossings and _ground_kind(level, point) == "bridge" \
+					and _has_clearance(level, point)
 	_check(clear_crossings, "all three approach lanes cross both canals over real clear bridges")
-	_check_building_ground(level)
+	_check_building_ground(level, layout)
 	var trees := 0
 	var matching_trees := true
 	var dock: Dictionary = {}
@@ -154,8 +152,9 @@ func _check_eastern_terrain(level: YongchangGraybox, layout: Dictionary) -> void
 	if not dock.is_empty():
 		var node := level.get_node_or_null("Landscape/EstuaryDock")
 		var rect := _rect(dock["rect"])
-		dock_is_dry = node != null and not bool(dock.get("blocking", false)) \
-			and not level.is_buildable(level.world_to_cell(level.to_global(rect.get_center())))
+		dock_is_dry = node != null and not bool(dock.get("blocking", false))
+		# A decorative landing no longer invents a reserved terrain category.
+		dock_is_dry = dock_is_dry and _ground_kind(level, rect.get_center()) not in ["water", "bridge"]
 		for point in [rect.position + Vector2.ONE * 2.0, rect.get_center(), rect.end - Vector2.ONE * 2.0]:
 			dock_is_dry = dock_is_dry and level.is_walkable(level.to_global(point))
 		for raw in layout["bridges"]:
@@ -163,23 +162,20 @@ func _check_eastern_terrain(level: YongchangGraybox, layout: Dictionary) -> void
 				dock_is_dry = false
 	_check(dock_is_dry and not level.is_walkable(level.to_global(Vector2(2208, 1888))),
 		"the estuary's dry-bank wooden landing does not silently turn adjacent water into a bridge")
+	var ground := level.get_node_or_null("Ground") as TileMapLayer
 	var salt_pans := 0
-	var matching_salt := true
-	for raw in layout["surfaces"]:
-		var surface: Dictionary = raw
-		if str(surface.get("style", "")) != "salt_pan":
-			continue
-		salt_pans += 1
-		var folder := "Water/" if surface["kind"] == "water" else "Terrain/"
-		var node := level.get_node_or_null(folder + str(surface["name"]))
-		matching_salt = matching_salt and node != null \
-			and node.get_meta("style", "") == "salt_pan" \
-			and _polygon_rect(_json_points(surface["points"])).get_center().y < 160.0
-	_check(salt_pans > 0 and matching_salt,
-		"northern salt-pan scenery preserves its terrain semantics and explicit visual style")
+	var northern_salt := true
+	if ground != null:
+		for cell: Vector2i in ground.get_used_cells():
+			var tile: TileData = ground.get_cell_tile_data(cell)
+			if tile != null and str(tile.get_custom_data("style")) == "salt_pan":
+				salt_pans += 1
+				northern_salt = northern_salt and Vector2(cell).y * 32 + 16 < 160
+	_check(salt_pans > 0 and northern_salt,
+		"northern salt pans are editable ground tiles with their own style rather than blended polygons")
 
 
-func _check_building_ground(level: YongchangGraybox) -> void:
+func _check_building_ground(level: YongchangGraybox, layout: Dictionary) -> void:
 	var fixture := Node2D.new()
 	root.add_child(fixture)
 	var session := GameSession.new()
@@ -207,9 +203,9 @@ func _check_building_ground(level: YongchangGraybox) -> void:
 			and manager.can_place(cell, "barricade") and not manager.can_place(cell, "arrow")
 	_check(roads_accept_wood,
 		"the forward roads accept timber obstacles while keeping ordinary towers off travel lanes")
-	var bridge := level.get_node_or_null("Bridges/FrontierEastMain") as Polygon2D
-	_check(bridge != null and not manager.can_place(level.world_to_cell(
-		level.to_global(_polygon_rect(bridge.polygon).get_center())), "barricade"),
+	var bridge_center := _bridge_center(layout, "FrontierEastMain")
+	_check(bridge_center.is_finite() and _ground_kind(level, bridge_center) == "bridge"
+		and not manager.can_place(level.world_to_cell(level.to_global(bridge_center)), "barricade"),
 		"wood cannot be bought directly on the new main bridge")
 	manager.set_simulation_enabled(false)
 	fixture.free()
@@ -224,65 +220,63 @@ func _check_canal_water_system(level: YongchangGraybox, layout: Dictionary) -> v
 			"the canal has a downstream return to the estuary independent of its intake: " + canal)
 	var added_water: Array[PackedVector2Array] = []
 	var all_visible := true
+	var ground := level.get_node_or_null("Ground") as TileMapLayer
 	for raw in layout["surfaces"]:
 		var entry: Dictionary = raw
 		if str(entry["name"]) not in ["FrontierSupplyCanal", "FrontierWestTail",
 				"FrontierEastTail", "FrontierReturnCollector"]:
 			continue
-		added_water.append(_json_points(entry["points"]))
-		all_visible = all_visible and entry["kind"] == "water" \
-			and level.get_node_or_null("Water/" + str(entry["name"])) is Polygon2D
+		var polygon := _json_points(entry["points"])
+		added_water.append(polygon)
+		var feature_tiles := 0
+		if ground != null:
+			for cell: Vector2i in ground.get_used_cells():
+				var point := Vector2(cell) * 32 + Vector2(16, 16)
+				if Geometry2D.is_point_in_polygon(point, polygon):
+					feature_tiles += 1
+					all_visible = all_visible and _ground_kind(level, point) in ["water", "bridge"]
+		all_visible = all_visible and feature_tiles > 0
 	_check(added_water.size() == 4 and all_visible,
-		"the upstream feeder, both canal tails and downstream collector are actual baked water")
-	var bridge_polygons: Array[PackedVector2Array] = []
-	for child in level.get_node("Bridges").get_children():
-		if child is Polygon2D:
-			var polygon := PackedVector2Array()
-			for point: Vector2 in child.polygon:
-				polygon.append(level.to_local(child.to_global(point)))
-			bridge_polygons.append(polygon)
+		"the feeder, canal tails and downstream collector exist as visible water or bridge cells")
 	var all_crossings_bridged := true
 	var all_crossings_clear := true
 	var crossing_count := 0
 	for road: Dictionary in layout["roads"]:
 		var raw: Array = road["points"]
-		var half: float = float(road["width"]) * 0.5
 		for index in range(raw.size() - 1):
 			var first := Vector2(raw[index][0], raw[index][1])
 			var second := Vector2(raw[index + 1][0], raw[index + 1][1])
-			var start := first.min(second) - Vector2.ONE * half
-			var rect := Rect2(start, (second - first).abs() + Vector2.ONE * half * 2.0)
-			var footprint := PackedVector2Array([rect.position,
-				Vector2(rect.end.x, rect.position.y), rect.end,
-				Vector2(rect.position.x, rect.end.y)])
-			for water in added_water:
-				var intersections := Geometry2D.intersect_polygons(footprint, water)
-				for intersection: PackedVector2Array in intersections:
-					if _polygon_area(intersection) < 0.01:
-						continue
-					crossing_count += 1
-					var uncovered: Array[PackedVector2Array] = [intersection]
-					for bridge in bridge_polygons:
-						var remaining: Array[PackedVector2Array] = []
-						for piece in uncovered:
-							remaining.append_array(Geometry2D.clip_polygons(piece, bridge))
-						uncovered = remaining
-					for piece in uncovered:
-						all_crossings_bridged = all_crossings_bridged and _polygon_area(piece) < 0.01
-				var steps := maxi(1, ceili(first.distance_to(second) / 4.0))
-				for step in range(steps + 1):
-					var point := first.lerp(second, float(step) / steps)
+			var steps := maxi(1, ceili(first.distance_to(second) / 4.0))
+			for step in range(steps + 1):
+				var point := first.lerp(second, float(step) / steps)
+				for water in added_water:
 					if Geometry2D.is_point_in_polygon(point, water):
+						crossing_count += 1
+						all_crossings_bridged = all_crossings_bridged and _ground_kind(level, point) == "bridge"
 						all_crossings_clear = all_crossings_clear and _has_clearance(level, point)
 	_check(crossing_count > 0 and all_crossings_bridged,
-		"every authored road footprint crossing the new feeder or collector is fully covered by a baked bridge")
+		"roads crossing the connected feeder or collector use actual visible bridge tiles")
 	_check(crossing_count > 0 and all_crossings_clear,
-		"all roads crossing the newly connected water retain movement clearance for actors")
-	var landing_bridge := level.get_node_or_null("Bridges/FrontierCollectorLandingBridge") as Polygon2D
-	_check(landing_bridge != null \
-		and _polygon_rect(landing_bridge.polygon).is_equal_approx(Rect2(1632, 1552, 64, 64)) \
-		and _has_clearance(level, Vector2(1664, 1584)),
-		"the downstream collector has a real clear bridge on the existing landing road")
+		"those river crossings retain physical actor clearance across the entire route")
+	var landing := Vector2(1664, 1584)
+	_check(_ground_kind(level, landing) == "bridge" and _has_clearance(level, landing),
+		"the downstream collector has a clear tiled crossing on the existing landing road")
+
+
+func _ground_kind(level: YongchangGraybox, point: Vector2) -> String:
+	var ground := level.get_node_or_null("Ground") as TileMapLayer
+	if ground == null:
+		return "outside"
+	var tile := ground.get_cell_tile_data(level.world_to_cell(level.to_global(point)))
+	return str(tile.get_custom_data("terrain")) if tile != null else "outside"
+
+
+func _bridge_center(layout: Dictionary, name: String) -> Vector2:
+	for raw in layout["bridges"]:
+		var bridge: Dictionary = raw
+		if str(bridge["name"]) == name:
+			return _rect(bridge["rect"]).get_center()
+	return Vector2.INF
 
 
 func _water_connects(layout: Dictionary, start_name: String, end_name: String,

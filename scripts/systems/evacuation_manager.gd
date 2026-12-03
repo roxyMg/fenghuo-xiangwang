@@ -6,10 +6,13 @@ signal village_activated(village_id: String)
 signal counters_changed
 
 const VILLAGER_SCENE = preload("res://scenes/actors/villager.tscn")
+const NAVIGATION = preload("res://scripts/systems/tactical_navigation.gd")
 
 @export var soldier_reception_radius: float = 96.0
 @export var reception_check_interval: float = 0.2
 @export var departure_spacing: float = 0.35
+@export_range(1, 12, 1) var escort_minimum_villagers: int = 3
+@export var escort_assembly_radius: float = 96.0
 
 var rescued_count: int:
 	get: return int(get_counts()["rescued"])
@@ -33,6 +36,8 @@ var _simulation_enabled: bool = true
 var _check_timer: float = 0.0
 var _is_clearing: bool = false
 var _level: Node2D
+var _escort_parties: Dictionary = {}
+var _spacing_manager: Node
 
 
 func _physics_process(delta: float) -> void:
@@ -46,6 +51,7 @@ func _physics_process(delta: float) -> void:
 			refresh_reception()
 		else:
 			_resume_existing_escorts()
+			refresh_escort_orders()
 
 
 ## Build this run's civilians from static village metadata, caching all world paths.
@@ -64,7 +70,7 @@ func bind(session: GameSession, level: YongchangGraybox, build_manager: BuildMan
 	_followers.clear()
 	for follower in followers:
 		if is_instance_valid(follower) and follower is Node2D:
-			_followers.append(follower)
+			add_follower(follower)
 	if is_instance_valid(_session):
 		_session.phase_changed.connect(_on_phase_changed)
 	if not is_instance_valid(level) or not is_instance_valid(container):
@@ -81,11 +87,44 @@ func bind(session: GameSession, level: YongchangGraybox, build_manager: BuildMan
 	counters_changed.emit()
 
 
+## Register a newly recruited soldier without resetting civilians or their leaders.
+func add_follower(follower: Node2D) -> bool:
+	if not is_instance_valid(follower) or _followers.has(follower):
+		return false
+	_followers.append(follower)
+	if follower is Follower:
+		var changed := _on_escort_order_changed.bind(follower)
+		if not follower.order_changed.is_connected(changed):
+			follower.order_changed.connect(changed)
+		if not follower.died.is_connected(changed):
+			follower.died.connect(changed)
+	return true
+
+
+## Optional same-run spacing query keeps simultaneous refuge drop-offs distinct.
+func bind_spacing_manager(manager: Node) -> void:
+	_spacing_manager = manager
+
+
 func get_villagers() -> Array[Villager]:
 	var result: Array[Villager] = []
 	for villager in _villagers:
 		if is_instance_valid(villager) and not villager.is_queued_for_deletion():
 			result.append(villager)
+	return result
+
+
+## Production reads completed rescues without changing their terminal identity
+## or adding them back to the escort/attackable counts.
+func get_rescued_records() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for villager in get_villagers():
+		var identity := villager.get_instance_id()
+		if not _records.has(identity) or not villager.is_rescued:
+			continue
+		var record: Dictionary = _records[identity]
+		result.append({"worker_id":identity, "rescued_day":int(record.get("rescued_day", 0)),
+			"villager":villager, "home":villager.global_position})
 	return result
 
 
@@ -126,6 +165,7 @@ func refresh_reception() -> void:
 	if not _can_receive():
 		return
 	_receive_night_escorts()
+	refresh_escort_orders()
 
 
 func set_simulation_enabled(value: bool) -> void:
@@ -179,6 +219,9 @@ func _nearest_soldier(position: Vector2) -> Node2D:
 	var soldiers: Array[Node2D] = _followers.duplicate()
 	soldiers.push_front(_player)
 	for soldier in soldiers:
+		if soldier is Follower and soldier.order_mode == Follower.OrderMode.ESCORT \
+				and (soldier.escort_stage != "assembling" or not soldier.has_reached_guard_position):
+			continue
 		if _is_live_soldier(soldier) and soldier.global_position.distance_to(position) <= limit:
 			limit = soldier.global_position.distance_to(position)
 			nearest = soldier
@@ -202,7 +245,148 @@ func _apply_shelter_phase() -> void:
 func _resume_existing_escorts() -> void:
 	for villager in get_villagers():
 		if villager.is_escorting:
+			var leader := villager.escort_leader
+			if leader is Follower and leader.order_mode == Follower.OrderMode.ESCORT:
+				continue
 			villager.resume_refuge_route()
+
+
+## Advance only this run's explicit escort parties. The normal scan calls this
+## at five Hz; callers may also refresh after a deliberate command or fixture step.
+func refresh_escort_orders() -> void:
+	if not _simulation_enabled or not is_instance_valid(_session) \
+			or _session.phase == GameSession.Phase.FINISHED:
+		return
+	for identity in _escort_parties.keys():
+		var record: Dictionary = _escort_parties[identity]
+		var leader = record["leader"]
+		if not is_instance_valid(leader) or not _is_live_soldier(leader) \
+				or leader.order_mode != Follower.OrderMode.ESCORT \
+				or not leader.escort_position.is_equal_approx(record["rally"]):
+			_release_escort_party(leader if is_instance_valid(leader) else null, identity)
+	for actor in _followers:
+		if not actor is Follower or not _is_live_soldier(actor) \
+				or actor.order_mode != Follower.OrderMode.ESCORT:
+			continue
+		var leader := actor as Follower
+		var identity := leader.get_instance_id()
+		if not _escort_parties.has(identity):
+			_escort_parties[identity] = {"leader":leader, "rally":leader.escort_position,
+				"members":[]}
+		var record: Dictionary = _escort_parties[identity]
+		match leader.escort_stage:
+			"assembling": _assemble_escort(leader, record)
+			"to_refuge": _advance_escort_trip(leader, record)
+			"unloading": _complete_escort_trip(leader, record)
+			"returning":
+				if leader.has_reached_guard_position:
+					record["members"] = []
+					leader.set_escort_activity("assembling", 0)
+
+
+func _assemble_escort(leader: Follower, record: Dictionary) -> void:
+	var ready: Array[Villager] = []
+	var associated: Array[Villager] = []
+	for villager in get_villagers():
+		if villager.escort_leader != leader or not villager.is_escorting \
+				or villager.is_dead or villager.is_rescued:
+			continue
+		associated.append(villager)
+		if villager.is_ready_for_escort \
+				and villager.global_position.distance_to(leader.global_position) <= escort_assembly_radius:
+			ready.append(villager)
+	leader.set_escort_activity("assembling", ready.size())
+	if not leader.has_reached_guard_position or ready.size() < escort_minimum_villagers:
+		return
+	var destination := ready[0].refuge_arrival
+	if not destination.is_finite():
+		return
+	if is_instance_valid(_spacing_manager):
+		var reserved: Array[Vector2] = []
+		var dock: Vector2 = _spacing_manager.find_free_destination(leader, destination, reserved, true)
+		if not dock.is_finite() or dock.distance_to(destination) > 40.0:
+			return
+		destination = dock
+	for villager in associated:
+		if villager not in ready:
+			villager.release_escort(leader)
+	for slot in range(ready.size()):
+		ready[slot].set_escort_slot(slot)
+	record["members"] = ready
+	leader.set_escort_destination(destination, "to_refuge")
+	_advance_escort_trip(leader, record)
+
+
+func _advance_escort_trip(leader: Follower, record: Dictionary) -> void:
+	var travelling: Array[Villager] = []
+	var remaining := 0
+	for raw in record["members"].duplicate():
+		if not is_instance_valid(raw) or raw.is_dead or raw.is_rescued:
+			continue
+		if raw.state == Villager.State.ESCORT_WAITING \
+				or (raw.is_escorting and raw.escort_leader != leader):
+			record["members"].erase(raw)
+			continue
+		remaining += 1
+		if raw.is_escorting and raw.escort_leader == leader:
+			travelling.append(raw)
+	var waiting := false
+	var pace := 64.0
+	for villager in travelling:
+		pace = minf(pace, maxf(1.0, villager.speed * 0.9))
+		if villager.is_waiting_at_gate or villager.is_waiting_at_roadblock \
+				or villager.global_position.distance_to(leader.global_position) \
+				> maxf(128.0, float(record["members"].size()) * 24.0 + 48.0):
+			waiting = true
+	leader.set_escort_activity("to_refuge", remaining, waiting, pace)
+	if remaining == 0:
+		_begin_escort_return(leader, record)
+	elif leader.has_reached_guard_position:
+		for villager in travelling:
+			villager.resume_refuge_route()
+		leader.set_escort_activity("unloading", remaining, true)
+
+
+func _complete_escort_trip(leader: Follower, record: Dictionary) -> void:
+	var remaining := 0
+	for raw in record["members"].duplicate():
+		if is_instance_valid(raw) and not raw.is_dead and not raw.is_rescued:
+			if raw.state == Villager.State.ESCORT_WAITING \
+					or (raw.is_escorting and raw.escort_leader != leader):
+				record["members"].erase(raw)
+				continue
+			remaining += 1
+			if raw.is_escorting and raw.escort_leader == leader:
+				raw.resume_refuge_route()
+	leader.set_escort_activity("unloading", remaining, true)
+	if remaining == 0:
+		_begin_escort_return(leader, record)
+
+
+func _begin_escort_return(leader: Follower, record: Dictionary) -> void:
+	record["members"] = []
+	leader.set_escort_destination(leader.escort_position, "returning")
+	leader.set_escort_activity("returning", 0)
+
+
+## Success in a new manual order releases the former party synchronously.
+## Arrival signals keep the same mode/rally and therefore retain its batch.
+func _on_escort_order_changed(leader: Follower) -> void:
+	if not is_instance_valid(leader):
+		return
+	var identity := leader.get_instance_id()
+	if leader.is_dead or leader.order_mode != Follower.OrderMode.ESCORT \
+			or (_escort_parties.has(identity) and not leader.escort_position.is_equal_approx(
+				_escort_parties[identity]["rally"])):
+		_release_escort_party(leader, identity)
+
+
+func _release_escort_party(leader: Node2D, identity: int) -> void:
+	if is_instance_valid(leader):
+		for villager in get_villagers():
+			if villager.escort_leader == leader:
+				villager.release_escort(leader)
+	_escort_parties.erase(identity)
 
 
 func _spawn_village(source: Node, level: YongchangGraybox) -> void:
@@ -237,7 +421,7 @@ func _spawn_village(source: Node, level: YongchangGraybox) -> void:
 			str(source.get_meta("kind", "labor")), slot)
 		_villagers.append(villager)
 		_records[villager.get_instance_id()] = {
-			"village_id":village_id, "state":Villager.State.WAITING}
+			"village_id":village_id, "state":Villager.State.WAITING, "rescued_day":0}
 		villager.state_changed.connect(_on_villager_state_changed)
 		villager.tree_exiting.connect(_on_villager_exiting.bind(villager))
 
@@ -284,6 +468,23 @@ func _get_refuge_seat(core: RefugeCore, seat_index: int) -> Vector2:
 ## Short straight circuits are selected once; no per-frame map-wide path search.
 func _day_work_route(source: Node, level: YongchangGraybox,
 		origin: Vector2, slot: int) -> PackedVector2Array:
+	var authored_paths: Array = source.get_meta("day_work_paths", [])
+	if not authored_paths.is_empty():
+		var forward := PackedVector2Array([origin])
+		var clear := true
+		for local_point in authored_paths[slot % authored_paths.size()]:
+			var target := level.to_global(local_point)
+			if not _work_segment_clear(level, forward[-1], target):
+				clear = false
+				break
+			forward.append(target)
+		if clear and forward.size() >= 2:
+			# Return through the same bridge bends; do not cut across water when
+			# Villager wraps the last cached work point back to its origin.
+			var circuit := forward.duplicate()
+			for index in range(forward.size() - 2, 0, -1):
+				circuit.append(forward[index])
+			return circuit
 	var candidates := PackedVector2Array()
 	var props := source.get_node_or_null("Props")
 	if props != null:
@@ -348,6 +549,9 @@ func _on_phase_changed(_phase: int, _day: int) -> void:
 func _on_villager_state_changed(villager: Villager) -> void:
 	var key := villager.get_instance_id()
 	if _records.has(key):
+		if villager.state == Villager.State.RESCUED \
+				and int(_records[key].get("rescued_day", 0)) == 0 and is_instance_valid(_session):
+			_records[key]["rescued_day"] = _session.day
 		_records[key]["state"] = villager.state
 		counters_changed.emit()
 
@@ -386,6 +590,14 @@ func _add_state_to_counts(counts: Dictionary, state_value: int) -> void:
 func _unbind_dependencies() -> void:
 	if is_instance_valid(_session) and _session.phase_changed.is_connected(_on_phase_changed):
 		_session.phase_changed.disconnect(_on_phase_changed)
+	for follower in _followers:
+		if follower is Follower and is_instance_valid(follower):
+			var changed := _on_escort_order_changed.bind(follower)
+			if follower.order_changed.is_connected(changed):
+				follower.order_changed.disconnect(changed)
+			if follower.died.is_connected(changed):
+				follower.died.disconnect(changed)
+	_escort_parties.clear()
 
 
 func _clear_villagers() -> void:

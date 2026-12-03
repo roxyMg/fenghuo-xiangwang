@@ -1,0 +1,60 @@
+{
+  "created_date": "2026-12-03",
+  "tool": "OpenAI built-in image_gen",
+  "model_identifier": null,
+  "output": "yongchang_wartime_map_preview.png",
+  "purpose": "One muted wartime cartoon 2D preview aligned to the current whole map, after the user preferred the simplified cartoon direction.",
+  "reference_inputs": [
+    {
+      "path": "yongchang_layout_reference.png",
+      "role": "Layout authority; schematic drawn from the current layout JSON, not a runtime screenshot."
+    },
+    {
+      "path": "yongchang_east_cartoon_preview.png",
+      "role": "Previously generated simplified cartoon aesthetic; spatial composition is not reused."
+    }
+  ],
+  "layout_source": "../../../data/maps/yongchang_compact_layout.json",
+  "layout_source_sha256": "bd6404042c81b6c4afd02777a18fe307e69d468cc89d9c10b3c5a9863a706d5c",
+  "baked_scene": "../../../scenes/levels/yongchang_compact_graybox.tscn",
+  "baked_scene_sha256": "1f86996b9715ad107f914d722b98067aaa09362c74e347b0a4dce9ab1e9f252a",
+  "layout_version": "0.6",
+  "bounds_world_units": [
+    -768,
+    -640,
+    3840,
+    2688
+  ],
+  "grid_dimensions": [
+    120,
+    84
+  ],
+  "fortress_world_rect": [
+    0,
+    0,
+    768,
+    1280
+  ],
+  "barbican_world_rect": [
+    768,
+    480,
+    256,
+    320
+  ],
+  "layout_reference_provenance": "Static plan drawn by Codex with PowerShell System.Drawing from ground_tiles, bridges, walls, towers, structures, props, refuge_core and gate markers. Game code was not run.",
+  "runtime_capture": "Godot MCP run_project confirmation timed out; the project was not launched. No active MCP game session remained.",
+  "palette": {
+    "grass": "#747c63",
+    "trees": "#5d6c56",
+    "roads": "#b0a28a",
+    "water": "#637b83",
+    "walls": "#858988",
+    "roof": "#535d66",
+    "flags": "#945147"
+  },
+  "prompt": "Use TWO local reference images with strictly separate roles. IMAGE 1 is an exact plan diagram rendered from the CURRENT game's layout JSON v0.6, not a style reference. It is the authority for every spatial placement. IMAGE 2 is the user's approved simple Kingdom Rush-like 2D cartoon aesthetic, NOT a layout reference. Make ONE new landscape game art preview of the WHOLE CURRENT MAP, in the simple 2D hand-painted cartoon tower-defense style of image 2, with noticeably more muted, gray, wartime colors. No collage, no inset, no title, no labels, no UI.\n\n最重要：必须忠实遵循图1的布局，不要沿用图2旧局部构图，不要把城堡扩大到半幅，不要设计新的地图。图1表示120×84格的整张现有地图，保持其长宽比例和地图上北下南、方形正交平面，禁止等距菱形化、禁止镜头倾斜改变布局。主堡是24×40格的纵长矩形，位于画面偏左：约横向20%至40%、纵向24%至72%的范围。城墙可以在2D贴图上画薄薄前立面、厚实垛口和短投影，不能变成3D渲染。右半幅大部分是实际东扩田渠战场，地图四边都完整入画，不裁掉南村或北村。\n\n严格按图1把颜色转译成实景：灰蓝长窄线与矩形水面都是水渠/护城河/水田，浅土色线是实际道路和桥；深灰小矩形是民居屋顶；细石灰线与方突出部是城墙和敌台。灰色底图里画出的格线仅是技术参照，成图全部去掉，不要保留格子、编号或标点。保留全部道路交点、水系连接、桥梁与城门位置，不新增跨渠便道。每类材质只用大色块、少量代表线条。\n\n建筑与区域约束：\n1. 完整纵长主堡，四个城门与十二座矩形突出敌台，保持图1轮廓。堡内以农田和两条纵向内河为主，不能填成密密麻麻的城镇，横街和小石桥沿图1。\n2. 矩形瓮城附着东墙中段偏上，仅8×10格大小，远小于主堡；南边外门和南桥准确，入院向西通过东墙内门，内门必须沿东西通路贯通墙体，不能被正面建筑堵死。\n3. 宗祠小院位于堡内西北角、第一条内河以西，只有正堂、两厢、南院门与朱红旗台。绝不要把宗祠挪入瓮城。\n4. 四个小村按图1：正北稻田村、近东北盐户村、近东南农渔村、正南河埠渔村。每村约四个小屋舍，使用简化青灰瓦白墙深木梁；各自位置不可互换，房屋数量不扩成市镇。\n5. 东侧先是一条纵向排水干渠，再向东是大面积分块田地、两条纵向田渠与横向联渠、沿田路和几处桥。最东北有两排矩形盐池，南边回水道向右下河口展开，小木埠仅在参考图已有的南岸位置。西缘是低山麓林带，不能画成悬崖。\n6. 重要：排水干渠北段、盐村南边那段已经没有公路跨桥，不得补回。最北端盐田细小劳作路的窄桥保留。不要把河口大海挪到东门旁。\n\n风格保持图2那种简化的Kingdom Rush卡通塔防：清楚的深色外轮廓、圆润形体、简洁的二至三档明暗、少量粗屋脊瓦带、少量大石块墙缝、团块树冠、小而清楚的卡通人物。不是细密手绘历史插画，不是水彩纹理，不是写实材质，不要画上万块砖瓦、满地草丝或成片小杂物。至少六成地面干净，堡内空地和田地也保持简洁。整图尺度下人物只能是少量小精灵：东门附近蓝衣守军与米灰斗笠乡民，东侧道路远端少量暗砖红敌兵，不让人物覆盖道路或取代房屋。通信只画小旗杆，不画发光网线。\n\n配色是本次明确要求：比图2去饱和约40%、整体明度略降低，去除鲜亮苹果绿、荧光草绿和柠檬黄。草地灰橄榄绿、田地灰黄褐、树冠暗灰绿、水面低饱和蓝灰、石墙冷灰、青瓦深蓝灰、道路暖灰土色。可参考：草地#747c63，树冠#5d6c56，泥路#b0a28a，水面#637b83，石墙#858988，屋顶#535d66，旗帜#945147。阴云下的白天战时气氛，仍保持道路比地面略亮、水岸与人物有清楚明度区分。不能只加一层黑色滤镜，不能变夜景或阴森恐怖。战争感通过克制的旧旗、少量干草和远处两缕淡灰烟体现，不到处烧房、不添加废墟障碍、不增加杂乱损坏纹理，不让烟雾遮挡地图。没有现代设施、宫殿、日式天守、欧洲城堡或魔法兵种。No logos, no text, no watermark. Output one coherent map-wide 2D game scene, matching Image 1's geometry and Image 2's simplified cartoon language.",
+  "post_processing": "None. Generated PNG copied unchanged.",
+  "runtime_integration": false,
+  "adoption_status": "The user preferred the simplified cartoon direction. This muted whole-map variant is awaiting their review.",
+  "layout_limitations": "Generative concept illustration based on the actual layout, not a replacement for exact scene geometry, tiles or collision data. The salt-workers' narrow northern lane/bridge is visually widened toward a main-road bridge; small field and canal shapes are simplified. The removed northern highway bridge over EastDrain was not restored."
+}
