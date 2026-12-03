@@ -1,0 +1,133 @@
+{
+  "status": "TileMap trial superseded by layered_generation.json; scene path now holds the layered version.",
+  "date": "2026-12-03",
+  "tool": "OpenAI built-in image_gen",
+  "model_version": "not returned",
+  "style_reference": "docs/media/art_direction_20261203/yongchang_wartime_map_preview.png",
+  "reference_verification": "User's attached reference has the same SHA-256 as the existing project image.",
+  "scope": "Five separately generated game assets plus an editable Godot terrain sample. No live map replacement.",
+  "generation_count": 6,
+  "prompts": {
+    "grass": "STYLE REFERENCE ONLY: use the attached reference map to match its muted wartime cartoon game art, not its map layout. Broad restrained olive-gray, dusty beige and slate teal color blocks; clean slightly irregular dark gray outlines; subtle soft shading; only a trace of paper grain. Simplified readable shapes, quiet detail, true top-down orthographic ground. Avoid the dense watercolor grass or fine realistic detail of a painted landscape. This is a reusable game asset for a Godot 2D game with a 32-unit logical grid, not concept scenery. No text, grid, labels, watermarks, borders, vignette, horizon or panels.\nASSET: one square seamless grass ground texture, opaque full bleed. Match the reference's subdued gray-olive empty grass areas. Mostly flat muted olive-gray earth with sparse small dark olive three-blade grass marks and a few very soft irregular patches. Calm, simple, lightly worn, very low contrast. No flowers, rocks, trees, roads or cast shadows. No bright saturated green. Keep the top, bottom, left and right edges identical in tone and texture density so the square can repeat. Uniform lighting and no edge darkening. A single terrain material swatch, no objects or island. Square output.",
+    "dirt_road": "STYLE REFERENCE ONLY: use the attached reference map to match its muted wartime cartoon game art, not its map layout. Broad restrained olive-gray, dusty beige and slate teal color blocks; clean slightly irregular dark gray outlines; subtle soft shading; only a trace of paper grain. Simplified readable shapes, quiet detail, true top-down orthographic ground. Avoid the dense watercolor grass or fine realistic detail of a painted landscape. This is a reusable game asset for a Godot 2D game with a 32-unit logical grid, not concept scenery. No text, grid, labels, watermarks, borders, vignette, horizon or panels.\nASSET: one square seamless dusty beige dirt-road SURFACE texture, opaque full bleed. Show only continuous flat compacted warm gray-beige earth, matching the wide pale paths in the reference. A very few faint irregular tan wear marks and occasional soft shallow slab-like seams, small enough not to form major features. Medium-light value, subdued and soft. No road outline, no grass edges, no path shape, no surrounding landscape, no stones or pebbles as objects, no tire tracks, no perspective. The entire square is road surface. Uniform low-frequency shading; all opposite edges must match for seamless tiling. Square output.",
+    "water": "STYLE REFERENCE ONLY: use the attached reference map to match its muted wartime cartoon game art, not its map layout. Broad restrained olive-gray, dusty beige and slate teal color blocks; clean slightly irregular dark gray outlines; subtle soft shading; only a trace of paper grain. Simplified readable shapes, quiet detail, true top-down orthographic ground. Avoid the dense watercolor grass or fine realistic detail of a painted landscape. This is a reusable game asset for a Godot 2D game with a 32-unit logical grid, not concept scenery. No text, grid, labels, watermarks, borders, vignette, horizon or panels.\nASSET: one square seamless river WATER SURFACE texture, opaque full bleed. Match the reference's desaturated slate-teal blue canals. Broad flat muted dusty blue water, sparse tiny pale blue-gray gently curved horizontal ripple strokes, restrained lighter soft brush patches. Ripples short, widely spaced, clear and simple; no diagonal swell, no sea foam, no reflection of sky or objects. No land, banks, rocks, boats, islands or shore. Uniform tone and lighting across all four sides, repeatable left-right and top-bottom, no dark border. Square output.",
+    "riverbank": "STYLE REFERENCE ONLY: use the attached reference map to match its muted wartime cartoon game art, not its map layout. Broad restrained olive-gray, dusty beige and slate teal color blocks; clean slightly irregular dark gray outlines; subtle soft shading; only a trace of paper grain. Simplified readable shapes, quiet detail, true top-down orthographic ground. Avoid the dense watercolor grass or fine realistic detail of a painted landscape. This is a reusable game asset for a Godot 2D game with a 32-unit logical grid, not concept scenery. No text, grid, labels, watermarks, borders, vignette, horizon or panels.\nASSET: one reusable horizontal stone canal-bank EDGE sprite on a REAL transparent background. Very wide and low image, about 4:1 aspect ratio. Exactly ONE straight continuous narrow strip of small worn warm gray-beige stone coping blocks, outlined with clean dark gray ink and mild upper-left shading. The strip runs left to right across the entire canvas; cut ends lie exactly at the canvas edges so copies can join. Entire visible stone band occupies only the middle one-quarter of the image height; the upper and lower areas are fully transparent. Symmetrical cross-section so it can line either side of a canal. Stones are simple 2D top-down rectangles with slightly rounded imperfect edges. Slight contact shadow immediately below each block, restrained. No water, grass, soil, plants, background, corner, railings or end cap. Not an island, not a scene, no white or checkerboard background. Flat orthographic top-down view.",
+    "bridge": "STYLE REFERENCE ONLY: use the attached reference map to match its muted wartime cartoon game art, not its map layout. Broad restrained olive-gray, dusty beige and slate teal color blocks; clean slightly irregular dark gray outlines; subtle soft shading; only a trace of paper grain. Simplified readable shapes, quiet detail, true top-down orthographic ground. Avoid the dense watercolor grass or fine realistic detail of a painted landscape. This is a reusable game asset for a Godot 2D game with a 32-unit logical grid, not concept scenery. No text, grid, labels, watermarks, borders, vignette, horizon or panels.\nASSET: one isolated small Ming-era village stone footbridge on a REAL transparent background. The walkable deck runs exactly WEST to EAST, horizontally left-to-right across the canvas, suitable for crossing a vertical north-south canal. A shallow gently arched pale warm gray-beige stone bridge, simplified cartoon block shapes with clear dark gray outlines, two low narrow stone parapets along the NORTH and SOUTH edges, flat open walkable center. Match the small simple bridges in the attached reference. Top-down map viewpoint showing the deck and only a very slight southern parapet front face; no strong perspective, no isometric angle. Bridge composition about 2:1 width to height with modest transparent padding, fully visible no crop. The deck should align naturally with a dusty beige road; the two ends remain open with no gates, pillars blocking entry or steps wider than the deck. Do not include water, bank, grass, people, houses, background, labels or a painted ground shadow. Preserve a genuine alpha channel."
+  },
+  "bridge_refinement_prompt": "Edit only the isolated bridge in the provided image. Keep this exact muted warm gray-beige stone, dark gray slightly irregular cartoon outline, subtle paper texture, shallow arch and west-to-east horizontal passage. Improve game integration: make the bridge silhouette more compact, roughly 2:1 width-to-height rather than the current long narrow shape; make the two north/south stone parapets much thinner. The open walkable deck BETWEEN the parapets should occupy about TWO THIRDS of the visible bridge height, so a wide two-cell road can join the left and right ends naturally. No steps or obstacles at the ends. Keep the bridge top-down with only a slight front-face hint; no perspective or rotation. Center it, modest uniform transparent padding, fully visible. Output one isolated bridge only, genuine transparent background. Absolutely no water, banks, grass, floor outside the bridge, text, labels, other objects, or painted checkerboard.",
+  "exports": [
+    {
+      "Name": "grass",
+      "SourceWidth": 1254,
+      "SourceHeight": 1254,
+      "Crop": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "ExportWidth": 512,
+      "ExportHeight": 512,
+      "CornerAlpha": 255,
+      "CenterAlpha": 255
+    },
+    {
+      "Name": "dirt_road",
+      "SourceWidth": 1254,
+      "SourceHeight": 1254,
+      "Crop": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "ExportWidth": 512,
+      "ExportHeight": 512,
+      "CornerAlpha": 255,
+      "CenterAlpha": 255
+    },
+    {
+      "Name": "water",
+      "SourceWidth": 1254,
+      "SourceHeight": 1254,
+      "Crop": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "ExportWidth": 512,
+      "ExportHeight": 512,
+      "CornerAlpha": 255,
+      "CenterAlpha": 255
+    },
+    {
+      "Name": "riverbank",
+      "SourceWidth": 2172,
+      "SourceHeight": 724,
+      "Crop": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "ExportWidth": 512,
+      "ExportHeight": 128,
+      "CornerAlpha": 0,
+      "CenterAlpha": 253
+    },
+    {
+      "Name": "bridge",
+      "SourceWidth": 1774,
+      "SourceHeight": 887,
+      "Crop": [
+        377,
+        262,
+        1021,
+        353
+      ],
+      "ExportWidth": 768,
+      "ExportHeight": 384,
+      "CornerAlpha": 0,
+      "CenterAlpha": 253
+    }
+  ],
+  "processing": "Source PNGs archived unchanged. Deterministic bicubic resizing with mirror edge sampling; bridge transparent outer margin cropped at alpha>=16 with 2 source pixels of padding then fitted to the agreed canvas. No recoloring, compositing or pixel repainting. Separate images are assembled in Godot.",
+  "tileset": {
+    "resource": "data/art/terrain_starter_01.tres",
+    "source_tile_pixels": 128,
+    "layer_scale": 0.25,
+    "world_cell_units": 32,
+    "surface_source_ids": {
+      "grass": 0,
+      "dirt_road": 1,
+      "water": 2
+    },
+    "atlas_painting": "Preserve each 4x4 swatch's tile order; not random Wang/autotile variants."
+  },
+  "limitations": [
+    "Initial starter set includes straight canal-bank strips and one horizontal bridge only.",
+    "Opposite texture edges have not been certified as pixel-exact seamless.",
+    "Generated art requires final visual approval in the project's gameplay camera."
+  ],
+  "validation": {
+    "engine": "4.7.2.stable.steam.ed1daf0bf",
+    "standard_check": {
+      "groups": 41,
+      "checks": 2080,
+      "failures": 0,
+      "stderr": "empty",
+      "rebuild_map": false
+    },
+    "native_render": {
+      "frames": 6,
+      "width": 1280,
+      "height": 720,
+      "likely_blank": false,
+      "scene": "scenes/levels/art/terrain_starter_sample.tscn",
+      "saved_frame": "sample_overview.png"
+    },
+    "visual_review": "Road L/T junctions join without double outlines; straight banks continuous; bridge joins approaches without gaps. Repeating grass/ripples and thick bridge outline remain visible. Main gameplay map and river turns not visually validated.",
+    "runtime_session_active": false
+  }
+}

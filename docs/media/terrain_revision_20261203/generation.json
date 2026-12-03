@@ -1,0 +1,174 @@
+{
+  "date": "2026-12-03",
+  "tool": "OpenAI built-in image_gen",
+  "model_version": "not returned",
+  "scope": "Keep the approved base landscape; discard rejected runtime road, combined field/salt overlay and bridge; regenerate independent replacements with consistent high map projection.",
+  "reference": "docs/media/art_direction_20261203/yongchang_wartime_map_preview.png",
+  "reference_detail_crops": {
+    "bridge": [
+      851,
+      143,
+      76,
+      66
+    ],
+    "farm": [
+      215,
+      25,
+      105,
+      143
+    ],
+    "salt": [
+      933,
+      20,
+      240,
+      187
+    ],
+    "road": [
+      540,
+      151,
+      230,
+      52
+    ]
+  },
+  "bridge_enlargement": "Nearest-neighbour 8x enlargement of the reference crop for model input only; not a final sprite.",
+  "prompts": {
+    "road_horizontal": "Generate ONE isolated reusable asset for the same 2D illustrated map as image 1. Image 1 is the approved overall visual style and map CAMERA reference; image 2 is a detail crop of the EXACT requested asset type and is the primary shape/projection reference. Match their simple muted olive-gray, pale beige and slate-blue palette, restrained warm dark-gray ink outlines, broad hand-painted color shapes and very light paper texture. Keep the map's high-angle orthographic view: ground footprints have horizontal and vertical sides aligned with the map axes, no isometric diamond, no exaggerated trapezoid, no vanishing point, only a tiny south-facing height indication. Make the asset look painted by the same artist as the reference rather than a realistic close-up. Genuine transparent background. No landscape, labels, sheet, panels, text, watermark, white background, checkerboard pattern, broad shadow halo or grass floor. No surrounding objects. Preserve fine protruding parts with transparent safety margin. Not a dense realistic watercolor painting.\nASSET: a single long horizontal pale warm-beige road segment, passage left-to-right. Closely reproduce the clean pale road surface in image 2: broad flat compacted earth with very faint irregular rectangular surface divisions and only a few soft wear marks, softly hand-drawn low-contrast edges. No coarse pebbles, gravel heaps, ruts, mud cracks, mottled brown dirt, thick dark outlines or raised side walls. Keep the road's visible strip about FIVE times as wide as it is tall, centered within a wide landscape canvas with transparent space above and below. Both left and right ends are straight open joins so adjacent segments can meet; no rounded caps. Do not include grass or an opaque soil halo outside the actual path. Uniform tone, upper-left soft light, no gradient bands. This is one standalone path painting, not a tile atlas.",
+    "rice_field": "Generate ONE isolated reusable asset for the same 2D illustrated map as image 1. Image 1 is the approved overall visual style and map CAMERA reference; image 2 is a detail crop of the EXACT requested asset type and is the primary shape/projection reference. Match their simple muted olive-gray, pale beige and slate-blue palette, restrained warm dark-gray ink outlines, broad hand-painted color shapes and very light paper texture. Keep the map's high-angle orthographic view: ground footprints have horizontal and vertical sides aligned with the map axes, no isometric diamond, no exaggerated trapezoid, no vanishing point, only a tiny south-facing height indication. Make the asset look painted by the same artist as the reference rather than a realistic close-up. Genuine transparent background. No landscape, labels, sheet, panels, text, watermark, white background, checkerboard pattern, broad shadow halo or grass floor. No surrounding objects. Preserve fine protruding parts with transparent safety margin. Not a dense realistic watercolor painting.\nASSET: ONE compact mature rice field, matching the plain golden fields in detail image 2. Its GROUND FOOTPRINT is an approximately 1.5:1 rectangle with horizontal/vertical map edges, gently irregular thin soil margins and no raised frame. Golden ochre rice planted in roughly parallel lightly slanting rows, drawn as simplified hand-painted stalk groups rather than hundreds of individually realistic grain heads. Each stalk rises in the world's vertical direction, projected a little upward on screen, matching the nearby reference buildings' high map camera. Keep stalk tops and leaves free: several rice tips naturally protrude past the NORTH/top field boundary, with a few small leaves crossing the side boundaries; do not clip plants to a rectangular box. Allow 10-15% transparent safety padding around the outer crop tips. The planting soil is a thin flat muted earth patch underneath the rows, no bowl, no chunky rounded pipe-like bank, no raised planter bed, no thick golden rim, no fortress-like stone border, no shadow pedestal. Keep shapes readable at map scale with limited fine detail. ONE plot only, no surrounding road, water or grass.",
+    "salt_pan": "Generate ONE isolated reusable asset for the same 2D illustrated map as image 1. Image 1 is the approved overall visual style and map CAMERA reference; image 2 is a detail crop of the EXACT requested asset type and is the primary shape/projection reference. Match their simple muted olive-gray, pale beige and slate-blue palette, restrained warm dark-gray ink outlines, broad hand-painted color shapes and very light paper texture. Keep the map's high-angle orthographic view: ground footprints have horizontal and vertical sides aligned with the map axes, no isometric diamond, no exaggerated trapezoid, no vanishing point, only a tiny south-facing height indication. Make the asset look painted by the same artist as the reference rather than a realistic close-up. Genuine transparent background. No landscape, labels, sheet, panels, text, watermark, white background, checkerboard pattern, broad shadow halo or grass floor. No surrounding objects. Preserve fine protruding parts with transparent safety margin. Not a dense realistic watercolor painting.\nASSET: ONE shallow rectangular traditional salt-evaporation pan, closely follow ONE of the simple blue rectangular pans in detail image 2. High map camera, ground footprint about 1.7:1, with axis-aligned horizontal/vertical sides; the pan lies flat on the ground, not viewed from the front. Dull desaturated gray-blue brine surface, at most two or three tiny faint ripple strokes, no sparkling swimming-pool caustics or white waves. Very narrow warm gray-beige earthen coping along the four edges, a slim darker inside edge to suggest shallow depth, only a small south/front-facing lip. Include ONE modest off-white triangular mound of harvested salt near the lower-right edge, just like the reference, clearly smaller than the pan. The boundary is thin and slightly imperfect, NOT a thick rounded tube or raised bathtub wall. No circular tub, no 3D basin, no six-cell grid, no machinery, no people, no grass patch, no surrounding land. Modest transparent padding around the complete pan.",
+    "stone_bridge_horizontal": "Generate ONE isolated reusable asset for the same 2D illustrated map as image 1. Image 1 is the approved overall visual style and map CAMERA reference; image 2 is a detail crop of the EXACT requested asset type and is the primary shape/projection reference. Match their simple muted olive-gray, pale beige and slate-blue palette, restrained warm dark-gray ink outlines, broad hand-painted color shapes and very light paper texture. Keep the map's high-angle orthographic view: ground footprints have horizontal and vertical sides aligned with the map axes, no isometric diamond, no exaggerated trapezoid, no vanishing point, only a tiny south-facing height indication. Make the asset look painted by the same artist as the reference rather than a realistic close-up. Genuine transparent background. No landscape, labels, sheet, panels, text, watermark, white background, checkerboard pattern, broad shadow halo or grass floor. No surrounding objects. Preserve fine protruding parts with transparent safety margin. Not a dense realistic watercolor painting.\nASSET: ONE short low-arched stone village footbridge copied in design and CAMERA PROJECTION from the bridge in detail image 2. Walk direction is WEST-EAST, horizontally left-to-right, intended to cross a north-south canal. This is the compact bridge shown in the reference, with a visible outline about 1.4-1.6 times wider than tall, NOT a long rectangular stone slab. Pale warm ivory/beige deck has a few restrained narrow longitudinal divisions. Two very thin low stone parapets along the north and south sides follow a delicate shallow bow: only the middle gently rises, and the south/front edge shows a little dark arch underside. Draw slim parallel hand-inked lines rather than huge outlined masonry blocks. No huge block joints, castle battlement, thick rail, tall Roman arch opening, high front wall or chunky rounded rectangular frame. The middle deck is broad and OPEN; both left and right ends join a level road without gates or tall steps. Match image 2's slight raised perspective without making an isometric diamond or face-on elevation. Keep the whole bridge visible with transparent padding; do not include the reference's blue water, road, soil, grass or bank. Preserve the reference's elegant small-scale character."
+  },
+  "bridge_camera_attempt_prompt": "Correct the CAMERA of the bridge in IMAGE 1 using the exact bridge design in IMAGE 2. Keep the warm ivory stone, fine hand-painted paper texture and west-east horizontal passage. The current bridge is seen too much from the front and its rails are much too thick. Redraw it from a STEEPER overhead map camera, as in image 2: reveal a much broader OPEN DECK, shrink BOTH north/south parapets to very thin ink-edged strips, and reduce the south/front underside to only a narrow dark sliver. Do not show tall front abutments or a large arch facade. The OPEN WALKING DECK must be about 0.45 times the visible bridge WIDTH and about TWO THIRDS of its visible height. Each parapet is at most 0.035 times visible bridge width, not a chunky masonry block. Total bridge silhouette is about 1.5:1 width-to-height: a compact shallow arched map bridge, not a long front-facing slab. Upper and lower edges have only gentle upward bow. Subtle long deck divisions run from north to south. Both west/east ends remain fully open for joining roads. No isometric diamond, no vanishing point; the footprint aligns to horizontal and vertical map axes. Transparent background, isolated single complete bridge with safe empty margin; no water, ground, roads, grass, people, labels, checkerboard or painted background. Retain the same muted simple ink-and-color visual style; change projection and proportions only.",
+  "bridge_final_reference_reconstruction_prompt": "Extract and faithfully redraw ONLY the SMALL BRIDGE visible in this reference crop, as a clean high-resolution hand-painted 2D game sprite. This is an exact reference reconstruction, NOT a new bridge design. Preserve the bridge's original compact silhouette and camera angle: it is about 1.25 times wider than tall, with a broad top-visible deck, thin north/south stone parapets and a modest dark shallow arch underneath its SOUTH front edge. Preserve the relative sizes and curve of all these parts, the warm ivory color, the fine dark outline and the few longitudinal deck lines. Keep the bridge in exactly its reference orientation: road travel west-east across a north-south canal. Smooth the low-resolution pixelation into delicate simple ink-and-color strokes without adding stone block complexity. Remove EVERYTHING except the bridge: all blue canal water, olive grass, beige road outside both ends, tiny background objects and background shadows become truly transparent. Keep any dark arch underside that is part of the bridge itself. Do not flatten this into a long rectangular board or rotate to another view. Do not make thick rounded rails, huge masonry joints or a taller front facade. Keep the exact compact proportions. Center one whole bridge with a small transparent safety margin. No labels, watermark, border, checkerboard, glow, background floor or wide shadow halo. Output a single transparent PNG sprite.",
+  "bridge_selection": "Two bridge attempts rejected; final generation reconstructs the compact bridge from the enlarged crop directly.",
+  "preserved_base_sha256": "FAA6EB77BA3CFFABB23382A441EC23227C79A1E6CD20F50DD436B87F971C3C5A",
+  "assets": [
+    {
+      "Name": "road_horizontal",
+      "Width": 2172,
+      "Height": 724,
+      "AlphaCorner": 0,
+      "UsedRect": [
+        46,
+        19,
+        2082,
+        686
+      ],
+      "ContentRect": [
+        51,
+        237,
+        2071,
+        244
+      ],
+      "SolidRect": [
+        52,
+        237,
+        2069,
+        243
+      ]
+    },
+    {
+      "Name": "rice_field",
+      "Width": 1536,
+      "Height": 1024,
+      "AlphaCorner": 0,
+      "UsedRect": [
+        33,
+        0,
+        1443,
+        1024
+      ],
+      "ContentRect": [
+        275,
+        165,
+        966,
+        689
+      ],
+      "SolidRect": [
+        278,
+        166,
+        962,
+        687
+      ]
+    },
+    {
+      "Name": "salt_pan",
+      "Width": 1619,
+      "Height": 971,
+      "AlphaCorner": 0,
+      "UsedRect": [
+        0,
+        8,
+        1597,
+        963
+      ],
+      "ContentRect": [
+        207,
+        187,
+        1206,
+        588
+      ],
+      "SolidRect": [
+        207,
+        188,
+        1206,
+        586
+      ]
+    },
+    {
+      "Name": "stone_bridge_horizontal",
+      "Width": 1402,
+      "Height": 1122,
+      "AlphaCorner": 0,
+      "UsedRect": [
+        0,
+        24,
+        1367,
+        1074
+      ],
+      "ContentRect": [
+        282,
+        239,
+        836,
+        628
+      ],
+      "SolidRect": [
+        283,
+        240,
+        834,
+        627
+      ]
+    }
+  ],
+  "processing": "Four final PNGs copied unchanged, including all transparent margins and crop tips. Alpha>=128 bounds guide authoring scale/anchors only; no pixels are cut or recolored. Same uniform X/Y scale preserves perspective; road length uses Sprite2D.region_rect while holding its material scale.",
+  "validation": {
+    "engine": "Godot 4.7.2",
+    "standard_check": {
+      "groups": 41,
+      "checks": 2080,
+      "failures": 0,
+      "stderr": "empty",
+      "rebuild_map": false
+    },
+    "build_exit_code": 0,
+    "render": {
+      "frames": 6,
+      "width": 1280,
+      "height": 720,
+      "likely_blank": false,
+      "saved_frame": "sample_overview.png"
+    },
+    "visual_review": "No visible alpha rectangle, crop-tip clipping or road-bridge gap; broad field haze is unobtrusive over approved grass. Bridge front arch and dark contour remain more prominent than in reference; final user acceptance pending.",
+    "rejected_runtime_assets_removed": [
+      "bridge.png",
+      "roads_fields_overlay.png",
+      "dirt_road.png",
+      "grass.png",
+      "water.png",
+      "riverbank.png"
+    ]
+  },
+  "limits": [
+    "Reference style and bridge projection require user visual acceptance.",
+    "DecorationLayer and most buildings remain future work; no primary map replacement."
+  ]
+}

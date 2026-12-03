@@ -1,0 +1,17 @@
+{
+  "created_date": "2026-12-03",
+  "tool": "OpenAI built-in image_gen",
+  "model_identifier": null,
+  "purpose": "One exploratory 2D cartoon tower defense preview responding to the user's request for Kingdom Rush style and less detail.",
+  "output": "yongchang_east_cartoon_preview.png",
+  "reference_inputs": [
+    "../art_direction_20261129/yongchang_east_2d.png"
+  ],
+  "style_reference": "Kingdom Rush / Ironhide visual style requested by the user; no assets from that game were downloaded or composited.",
+  "prompt": "基于输入的永昌堡东门2D预览图，重新绘制一张“王国保卫战 / Kingdom Rush（Ironhide）风格”的2D卡通塔防游戏场景美术预览。用户明确反馈原图细节太多，本次最重要任务是极大幅度降低视觉噪声，真正重新设计形状，不能只是调色滤镜或把原图描一遍。单张横向16:9、全幅游戏场景，无UI无文字。\n\n保持本项目的明代浙南水乡身份与总体空间关系：左侧堡内水渠与小石桥，画面中部南北向灰石城墙，右侧凸出的矩形瓮城，瓮城南墙开外门、南侧小桥跨护城水道，瓮城西面经内门连入堡内；右下土路通向桥。不要把瓮城外门改到东墙。保留折线入堡路线，门洞敞开且清楚可见，主路上没有杂物。此图是美术方向预览，无需复刻原图所有建筑数量、道具和植物。\n\n画风关键：classic Kingdom Rush hand-drawn cartoon tower defense map, bold dark warm outlines around major silhouettes, chunky appealing shapes, confident clean strokes, large flat color regions, simple two-tone cel shading, playful slightly exaggerated proportions, compact readable sprites. This is clearly 2D illustration, NOT 3D render, NOT realistic painting, NOT a fantasy concept-art poster. Keep the ground grid north-up and orthogonal rather than a rotated diamond map. A fixed high three-quarter overhead game view shows small front faces on buildings as painted 2D art.\n\n把原图至少80%的纹理与小装饰删除。石城墙用大块灰蓝面、少量大石块的简略线条、宽大垛口，不画密密麻麻砖缝；青灰瓦屋顶用单一大色块、宽屋脊和3至5条示意线，不画成百上千瓦片。房屋缩减到堡内四座、堡外两座，白墙深木梁但不刻画窗棂细节。树只有少数圆润/团块树冠，用二至三块颜色，无逐片叶子、枝干杂线。草地是平整明亮草绿色，最多少数草簇和石头点缀，没有满地草丝、污渍、苔藓、裂纹、纸纹或颗粒。稻田画成几块简单金黄绿色条带，绝不画每根稻穗。水面用清爽蓝绿色大色块、平整浅岸边与几条波纹，不画复杂反光。道路宽而干净，院内铺石只画少量大分块，保留大量清晰空地。去掉原图的堆箱、桶、晾架、帐篷、各类零碎道具。\n\n角色改成王国保卫战式醒目的大头小身卡通精灵，约两到三头身、短粗四肢、粗轮廓、明确色块；比原图人物相对放大约1.5至2倍。城门内一名靛蓝义军指挥者与两名友军；外桥三名戴斗笠的乡民挑担进堡；右侧远路三名暗红敌兵。守军蓝、乡民米黄、敌军暗红，缩小图也能区分。不得出现现代盔甲、日式天守阁、欧洲尖塔或魔法兵种。墙上两位弓手、堡内一座形体简单的木箭塔与一根红旗信号杆即可。统一左上明亮暖日光、短而柔和的投影，不用黄昏滤镜、不用浓重泛黄、不用景深、不用雾气、不用电影灯光。画面整体有Kingdom Rush的清楚、俏皮、明亮和少而精的图形感，同时仍然一眼识别为中国水乡城防。不要游戏logo、任何文字、水印、HUD、发光传警连线、素材板或多格比较图。",
+  "post_processing": "None. Generated output copied unchanged.",
+  "adoption_status": "Preview only; user has not selected this specific style as the final production baseline.",
+  "runtime_integration": false,
+  "layout_limitations": "The western inner gate is drawn front-facing rather than rigorously showing its westward passage. Gate and bridge sizes are illustrative and must follow the actual game map during implementation.",
+  "review": "Codex visually checked lower texture density, 2D presentation, water-town identity, southern outer gate and bridge."
+}
