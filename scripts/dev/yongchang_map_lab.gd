@@ -4,27 +4,22 @@ extends Node2D
 const SESSION_PANEL_SCENE = preload("res://scenes/dev/session_debug_panel.tscn")
 const REFERENCE_MAP_PATH := "res://scenes/levels/yongchang_graybox.tscn"
 const COMPACT_MAP_PATH := "res://scenes/levels/yongchang_compact_graybox.tscn"
+const DEFAULT_WAVE_PROFILE_PATH := "res://data/waves/default_wave_profile.json"
 const FOLLOWER_SCENE = preload("res://scenes/actors/follower.tscn")
-const MUSTER_POINT := Vector2(896,944)
+const MUSTER_POINT := Vector2(896, 944)
 const SELECTION_DRAG_THRESHOLD: float = 6.0
+const BUILD_ACTIONS: Array[String] = ["arrow", "signal", "cancel", "network", "tiger",
+	"debug", "barricade", "demolish", "barracks"]
 
 const INK := Color("e1e6dc")
 const MUTED := Color("a7b2ab")
 const PANEL := Color("27332f")
 const ACCENT := Color("dbc796")
 
-@onready var level: YongchangGraybox = $Level
-@onready var player: CharacterBody2D = $Player
-@onready var camera: Camera2D = $MapCamera
-@onready var overlay: Control = $Interface/MapOverlay
-@onready var session: GameSession = $GameSession
-@onready var world_tint: CanvasModulate = $WorldTint
-@onready var east_art: Node2D = $Level/EastArt
-@onready var refuge_core: RefugeCore = $Level/RefugeCore
-
+var developer_tools_enabled: bool = OS.has_feature("editor")
 var ui_hidden: bool = false
 var show_routes: bool = false
-var show_inference: bool = true
+var show_inference: bool = false
 var show_grid: bool = false
 var show_fields: bool = false
 var preview_night: int = 1
@@ -61,11 +56,16 @@ var build_kind: String = ""
 var combat_label: Label
 var combat_hint: Label
 var build_buttons: Array[Button] = []
+var _build_controls: Dictionary = {}
 var network_button: Button
 var gate_manager: GateManager
 var scout_intel: ScoutIntel
 var developer_route_preview: bool = false
 var combat_debug_panel: CombatDebugPanel
+var wave_editor_panel: WaveEditorPanel
+var _wave_editor_owns_pause: bool = false
+var _wave_editor_previous_pause: bool = false
+var _wave_editor_restore_debug: bool = false
 var evacuation_manager: EvacuationManager
 var evacuation_label: Label
 var evacuation_villages_label: Label
@@ -79,7 +79,8 @@ var order_status: Label
 var garrison_button: Button
 var _last_drowned_count: int = 0
 var _compact_player_position := Vector2.ZERO
-var tutorial_panel: PanelContainer
+var pause_panel: PauseMenu
+var _returning_to_menu: bool = false
 var end_panel: ColorRect
 var end_card: PanelContainer
 var end_title: Label
@@ -89,9 +90,13 @@ var ally_recovery: AllyRecoveryManager
 var ally_spacing: AllySpacingManager
 var lumber_label: Label
 var selection_drag_active: bool:
-	get: return _selection_pressed and _selection_dragged
+	get:
+		return _selection_pressed and _selection_dragged
 var selection_rect: Rect2:
-	get: return Rect2(_selection_start, _selection_end - _selection_start).abs() if selection_drag_active else Rect2()
+	get:
+		if not selection_drag_active:
+			return Rect2()
+		return Rect2(_selection_start, _selection_end - _selection_start).abs()
 var _selection_pressed: bool = false
 var _selection_dragged: bool = false
 var _selection_start := Vector2.ZERO
@@ -99,6 +104,21 @@ var _selection_end := Vector2.ZERO
 var _selection_additive: bool = false
 var _selection_box: Panel
 var _selection_feedback: Control
+var battle_hud: BattleHud
+var defense_command: DefenseCommand
+var day_night_lighting: DayNightLighting
+var dawn_recovery: DawnRecovery
+var selected_structure: Node2D
+var focus_order_pending: bool = false
+
+@onready var level: YongchangGraybox = $Level
+@onready var player: PlayerController = $Player
+@onready var camera: Camera2D = $MapCamera
+@onready var overlay: Control = $Interface/MapOverlay
+@onready var session: GameSession = $GameSession
+@onready var world_tint: CanvasModulate = $WorldTint
+@onready var east_art: Node2D = $Level/EastArt
+@onready var refuge_core: RefugeCore = $Level/RefugeCore
 
 
 func _ready() -> void:
@@ -114,19 +134,30 @@ func _ready() -> void:
 	refuge_core.health_changed.connect(_on_refuge_health_changed)
 	refuge_core.destroyed.connect(session.report_core_destroyed)
 	_sync_layout_controls()
-	session_panel.bind_session(session)
-	session_panel.restart_requested.connect(_on_restart_requested)
+	if developer_tools_enabled:
+		session_panel.bind_session(session)
+		session_panel.restart_requested.connect(_on_restart_requested)
 	session.phase_changed.connect(_on_session_phase_changed)
 	_on_session_phase_changed(session.phase, session.day)
 	get_viewport().size_changed.connect(_on_resize)
 	set_view(0)
 	_setup_combat()
 	_build_run_panels()
+	_setup_pause_menu()
 	evacuation_manager.counters_changed.connect(_on_outcome_counts_changed)
 	_setup_ally_spacing()
 	_setup_rule_closeout()
 	_setup_selection_box()
-	get_window().focus_exited.connect(_cancel_unit_selection)
+	if developer_tools_enabled:
+		_setup_wave_editor()
+	_setup_defense_commands()
+	_setup_day_night_lighting()
+	battle_hud = BattleHud.new()
+	battle_hud.name = "BattleHud"
+	$Interface/ReviewUI.add_child(battle_hud)
+	battle_hud.bind(self)
+	set_view(0)
+	get_window().focus_exited.connect(_cancel_map_pointer)
 
 
 ## The playable marker moves at runtime; authored map data is left intact.
@@ -137,6 +168,61 @@ func _prepare_runtime_spawn(map: YongchangGraybox) -> void:
 	marker.global_position = map.to_global(MUSTER_POINT)
 	marker.set_meta("label", "瓮城前集结点")
 	marker.set_meta("detail", "玩家初生与将士休整归队位置；入口受阻时在附近合法干地等待归队。")
+
+
+func _setup_day_night_lighting() -> void:
+	day_night_lighting = DayNightLighting.new()
+	day_night_lighting.name = "DayNightLighting"
+	day_night_lighting.z_index = 16
+	add_child(day_night_lighting)
+	day_night_lighting.bind(session, world_tint, level, build_manager, refuge_core,
+		camera, map_rect)
+
+
+func _setup_defense_commands() -> void:
+	defense_command = DefenseCommand.new()
+	defense_command.name = "DefenseCommand"
+	add_child(defense_command)
+	defense_command.bind(session, level, refuge_core, build_manager, wave)
+	defense_command.state_changed.connect(_on_defense_command_changed)
+
+
+func _on_defense_command_changed() -> void:
+	if is_instance_valid(battle_hud):
+		battle_hud.refresh()
+	if is_instance_valid(_selection_feedback):
+		_selection_feedback.queue_redraw()
+
+
+func select_refuge() -> void:
+	if not _orders_enabled():
+		return
+	_select_build("")
+	selected_structure = refuge_core
+	selected_followers.clear()
+	_refresh_follower_orders()
+	_on_defense_command_changed()
+
+
+func upgrade_selected_structure() -> bool:
+	var accepted := false
+	if selected_structure is PlatformBattery:
+		accepted = defense_command.try_upgrade_platform(selected_structure)
+	elif selected_structure == refuge_core:
+		accepted = defense_command.try_upgrade_refuge()
+	combat_hint.text = "升级完成。" if accepted else "无法升级：需白天、足够工料且尚未达到最高级。"
+	_on_defense_command_changed()
+	return accepted
+
+
+func prepare_focus_order() -> void:
+	if not defense_command.can_prepare_focus():
+		return
+	_select_build("")
+	selected_structure = refuge_core
+	focus_order_pending = true
+	combat_hint.text = "点选集火区域：各单位优先攻击射程内的标记敌军。右键 / Esc 取消。"
+	_on_defense_command_changed()
 
 
 func _setup_rule_closeout() -> void:
@@ -153,6 +239,10 @@ func _setup_rule_closeout() -> void:
 	ally_recovery.bind(session, level, gate_manager, build_manager,
 		player as PlayerController, followers, level.to_global(MUSTER_POINT))
 	ally_recovery.actor_recovered.connect(_on_actor_recovered)
+	dawn_recovery = DawnRecovery.new()
+	dawn_recovery.name = "DawnRecovery"
+	add_child(dawn_recovery)
+	dawn_recovery.bind(session, build_manager, gate_manager, refuge_core, player, followers)
 	_refresh_combat_status()
 
 
@@ -171,14 +261,14 @@ func _setup_ally_spacing() -> void:
 
 func _on_session_phase_changed(phase: int, day: int) -> void:
 	_cancel_unit_selection()
-	match phase:
-		GameSession.Phase.NIGHT: world_tint.color = Color(0.72, 0.78, 0.92)
-		GameSession.Phase.DAWN: world_tint.color = Color(1.0, 0.95, 0.88)
-		_: world_tint.color = Color.WHITE
+	focus_order_pending = false
 	if phase == GameSession.Phase.FINISHED and is_instance_valid(end_panel):
 		_show_end_screen()
-	night_preview.set_item_text(0, "跟随回合 · 第 %d 夜" % day)
-	_on_preview_night_selected(night_preview.selected)
+	if developer_tools_enabled:
+		night_preview.set_item_text(0, "跟随回合 · 第 %d 夜" % day)
+		_on_preview_night_selected(night_preview.selected)
+	else:
+		_on_preview_night_selected(0)
 
 
 func _on_preview_night_selected(index: int) -> void:
@@ -188,6 +278,8 @@ func _on_preview_night_selected(index: int) -> void:
 
 
 func set_developer_route_preview(enabled: bool) -> void:
+	if not developer_tools_enabled:
+		return
 	developer_route_preview = enabled
 	if is_instance_valid(combat_debug_panel):
 		combat_debug_panel.route_preview_check.set_pressed_no_signal(enabled)
@@ -199,26 +291,127 @@ func set_developer_route_preview(enabled: bool) -> void:
 	overlay.queue_redraw()
 
 
-## Ordinary daytime route visibility is earned by connected forward outposts.
+## Ordinary daytime route visibility is earned by connected exterior signal towers.
 func can_display_route(path: Path2D) -> bool:
-	if developer_route_preview:
-		return preview_night in path.get_meta("nights", [])
 	var kind: String = path.get_meta("kind", "")
 	if kind == "enemy":
 		if not bool(path.get_meta("spawn_enabled", true)):
 			return false
+		var night := preview_night if developer_route_preview else session.day
+		var route_active: bool = night in path.get_meta("nights", [])
+		if is_instance_valid(wave):
+			route_active = str(path.name) in wave.get_night_route_ids(night)
+		if not route_active:
+			return false
+		if developer_route_preview:
+			return true
 		if session.phase == GameSession.Phase.PREPARATION:
 			return is_instance_valid(scout_intel) and scout_intel.can_preview_route(str(path.name))
-		return session.day in path.get_meta("nights", [])
+		return true
+	if developer_route_preview:
+		return preview_night in path.get_meta("nights", [])
 	return kind in ["villager", "refuge"] and session.day in path.get_meta("nights", [])
 
 
 func _on_restart_requested() -> void:
+	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+
+func _setup_pause_menu() -> void:
+	pause_panel = PauseMenu.new()
+	pause_panel.name = "PauseMenu"
+	add_child(pause_panel)
+	pause_panel.resume_requested.connect(set_pause_menu_visible.bind(false))
+	pause_panel.menu_requested.connect(return_to_main_menu)
+
+
+func set_pause_menu_visible(show_menu: bool) -> void:
+	if not is_instance_valid(pause_panel):
+		return
+	if show_menu and session.phase == GameSession.Phase.FINISHED:
+		return
+	_cancel_unit_selection()
+	is_dragging = false
+	pause_panel.visible = show_menu
+	get_tree().paused = show_menu
+	if show_menu:
+		pause_panel.focus_resume()
+	else:
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus != null:
+			focus.release_focus()
+
+
+func return_to_main_menu() -> void:
+	if _returning_to_menu:
+		return
+	_returning_to_menu = true
+	if is_instance_valid(wave_editor_panel):
+		wave_editor_panel.close_editor()
+	set_pause_menu_visible(false)
+	var error := get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+	if error != OK:
+		_returning_to_menu = false
+		combat_hint.text = "主界面暂时无法加载，请继续游戏后重试。"
+
+
+func _exit_tree() -> void:
+	if _wave_editor_owns_pause:
+		get_tree().paused = _wave_editor_previous_pause
+	if is_instance_valid(pause_panel) and pause_panel.visible:
+		get_tree().paused = false
+
+
+func _setup_wave_editor() -> void:
+	wave_editor_panel = WaveEditorPanel.new()
+	wave_editor_panel.name = "WaveEditorPanel"
+	$Interface/ReviewUI.add_child(wave_editor_panel)
+	wave_editor_panel.bind(session, wave)
+	wave_editor_panel.visibility_changed.connect(_on_wave_editor_visibility_changed)
+	combat_debug_panel.wave_editor_requested.connect(open_wave_editor)
+
+
+func open_wave_editor() -> void:
+	if not is_instance_valid(wave_editor_panel) or session.phase == GameSession.Phase.FINISHED:
+		return
+	if wave_editor_panel.is_visible_in_tree():
+		return
+	if ui_hidden:
+		set_ui_hidden(false)
+	_cancel_map_pointer()
+	_wave_editor_restore_debug = combat_debug_panel.visible
+	combat_debug_panel.hide()
+	wave_editor_panel.open_editor()
+
+
+func _on_wave_editor_visibility_changed() -> void:
+	if not is_instance_valid(wave_editor_panel):
+		return
+	if wave_editor_panel.is_visible_in_tree():
+		_cancel_map_pointer()
+		if not _wave_editor_owns_pause:
+			_wave_editor_previous_pause = get_tree().paused
+			_wave_editor_owns_pause = true
+			get_tree().paused = true
+	elif _wave_editor_owns_pause:
+		_wave_editor_owns_pause = false
+		get_tree().paused = _wave_editor_previous_pause
+		if _wave_editor_restore_debug and not ui_hidden \
+				and session.phase != GameSession.Phase.FINISHED:
+			combat_debug_panel.show()
+		_wave_editor_restore_debug = false
+
+
+func _on_wave_schedule_changed() -> void:
+	_refresh_combat_status()
+	overlay.queue_redraw()
 
 
 func _on_reference_toggled(enabled: bool) -> void:
 	_cancel_unit_selection()
+	selected_structure = null
+	focus_order_pending = false
 	if is_instance_valid(wave):
 		if enabled:
 			_compact_player_position = player.global_position
@@ -226,6 +419,9 @@ func _on_reference_toggled(enabled: bool) -> void:
 	var path := REFERENCE_MAP_PATH if enabled else COMPACT_MAP_PATH
 	var packed := load(path) as PackedScene
 	var replacement := packed.instantiate() as YongchangGraybox
+	# Keep authored placement when switching inspection geometry, so cached global
+	# actor, building and work-route positions still refer to the same battlefield.
+	replacement.transform = level.transform
 	var index := level.get_index()
 	# Reviewing another layout must not heal or replace this run's core state.
 	if refuge_core.get_parent() == level:
@@ -258,6 +454,10 @@ func _on_reference_toggled(enabled: bool) -> void:
 		build_manager.level = level
 		wave.set_level(level)
 		scout_intel.set_level(level)
+		if is_instance_valid(defense_command):
+			defense_command.set_level(level)
+		if is_instance_valid(day_night_lighting):
+			day_night_lighting.set_level(level)
 		if is_instance_valid(evacuation_manager):
 			evacuation_manager.set_level(level)
 		if is_instance_valid(lumber_manager):
@@ -278,7 +478,7 @@ func _sync_layout_controls() -> void:
 	art_check.disabled = compact
 	art_check.button_pressed = not compact
 	east_art.visible = not compact
-	title_label.text = "永昌堡\n玩法灰盒" if compact else "永昌堡\n原比例参考"
+	title_label.text = "永昌堡\n烽火战场" if compact else "永昌堡\n原比例参考"
 	metrics_label.text = "24 × 40 格堡城 · 8 × 10 格瓮城\n四村各 3 人 · 接应目标 8 人\n120 × 84 格外图 · 12 敌台" if compact else "757 × 449 m · 12 敌台\n4 城门 / 4 水门 / 2 出耕小门"
 	disclaimer_label.text = "四村与地形为玩法推演\n四村各 3 人 · 夜间近村口接应" if compact else "原比例参考 · 可对照东门材质\n门河位置示意，海岸线未定"
 	refuge_view_button.disabled = not compact
@@ -289,8 +489,10 @@ func _sync_layout_controls() -> void:
 	for button in east_view_buttons:
 		button.disabled = not compact
 	fields_check.disabled = not compact
-	fields_check.tooltip_text = "固定驻军当前有效射界；R+F 同时开启可查看不出兵的侧射测试路线。"
-	art_check.tooltip_text = "原比例参考模式可查看已有材质；紧凑布局暂用灰盒，不伸缩原美术。"
+	fields_check.tooltip_text = "查看固定驻军当前有效射界。"
+	if developer_tools_enabled:
+		fields_check.tooltip_text += "开发路线预演中同时开启 R 和 F 可查看侧射测试路线。"
+	art_check.tooltip_text = "原比例参考模式可用 T 对照东门材质。紧凑战场默认显示手绘美术。"
 
 
 func _on_refuge_health_changed(_current: int, _maximum: int) -> void:
@@ -308,11 +510,14 @@ func map_rect() -> Rect2:
 	if ui_hidden:
 		return get_viewport_rect()
 	var size := get_viewport_rect().size
-	return Rect2(292, 92, maxf(size.x - 316, 320), maxf(size.y - 350, 240))
+	var height := battle_hud.hud_height() if is_instance_valid(battle_hud) \
+		else (240.0 if size.x < 1100.0 else 220.0)
+	return Rect2(Vector2.ZERO, Vector2(size.x, maxf(1.0, size.y - height)))
 
 
 func set_view(index: int) -> void:
 	_cancel_unit_selection()
+	is_dragging = false
 	index = clampi(index, 0, 7 if level.layout_kind == "compact" else 3)
 	current_view = index
 	follow_player = false
@@ -323,7 +528,7 @@ func set_view(index: int) -> void:
 		"两条内河贯穿南北  /  水闸阻挡陆上通行", "西高东低的区域假设  /  两处小门位置暂定"]
 	if level.layout_kind == "compact":
 		areas = level.get_meta("view_regions")
-		titles = ["永昌堡与四村灰盒", "东门 · 瓮城与两个近村", "北村 · 稻田与入堡田路", "南村 · 河埠与桥头接应", "宗祠避难院 · 最后防线",
+		titles = ["战场总览", "东门 · 瓮城与两个近村", "北村 · 稻田与入堡田路", "南村 · 河埠与桥头接应", "宗祠避难院 · 最后防线",
 			"东侧前沿 · 水网与田路", "南侧河口 · 木埠与沿岸路", "北缘 · 盐田与疏林"]
 		subtitles = ["四村各 3 人 / 东侧合计 6 人 / 村位与地形为玩法推演", "盐户近村 + 农渔近村 / 外桥与疏散共用道路",
 			"稻田 · 灌渠 · 草垛 / R 查看经北门入堡路线", "河埠 · 渔船 · 晾网 / R 查看过桥与南门入堡路线",
@@ -349,8 +554,28 @@ func set_view(index: int) -> void:
 
 
 func _center_on(point: Vector2) -> void:
+	camera.zoom = Vector2.ONE * maxf(camera.zoom.x,
+		MapCameraBounds.minimum_zoom(_camera_world_bounds(), map_rect()))
 	var screen_offset := map_rect().get_center() - get_viewport_rect().size * 0.5
-	camera.position = point - screen_offset / camera.zoom.x
+	camera.global_position = point - screen_offset / camera.zoom.x
+	_apply_camera_bounds()
+
+
+func _camera_world_bounds() -> Rect2:
+	var local_bounds := level.map_bounds
+	var first := level.to_global(local_bounds.position)
+	var last := level.to_global(local_bounds.end)
+	return Rect2(first, last - first).abs()
+
+
+## Constrain the visible map rectangle; bottom HUD space is deliberately excluded.
+func _apply_camera_bounds() -> void:
+	if not is_instance_valid(level) or not is_instance_valid(camera):
+		return
+	var result := MapCameraBounds.constrain(camera.global_position, camera.zoom.x,
+		get_viewport_rect().size, map_rect(), _camera_world_bounds())
+	camera.zoom = Vector2.ONE * float(result["zoom"])
+	camera.global_position = result["position"]
 	camera.force_update_scroll()
 
 
@@ -365,7 +590,9 @@ func _process(delta: float) -> void:
 		_cancel_unit_selection()
 		follow_player = false
 		camera.position += direction * 460 * delta / camera.zoom.x
-		camera.force_update_scroll()
+		_apply_camera_bounds()
+	# Also enforce after editor/runtime property changes or a pending resize.
+	_apply_camera_bounds()
 	inspection_timer += delta
 	if inspection_timer > 0.12:
 		inspection_timer = 0.0
@@ -409,21 +636,19 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	match event.physical_keycode:
+		KEY_F4:
+			if developer_tools_enabled:
+				open_wave_editor()
+				get_viewport().set_input_as_handled()
 		KEY_F1:
 			set_ui_hidden(not ui_hidden)
 			get_viewport().set_input_as_handled()
-		KEY_F3:
-			_toggle_tutorial()
-			get_viewport().set_input_as_handled()
-		KEY_ESCAPE:
-			if is_instance_valid(tutorial_panel) and tutorial_panel.is_visible_in_tree():
-				tutorial_panel.hide()
-				get_viewport().set_input_as_handled()
 
 
 ## Preserve the inspected world centre and zoom; hiding panels never pauses a run.
 func set_ui_hidden(hidden: bool) -> void:
 	_cancel_unit_selection()
+	is_dragging = false
 	if ui_hidden == hidden:
 		return
 	var centre := get_canvas_transform().affine_inverse() * map_rect().get_center()
@@ -432,6 +657,8 @@ func set_ui_hidden(hidden: bool) -> void:
 		focus.release_focus()
 	ui_hidden = hidden
 	$Interface.visible = not hidden
+	if is_instance_valid(battle_hud):
+		battle_hud.layout_hud()
 	_center_on(centre)
 	overlay.queue_redraw()
 
@@ -443,53 +670,82 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_F2:
-				_cancel_unit_selection()
 				if is_instance_valid(combat_debug_panel):
+					_cancel_unit_selection()
 					combat_debug_panel.toggle_visibility()
-			KEY_1: set_view(0)
-			KEY_2: set_view(1)
-			KEY_3: set_view(2)
-			KEY_4: set_view(3)
+			KEY_1:
+				set_view(0)
+			KEY_2:
+				set_view(1)
+			KEY_3:
+				set_view(2)
+			KEY_4:
+				set_view(3)
 			KEY_5:
-				if level.layout_kind == "compact": set_view(5)
+				if level.layout_kind == "compact":
+					set_view(5)
 			KEY_6:
-				if level.layout_kind == "compact": set_view(6)
+				if level.layout_kind == "compact":
+					set_view(6)
 			KEY_7:
-				if level.layout_kind == "compact": set_view(7)
+				if level.layout_kind == "compact":
+					set_view(7)
 			KEY_C:
-				if level.layout_kind == "compact": set_view(4)
-			KEY_R: route_check.button_pressed = not route_check.button_pressed
-			KEY_I: inference_check.button_pressed = not inference_check.button_pressed
-			KEY_G: grid_check.button_pressed = not grid_check.button_pressed
-			KEY_H: reference_check.button_pressed = not reference_check.button_pressed
+				if level.layout_kind == "compact":
+					set_view(4)
+			KEY_Z:
+				select_refuge()
+			KEY_R:
+				route_check.button_pressed = not route_check.button_pressed
+			KEY_I:
+				if developer_tools_enabled:
+					inference_check.button_pressed = not inference_check.button_pressed
+			KEY_G:
+				if developer_tools_enabled:
+					grid_check.button_pressed = not grid_check.button_pressed
+			KEY_H:
+				if developer_tools_enabled:
+					reference_check.button_pressed = not reference_check.button_pressed
 			KEY_F:
 				if not fields_check.disabled:
 					fields_check.button_pressed = not fields_check.button_pressed
 			KEY_T:
-				if not art_check.disabled:
+				if developer_tools_enabled and not art_check.disabled:
 					art_check.button_pressed = not art_check.button_pressed
 			KEY_SPACE:
 				_cancel_unit_selection()
 				follow_player = not follow_player
 				if follow_player:
 					camera.zoom = Vector2.ONE * 1.0
+					_center_on(player.global_position)
 			KEY_HOME:
-				if not player.is_dead:
-					player.global_position = level.get_marker("PlayerSpawn").global_position
-					for follower in followers:
-						if not follower.is_dead:
-							follower.reset_following()
-				set_view(1)
-			KEY_Q: _select_followers(-1)
-			KEY_V: _command_followers_follow()
-			KEY_B: _prepare_guard_order()
-			KEY_N: _prepare_escort_order()
+				if developer_tools_enabled:
+					if not player.is_dead:
+						player.global_position = level.get_marker("PlayerSpawn").global_position
+						for follower in followers:
+							if not follower.is_dead:
+								follower.reset_following()
+					set_view(1)
+			KEY_Q:
+				_select_followers(-1)
+			KEY_V:
+				_command_followers_follow()
+			KEY_B:
+				_prepare_guard_order()
+			KEY_N:
+				_prepare_escort_order()
 			KEY_ESCAPE:
-				if build_kind.is_empty() and not guard_order_pending and not escort_order_pending:
+				if not build_kind.is_empty() or guard_order_pending or escort_order_pending or focus_order_pending:
+					_select_build("")
+				elif is_instance_valid(selected_structure):
+					selected_structure = null
+					_on_defense_command_changed()
+				elif not selected_followers.is_empty():
 					selected_followers.clear()
 					_refresh_follower_orders()
-				guard_order_pending = false
-				_select_build("")
+				else:
+					set_pause_menu_visible(true)
+				get_viewport().set_input_as_handled()
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_MIDDLE:
 			is_dragging = event.pressed
@@ -502,14 +758,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera.zoom = Vector2.ONE * clampf(camera.zoom.x * multiplier, 0.09, 1.8)
 			camera.force_update_scroll()
 			camera.position += anchor - get_global_mouse_position()
-			camera.force_update_scroll()
+			_apply_camera_bounds()
 			follow_player = false
 		elif event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			if focus_order_pending:
+				if defense_command.try_issue_focus(world_position):
+					focus_order_pending = false
+					combat_hint.text = "集火指令已下达。"
+					_on_defense_command_changed()
+				return
 			selected_cell = level.world_to_cell(world_position)
 			if level.layout_kind == "compact" and is_instance_valid(build_manager):
 				if build_kind == "demolish":
-					combat_hint.text = "拒马已拆除 · 通路恢复，不返还工料。" if build_manager.try_remove(selected_cell) \
-						else "无法拆除：仅白天可拆我方拒马，请点击拒马所在格。"
+					var refund := build_manager.get_remove_refund(selected_cell)
+					combat_hint.text = "建筑已拆除 · 返还%d工料。" % refund if build_manager.try_remove(selected_cell) \
+						else "无法拆除：仅白天可拆玩家部署建筑，请点击建筑占位格。"
 				elif not build_kind.is_empty():
 					var placed := build_manager.try_place(selected_cell, build_kind)
 					if placed:
@@ -531,7 +794,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					else:
 						_begin_unit_selection(event.position, event.shift_pressed)
 		elif event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-			if not build_kind.is_empty() or guard_order_pending or escort_order_pending:
+			if not build_kind.is_empty() or guard_order_pending or escort_order_pending or focus_order_pending:
 				guard_order_pending = false
 				_select_build("")
 			elif player.get_global_transform_with_canvas().origin.distance_to(event.position) <= 18:
@@ -540,13 +803,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				_command_followers_guard(world_position)
 	if event is InputEventMouseMotion and is_dragging:
 		camera.position -= event.relative / camera.zoom.x
-		camera.force_update_scroll()
+		_apply_camera_bounds()
 		follow_player = false
 
 
 func _on_resize() -> void:
 	_cancel_unit_selection()
-	set_view(current_view)
+	if is_instance_valid(battle_hud):
+		battle_hud.layout_hud()
+	_apply_camera_bounds()
 	_layout_run_panels()
 
 
@@ -577,13 +842,26 @@ func _setup_selection_box() -> void:
 func _draw_selected_units() -> void:
 	if not _orders_enabled():
 		return
+	if is_instance_valid(selected_structure):
+		var point := selected_structure.global_position
+		if selected_structure == refuge_core:
+			point = level.cell_to_world(refuge_core.grid_cell)
+		var screen := get_canvas_transform() * point
+		_selection_feedback.draw_arc(screen, 24.0, 0, TAU, 48, ACCENT, 2.0)
+	if is_instance_valid(defense_command) and (focus_order_pending or defense_command.focus_active):
+		var point := get_global_mouse_position() if focus_order_pending else defense_command.focus_center
+		var screen := get_canvas_transform() * point
+		var radius := DefenseRules.FOCUS_RADIUS * camera.zoom.x
+		var color := Color("ecd298") if focus_order_pending else Color("ed936a")
+		_selection_feedback.draw_circle(screen, radius, Color(color, 0.10))
+		_selection_feedback.draw_arc(screen, radius, 0, TAU, 64, color, 2.0)
 	for index in selected_followers:
 		if not _is_selectable_follower(index):
 			continue
 		var transform := followers[index].get_global_transform_with_canvas()
 		if not _is_map_input_point(transform.origin):
 			continue
-		var radius := maxf(7.0, 14.0 * transform.get_scale().abs().x)
+		var radius := maxf(5.0, 9.0 * transform.get_scale().abs().x)
 		_selection_feedback.draw_arc(transform.origin, radius, 0, TAU, 32, Color("f1d486"), 1.8)
 		if selected_followers.size() == 1:
 			var caption := followers[index].get_order_status()
@@ -599,10 +877,14 @@ func _is_map_input_point(point: Vector2) -> bool:
 		return false
 	if ui_hidden:
 		return true
-	if (is_instance_valid(tutorial_panel) and tutorial_panel.is_visible_in_tree()) \
+	if (is_instance_valid(pause_panel) and pause_panel.visible) \
 			or (is_instance_valid(end_panel) and end_panel.is_visible_in_tree()):
 		return false
 	var panels: Array[Control] = [evacuation_panel, combat_debug_panel]
+	if is_instance_valid(wave_editor_panel):
+		panels.append(wave_editor_panel)
+	if is_instance_valid(battle_hud):
+		panels.append_array(battle_hud.get_input_blockers())
 	if is_instance_valid(detail_label):
 		panels.append(detail_label.get_parent() as Control)
 	for panel in panels:
@@ -651,6 +933,7 @@ func _finish_unit_selection(point: Vector2) -> void:
 	var additive := _selection_additive
 	_cancel_unit_selection()
 	if dragged:
+		selected_structure = null
 		if not additive:
 			selected_followers.clear()
 		for index in range(followers.size()):
@@ -663,7 +946,11 @@ func _finish_unit_selection(point: Vector2) -> void:
 		selected_followers.sort()
 		_refresh_follower_orders()
 	elif _is_map_input_point(point):
-		if not _select_follower_at(point, additive):
+		if _select_structure_at(point):
+			_refresh_follower_orders()
+			_on_defense_command_changed()
+		elif not _select_follower_at(point, additive):
+			selected_structure = null
 			player.attack_at(get_canvas_transform().affine_inverse() * point)
 
 
@@ -672,6 +959,29 @@ func _cancel_unit_selection() -> void:
 	_selection_dragged = false
 	if is_instance_valid(_selection_box):
 		_selection_box.hide()
+
+
+func _select_structure_at(screen_point: Vector2) -> bool:
+	var world_point := get_canvas_transform().affine_inverse() * screen_point
+	var target: Node2D
+	for battery in build_manager.get_platform_batteries():
+		if battery.global_position.distance_to(world_point) <= 30.0:
+			target = battery
+			break
+	if target == null:
+		var core_position := level.cell_to_world(refuge_core.grid_cell)
+		if core_position.distance_to(world_point) <= 42.0:
+			target = refuge_core
+	if target == null:
+		return false
+	selected_structure = null if selected_structure == target else target
+	selected_followers.clear()
+	return true
+
+
+func _cancel_map_pointer() -> void:
+	_cancel_unit_selection()
+	is_dragging = false
 
 
 func _is_selectable_follower(index: int) -> bool:
@@ -737,7 +1047,7 @@ func _update_inspection() -> void:
 		for building in build_manager.get_defenses():
 			var point := building.get_global_transform_with_canvas().origin
 			if point.distance_to(mouse) <= 22:
-				var label: String = {"signal":"信号塔", "outpost":"前沿哨站", "arrow":"箭塔"}[building.tower_kind]
+				var label: String = {"signal":"信号塔", "tiger":"虎蹲炮", "arrow":"箭塔"}[building.tower_kind]
 				if building is PlatformBattery:
 					label = building.display_name
 				var status := "传警畅通" if building.is_connected else "断联 · 仅近距防守"
@@ -745,13 +1055,16 @@ func _update_inspection() -> void:
 					status = "已接通 · 向外中继 8 格" if building.is_connected \
 						else "未接通 · 需距旗台或有效中继 8 格内"
 				detail_label.text = "%s · %s%s\n%s" % [label,
-					"占地1×1 · " if not building is PlatformBattery else "", status,
+					("占地1×2 · " if building.tower_kind == "tiger" else "占地1×1 · ") \
+						if not building is PlatformBattery else "", status,
 					"仅传警，不射击；箭塔和敌台是接收终端。" if building.network_role == "relay" \
 					else "当前射程 %.1f 格 · 每 %.2f 秒一箭" % [
 						building.effective_range / 32.0, building.effective_interval]]
-				if building.tower_kind == "outpost":
+				if building.tower_kind == "signal":
 					detail_label.text = "%s · %s\n%s" % [label, status,
-						scout_intel.get_outpost_status(building)]
+						scout_intel.get_relay_status(building)]
+				elif building.tower_kind == "tiger":
+					detail_label.text += "\n" + str(building.call("get_combat_status"))
 				break
 	if is_instance_valid(wave) and level.layout_kind == "compact" and build_kind.is_empty():
 		for enemy in wave.get_enemies():
@@ -779,9 +1092,12 @@ func describe_enemy(enemy: RouteEnemy) -> String:
 		else "红球短刀；黄弧蓄力，白弧挥刀。拉开或隔断可避开攻击。"
 	var combat_state: String = enemy.get_combat_status()
 	match str(enemy.get_meta("assault_entry_state", "")):
-		"disembarking": combat_state = "离舟上岸"
-		"climbing": combat_state = "沿梯攀城"
-		"dispersing": combat_state = "梯毁，散开交战"
+		"disembarking":
+			combat_state = "离舟上岸"
+		"climbing":
+			combat_state = "沿梯攀城"
+		"dispersing":
+			combat_state = "梯毁，散开交战"
 	if str(enemy.get("enemy_kind")) in ["archer", "matchlock_gunner"]:
 		return "%s · %s\n生命%d/%d · 射击%d伤 / 射程%d\n%s" % [
 			enemy.get("display_name"), combat_state, enemy.health, enemy.max_health,
@@ -794,8 +1110,8 @@ func describe_enemy(enemy: RouteEnemy) -> String:
 ## Explain the preview using the same currently reachable sources as the BFS.
 func placement_description(cell: Vector2i, kind: String) -> String:
 	if kind == "demolish":
-		return "拆除拒马 · 点击后移除，不返还工料。" if build_manager.can_remove(cell) \
-			else "拆除拒马 · 此格无法拆除\n仅白天可拆我方拒马。"
+		return "拆除建筑 · 点击返还%d工料\n实付费用60%%，向上取整；固定城防不可拆。" % build_manager.get_remove_refund(cell) \
+			if build_manager.can_remove(cell) else "拆除建筑 · 此格无法拆除\n仅白天可拆玩家部署的存活建筑。"
 	if kind == "barricade":
 		return "拒马木障 · 1×1，3 工料 / 48 耐久\n阻挡双方，不需传警；不要封死乡民接应路。" if build_manager.can_place(cell, kind) \
 			else "拒马木障 · 此格无法放置\n需白天空地或道路；门洞、桥水、预留位及占用处不可建。"
@@ -803,23 +1119,18 @@ func placement_description(cell: Vector2i, kind: String) -> String:
 		return "兵营 · 3×3，8工料含1长牌＋2长枪\n九格均须合法、未占用；白天依次出兵，需留出口。" \
 			if build_manager.can_place(cell, kind) else \
 			"兵营 · 3×3无法放置\n需白天、8工料、九格合法且未占用，避开将士及通路。"
-	var label: String = {"signal":"信号塔1×1", "outpost":"前沿哨站1×1", "arrow":"箭塔1×1"}[kind]
+	var label: String = {"signal":"信号塔1×1", "tiger":"虎蹲炮1×2", "arrow":"箭塔1×1"}[kind]
 	if not build_manager.can_place(cell, kind):
+		if kind == "signal" and build_manager.is_in_city(level.cell_to_world(cell)):
+			return "城内默认传警\n信号塔只需部署在城外，向前延伸信号与侦察。"
 		return "%s · 此格无法放置\n需白天、合法空地、未占用且工料足够。" % label
-	var position := level.cell_to_world(cell)
-	var nearest := INF
-	for source in build_manager.get_source_positions():
-		nearest = minf(nearest, source.distance_to(position))
-	var limit := BuildManager.TERMINAL_RANGE if kind == "arrow" else BuildManager.RELAY_RANGE
-	if nearest <= limit:
-		return "%s · 放置后接通\n最近有效源 %.1f 格 / 上限 %.0f 格。%s" % [
-			label, nearest / 32.0, limit / 32.0,
-			"城外侦察 12 格。" if kind == "outpost" else \
-			("仅中继，不射击。" if kind == "signal" else "满射程 4 格。")]
-	var note := "最近有效源 %.1f 格，超过 %.0f 格。" % [nearest / 32.0, limit / 32.0]
-	if is_inf(nearest):
-		note = "主源已毁，没有有效信号。"
-	return "%s · 放置后断联\n%s 先从旗台逐段搭建中继。" % [label, note]
+	var position := build_manager.get_footprint_rect(cell, kind).get_center()
+	var role := "relay" if kind == "signal" else "terminal"
+	if build_manager.can_connect_at(position, role):
+		var note := "城外12格侦察，向外8格中继。" if kind == "signal" else \
+			("点火后扇形齐射，满射程5.5格。" if kind == "tiger" else "连通射程8格，优先弓手、鸟铳手等远程敌军。")
+		return "%s · 放置后接通\n%s" % [label, note]
+	return "%s · 放置后断联\n需城外有效信号塔6格内；信号塔可从城边向外8格接力。" % label
 
 
 func _build_interface() -> void:
@@ -838,15 +1149,11 @@ func _build_interface() -> void:
 	rail.offset_top = 74
 	rail.offset_right = 272
 	_label(ui, "Brand", "烽火相望  /  关卡研究", Vector2(24, 23), 20, INK)
-	_label(ui, "Version", "YONGCHANG / ESCORT ORDERS 0.20", Vector2(24, 52), 10, MUTED)
-	session_panel = SESSION_PANEL_SCENE.instantiate()
-	ui.add_child(session_panel)
-	session_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	session_panel.offset_left = 300
-	session_panel.offset_right = -24
-	session_panel.offset_top = 9
-	session_panel.offset_bottom = 65
-	title_label = _label(rail, "Title", "永昌堡\n玩法灰盒", Vector2(24, 22), 28, INK)
+	_label(ui, "Version", "YONGCHANG / MAIN MENU 0.21", Vector2(24, 52), 10, MUTED)
+	if developer_tools_enabled:
+		session_panel = SESSION_PANEL_SCENE.instantiate()
+		ui.add_child(session_panel)
+	title_label = _label(rail, "Title", "永昌堡\n烽火战场", Vector2(24, 22), 28, INK)
 	metrics_label = _label(rail, "Metrics", "", Vector2(24, 112), 13, MUTED)
 	_label(rail, "ViewsHeading", "查看区域", Vector2(24, 174), 12, ACCENT)
 	refuge_view_button = Button.new()
@@ -889,32 +1196,31 @@ func _build_interface() -> void:
 		rail.add_child(button)
 		east_view_buttons.append(button)
 	route_check = _checkbox(rail, "RoutesToggle", "敌情 / 疏散路线  [R]", Vector2(20, 366), false)
-	route_check.tooltip_text = "白天须由城外有效哨站探明进攻路线；F2 可显式开启开发预演。"
-	route_check.toggled.connect(func(value: bool): show_routes = value)
-	night_preview = OptionButton.new()
-	night_preview.name = "NightPreview"
-	night_preview.position = Vector2(32, 400)
-	night_preview.size = Vector2(210, 30)
-	night_preview.add_item("跟随回合 · 第 1 夜")
-	for text in ["第一夜 · 沿海侵扰", "第二夜 · 门外试探", "第三夜 · 东门主攻", "第四夜 · 双门与改道", "第五夜 · 多门分压"]:
-		night_preview.add_item("预演：" + text)
-	night_preview.selected = 0
-	night_preview.focus_mode = Control.FOCUS_NONE
-	night_preview.tooltip_text = "固定夜次需 F2 开启开发路线预演；普通模式按本夜哨站情报显示。"
-	night_preview.item_selected.connect(_on_preview_night_selected)
-	route_check.toggled.connect(func(value: bool): night_preview.disabled = not value or not developer_route_preview)
-	night_preview.disabled = true
-	rail.add_child(night_preview)
+	route_check.tooltip_text = "白天须由城外连通信号塔探明进攻路线。"
+	route_check.toggled.connect(_on_routes_toggled)
+	if developer_tools_enabled:
+		route_check.tooltip_text += "F2 可显式开启开发预演。"
+		night_preview = OptionButton.new()
+		night_preview.name = "NightPreview"
+		night_preview.add_item("跟随回合 · 第 1 夜")
+		for text in ["第一夜 · 沿海侵扰", "第二夜 · 门外试探", "第三夜 · 东门主攻", "第四夜 · 双门与改道", "第五夜 · 多门分压"]:
+			night_preview.add_item("预演：" + text)
+		night_preview.selected = 0
+		night_preview.focus_mode = Control.FOCUS_NONE
+		night_preview.tooltip_text = "固定夜次需 F2 开启开发路线预演；普通模式按本夜信号塔情报显示。"
+		night_preview.item_selected.connect(_on_preview_night_selected)
+		night_preview.disabled = true
+		rail.add_child(night_preview)
 	grid_check = _checkbox(rail, "GridToggle", "地形 / 禁建格  [G]", Vector2(20, 434), false)
-	grid_check.toggled.connect(func(value: bool): show_grid = value; level.set_mask_visible(value))
+	grid_check.toggled.connect(_on_grid_toggled)
 	fields_check = _checkbox(rail, "FieldsToggle", "侧射范围  [F]", Vector2(20, 470), false)
-	fields_check.toggled.connect(func(value: bool): show_fields = value)
+	fields_check.toggled.connect(_on_fields_toggled)
 	reference_check = _checkbox(rail, "ReferenceToggle", "原比例参考  [H]", Vector2(20, 506), false)
 	reference_check.toggled.connect(_on_reference_toggled)
-	inference_check = _checkbox(rail, "InferenceToggle", "地貌推演  [I]", Vector2(20, 578), true)
-	inference_check.toggled.connect(func(value: bool): show_inference = value)
+	inference_check = _checkbox(rail, "InferenceToggle", "地貌推演  [I]", Vector2(20, 578), false)
+	inference_check.toggled.connect(_on_inference_toggled)
 	art_check = _checkbox(rail, "ArtToggle", "参考图材质  [T]", Vector2(20, 542), false)
-	art_check.toggled.connect(func(value: bool): east_art.visible = value and level.layout_kind != "compact")
+	art_check.toggled.connect(_on_art_toggled)
 	disclaimer_label = _label(rail, "Disclaimer", "", Vector2(24, 608), 11, ACCENT)
 	view_label = _label(ui, "ViewTitle", view_title, Vector2(300, 92), 22, Color("293c34"))
 	var detail_panel := _panel(ui, "InspectionPanel", Rect2(940, 104, 312, 100), Color(0.16, 0.21, 0.18, 0.92))
@@ -943,7 +1249,7 @@ func _build_interface() -> void:
 	hide_ui.pressed.connect(set_ui_hidden.bind(true))
 	status_label = _label(footer, "MapStatus", "", Vector2(20, 8), 11, ACCENT)
 	_label(footer, "Controls", "WASD 巡查 · 空格跟随 · Home 归位 · 滚轮缩放 · 中键拖移 / 方向键平移 · F1 界面", Vector2(20, 29), 12, INK)
-	var guide := _dialog_button(footer, "TutorialToggle", "操作指南 [F3]", _toggle_tutorial)
+	var guide := _dialog_button(footer, "PauseToggle", "游戏菜单 [Esc]", set_pause_menu_visible.bind(true))
 	guide.custom_minimum_size.y = 24
 	guide.add_theme_font_size_override("font_size", 12)
 	guide.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -953,48 +1259,35 @@ func _build_interface() -> void:
 	guide.offset_bottom = 28
 
 
+func _on_routes_toggled(enabled: bool) -> void:
+	show_routes = enabled
+	if is_instance_valid(night_preview):
+		night_preview.disabled = not enabled or not developer_route_preview
+
+
+func _on_grid_toggled(enabled: bool) -> void:
+	show_grid = enabled
+	level.set_mask_visible(enabled)
+
+
+func _on_fields_toggled(enabled: bool) -> void:
+	show_fields = enabled
+
+
+func _on_inference_toggled(enabled: bool) -> void:
+	show_inference = enabled
+
+
+func _on_art_toggled(enabled: bool) -> void:
+	east_art.visible = enabled and level.layout_kind != "compact"
+
+
 ## Selectively adapted from zz's tutorial/outcome work; no sprite or map-art dependency.
 func _build_run_panels() -> void:
 	var ui := get_node("Interface/ReviewUI") as Control
-	tutorial_panel = _dialog_card(ui, "Tutorial")
-	var content := VBoxContainer.new()
-	content.name = "Content"
-	content.add_theme_constant_override("separation", 10)
-	tutorial_panel.add_child(content)
-	_dialog_text(content, "Title", "操作指南 · 烽火相望", 22, ACCENT)
-	_dialog_text(content, "Hint", "F3 / Esc 关闭 · F1 隐藏／恢复界面。查看指南时回合继续。", 12, MUTED)
-	var scroll := ScrollContainer.new()
-	scroll.name = "Sections"
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	content.add_child(scroll)
-	var sections := VBoxContainer.new()
-	sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sections.add_theme_constant_override("separation", 9)
-	scroll.add_child(sections)
-	var rules := session.rules
-	var instructions := [
-		["巡查与镜头", "WASD 移动；空格切换跟随；Home 归位。滚轮缩放，中键或方向键平移。1–4 查看四村，5–7 查看东侧前沿，C 查看宗祠，H 对照原比例。"],
-		["白天布防", "底部选择箭塔、信号塔、哨站或拒马，绿格左键放置，红格不可建。右键、Esc 或“取消”结束选择。拒马可堵道路，也会阻挡乡民；仅白天可拆除，不返还工料。"],
-		["传警与敌情", "旗台为主源，信号塔和哨站中继 8 格，箭塔与驻军接收 6 格。Tab 查看连接；断联射程减半、攻速降至 30%。白天 R 仅显示前沿哨站探明的敌情。"],
-		["选中单位", "左键拖框可选中多名随从和营兵，Shift拖框追加。点击未选单位可单选，Shift点击追加；再次点击已选单位将它移出选中组。Q全选，Esc清空选择。框选不会射击，空地短点击仍射击。"],
-		["单位指令", "先单选或框选随从／营兵，再点跟随[V]、驻防[B]或护送[N]。驻防和护送需再点可达地点，只改变选中者；右键地面仍可驻防。小范围站位自动分开，按钮和悬停显示当前状态。"],
-		["护送乡民", "护送单位先到指定接应点等候，夜间叫出附近乡民。本队至少3名乡民实际集结后，自动带往宗祠，照顾乡民速度；到床位才计收容。全批送达后回原接应点等下一批。改令、倒地或道路受阻会等待接手／清障，白天不叫出新的乡民。"],
-		["夜间守备", "顶部“开始夜晚”出兵，左键射击，随从和防御设施自动攻击。持刀者会追击，精锐可突进；紫色长枪手残血15%时会蓄势冲锋一次，横移可躲。敌军出兵结束且全部清除后进入黎明。"],
-		["舟载与携梯", "乘舟、携梯和展开准备时仅装备受伤。击沉舟船可消灭整组6人；击破梯具会使6人散开继续战斗。正常登岸或架梯完成后，各人独立受伤；调营兵拦截，留意瓮城内回防。"],
-		["敌方弓铳", "弓手连续远射；鸟铳手瞄准后单发重击，随后长时间装填。看到瞄准线可横移躲避，利用墙和障碍遮挡。当前用F2额外生成查看，正式夜次和载具乘员配比稍后统一调整。"],
-		["乡民接应", "白天乡民劳务，不撤离；夜间将士近村口 3 格叫人随队。领队失效或通路受阻会等候；城门安全时临时放行。乡民到宗祠床位才计收容，门内只是途中点。"],
-		["乡民伐木", "已到宗祠的乡民从次日白天开始，经西侧出耕小门和桥到后山伐木。出门后淡出，返程带木料回宗祠，每人每天一趟、额外%d工料。提前入夜会暂停，未交付不入账。" % rules.lumber_materials_per_worker],
-		["将士归队", "玩家和随从归零血后随机向左或右渐隐退场，休整%d秒，再从瓮城外门前满血归队。入口受阻时等待附近合法位置，H参考与终局冻结计时；原有营兵不会因此重复招募。" % int(rules.ally_recovery_seconds)],
-		["胜负与次日", "宗祠被毁立即失守。确认黎明结算进入次日并获得工料；完成第 %d 夜后，收容至少 %d / %d 人为完整胜利，不足则为守城完成。结算区分收容、损失与未收容。" % [rules.total_nights, rules.rescue_goal, rules.total_villagers]],
-		["开发查看", "F2 调参；G 禁建格，F 射界，I 地貌推演。F1 隐藏全部界面后可再按恢复。“重置整局”会清除本局状态；调参仅供开发验证。"],
-	]
-	for index in instructions.size():
-		_dialog_text(sections, "Heading%d" % index, instructions[index][0], 14, ACCENT)
-		_dialog_text(sections, "Body%d" % index, instructions[index][1], 13, INK)
-	_dialog_button(content, "TutorialClose", "返回巡查 [F3 / Esc]", tutorial_panel.hide)
 	end_panel = ColorRect.new()
 	end_panel.name = "EndScreen"
+	end_panel.z_index = 30
 	end_panel.color = Color(0.04, 0.07, 0.05, 0.65)
 	end_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(end_panel)
@@ -1007,6 +1300,7 @@ func _build_run_panels() -> void:
 	end_stats = _dialog_text(result, "EndStats", "", 15, INK)
 	end_stats.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_dialog_button(result, "EndRestart", "再开一局", _on_restart_requested)
+	_dialog_button(result, "EndMainMenu", "返回主界面", return_to_main_menu)
 	end_panel.hide()
 	_layout_run_panels()
 
@@ -1056,12 +1350,6 @@ func _dialog_button(parent: Control, node_name: String, text: String,
 
 func _layout_run_panels() -> void:
 	var viewport := get_viewport_rect().size
-	if is_instance_valid(tutorial_panel):
-		var half := Vector2(minf(640, viewport.x - 32), minf(580, viewport.y - 32)) * 0.5
-		tutorial_panel.offset_left = -half.x
-		tutorial_panel.offset_right = half.x
-		tutorial_panel.offset_top = -half.y
-		tutorial_panel.offset_bottom = half.y
 	if is_instance_valid(end_card):
 		var half := Vector2(minf(540, viewport.x - 32), minf(300, viewport.y - 32)) * 0.5
 		end_card.offset_left = -half.x
@@ -1070,24 +1358,13 @@ func _layout_run_panels() -> void:
 		end_card.offset_bottom = half.y
 
 
-func _toggle_tutorial() -> void:
-	_cancel_unit_selection()
-	if not is_instance_valid(tutorial_panel) or session.phase == GameSession.Phase.FINISHED:
-		return
-	var focus := get_viewport().gui_get_focus_owner()
-	if focus != null:
-		focus.release_focus()
-	if ui_hidden:
-		set_ui_hidden(false)
-		tutorial_panel.show()
-	else:
-		tutorial_panel.visible = not tutorial_panel.visible
-
-
 func _show_end_screen() -> void:
 	_cancel_unit_selection()
-	tutorial_panel.hide()
-	combat_debug_panel.hide()
+	if is_instance_valid(wave_editor_panel):
+		wave_editor_panel.close_editor()
+	set_pause_menu_visible(false)
+	if is_instance_valid(combat_debug_panel):
+		combat_debug_panel.hide()
 	guard_order_pending = false
 	escort_order_pending = false
 	_select_build("")
@@ -1130,6 +1407,9 @@ func _setup_combat() -> void:
 	wave.name = "WaveManager"
 	add_child(wave)
 	wave.bind(session, level, refuge_core, combat_world)
+	var profile: Variant = JSON.parse_string(FileAccess.get_file_as_string(DEFAULT_WAVE_PROFILE_PATH))
+	if not wave.apply_wave_profile(profile, true):
+		push_error("内置波次配置载入失败：%s" % wave.get_schedule_error())
 	build_manager = BuildManager.new()
 	build_manager.name = "BuildManager"
 	add_child(build_manager)
@@ -1145,6 +1425,8 @@ func _setup_combat() -> void:
 	scout_intel.name = "ScoutIntel"
 	add_child(scout_intel)
 	scout_intel.bind(session, level, build_manager)
+	scout_intel.bind_wave_provider(wave)
+	wave.schedule_changed.connect(_on_wave_schedule_changed)
 	player.bind_combat(wave, session)
 	for slot in range(2):
 		var follower := FOLLOWER_SCENE.instantiate() as Follower
@@ -1156,8 +1438,6 @@ func _setup_combat() -> void:
 		follower.bind(player, wave, session, slot)
 		follower.bind_navigation(level, gate_manager, build_manager)
 		followers.append(follower)
-	# Real waves own clear reports. Keep the legacy developer method for isolated checks.
-	session_panel.clear_button.hide()
 	var panel := _panel($Interface/ReviewUI, "CombatPanel", Rect2(), PANEL)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.offset_left = 292
@@ -1165,12 +1445,15 @@ func _setup_combat() -> void:
 	panel.offset_top = -246
 	panel.offset_bottom = -58
 	combat_label = _label(panel, "CombatStatus", "", Vector2(14, 8), 13, ACCENT)
-	var names := ["ArrowBuild", "SignalBuild", "CancelBuild", "NetworkView", "OutpostBuild", "DeveloperSettings",
+	var names := ["ArrowBuild", "SignalBuild", "CancelBuild", "NetworkView", "TigerBuild", "DeveloperSettings",
 		"BarricadeBuild", "BarricadeRemove", "BarracksBuild"]
-	var texts := ["箭塔1×1 · 5", "信号塔1×1 · 3", "取消 / 攻击", "查看传警 [Tab]", "哨站1×1 · 4", "开发调参 [F2]",
-		"拒马1×1 · 3", "拆除拒马", "兵营3×3 · 8"]
+	var texts := ["箭塔1×1 · 5", "信号塔1×1 · 3", "取消 / 攻击", "查看传警 [Tab]", "虎蹲炮1×2 · 8", "开发调参 [F2]",
+		"拒马1×1 · 3", "拆除建筑", "兵营3×3 · 8"]
 	var slots := [0, 1, 9, 5, 2, 6, 3, 8, 4]
 	for index in range(names.size()):
+		var action := BUILD_ACTIONS[index]
+		if action == "debug" and not developer_tools_enabled:
+			continue
 		var button := Button.new()
 		button.name = names[index]
 		button.text = texts[index]
@@ -1181,13 +1464,10 @@ func _setup_combat() -> void:
 		button.toggle_mode = index != 2
 		panel.add_child(button)
 		build_buttons.append(button)
-	build_buttons[0].pressed.connect(_select_build.bind("arrow"))
-	build_buttons[1].pressed.connect(_select_build.bind("signal"))
-	build_buttons[2].pressed.connect(_select_build.bind(""))
-	build_buttons[4].pressed.connect(_select_build.bind("outpost"))
-	build_buttons[6].pressed.connect(_select_build.bind("barricade"))
-	build_buttons[7].pressed.connect(_select_build.bind("demolish"))
-	build_buttons[8].pressed.connect(_select_build.bind("barracks"))
+		_build_controls[action] = button
+	for action in ["arrow", "signal", "tiger", "barricade", "demolish", "barracks"]:
+		get_build_control(action).pressed.connect(_select_build.bind(action))
+	get_build_control("cancel").pressed.connect(_select_build.bind(""))
 	garrison_button = Button.new()
 	garrison_button.name = "SelectGarrison"
 	garrison_button.text = "营兵 · 0人"
@@ -1198,7 +1478,17 @@ func _setup_combat() -> void:
 	panel.add_child(garrison_button)
 	garrison_button.pressed.connect(_select_garrison)
 	_setup_follower_orders(panel)
-	network_button = build_buttons[3]
+	network_button = get_build_control("network")
+	if developer_tools_enabled:
+		_setup_combat_debug_panel()
+	combat_hint = _label(panel, "CombatHint", "红球短刀普通兵；橙金双环长刀精锐；紫球长枪手残血15%冲锋一次，横移可躲。悬停查看状态。",
+		Vector2(14, 148), 12, INK)
+	session.phase_changed.connect(_on_combat_phase_changed)
+	_setup_evacuation()
+	_refresh_combat_status()
+
+
+func _setup_combat_debug_panel() -> void:
 	combat_debug_panel = CombatDebugPanel.new()
 	combat_debug_panel.name = "CombatDebugPanel"
 	$Interface/ReviewUI.add_child(combat_debug_panel)
@@ -1209,15 +1499,19 @@ func _setup_combat() -> void:
 	combat_debug_panel.offset_bottom = 696
 	combat_debug_panel.bind(session, wave, player as PlayerController)
 	combat_debug_panel.route_preview_toggled.connect(set_developer_route_preview)
-	build_buttons[5].pressed.connect(combat_debug_panel.toggle_visibility)
-	combat_debug_panel.visibility_changed.connect(func():
-		_cancel_unit_selection()
-		build_buttons[5].set_pressed_no_signal(combat_debug_panel.visible))
-	combat_hint = _label(panel, "CombatHint", "红球短刀普通兵；橙金双环长刀精锐；紫球长枪手残血15%冲锋一次，横移可躲。悬停查看状态。",
-		Vector2(14, 148), 12, INK)
-	session.phase_changed.connect(_on_combat_phase_changed)
-	_setup_evacuation()
-	_refresh_combat_status()
+	get_build_control("debug").pressed.connect(combat_debug_panel.toggle_visibility)
+	combat_debug_panel.visibility_changed.connect(_on_debug_panel_visibility_changed)
+
+
+## Read-only control lookup; unknown actions or an unbuilt interface return null.
+## The legacy ordered array remains available to existing integration checks.
+func get_build_control(action: String) -> Button:
+	return _build_controls.get(action) as Button
+
+
+func _on_debug_panel_visibility_changed() -> void:
+	_cancel_unit_selection()
+	get_build_control("debug").set_pressed_no_signal(combat_debug_panel.visible)
 
 
 func _setup_follower_orders(panel: Control) -> void:
@@ -1288,6 +1582,7 @@ func _on_soldier_spawned(soldier: Follower) -> void:
 
 
 func _select_followers(index: int) -> void:
+	selected_structure = null
 	if not _orders_enabled():
 		return
 	_cancel_unit_selection()
@@ -1352,26 +1647,27 @@ func _command_followers_follow() -> void:
 
 
 func _prepare_guard_order() -> void:
-	if not _orders_enabled():
-		return
-	_select_build("")
-	if selected_followers.is_empty():
-		combat_hint.text = "先单选或框选需要驻防的随从／营兵。"
-		return
-	guard_order_pending = true
-	combat_hint.text = "为选中者点选驻防位置；自动分开站位，到位后防守。右键 / Esc 取消。"
-	_refresh_follower_orders()
+	_prepare_position_order(false)
 
 
 func _prepare_escort_order() -> void:
+	_prepare_position_order(true)
+
+
+func _prepare_position_order(escort: bool) -> void:
 	if not _orders_enabled():
 		return
 	_select_build("")
 	if selected_followers.is_empty():
-		combat_hint.text = "先单选或框选需要护送的随从／营兵。"
+		var command_name := "护送" if escort else "驻防"
+		combat_hint.text = "先单选或框选需要%s的随从／营兵。" % command_name
 		return
-	escort_order_pending = true
-	combat_hint.text = "点选护送接应点：每名将士集结本队3名乡民后送往宗祠，再返回等候。右键 / Esc 取消。"
+	if escort:
+		escort_order_pending = true
+		combat_hint.text = "点选护送接应点：每名将士集结本队3名乡民后送往宗祠，再返回等候。右键 / Esc 取消。"
+	else:
+		guard_order_pending = true
+		combat_hint.text = "为选中者点选驻防位置；自动分开站位，到位后防守。右键 / Esc 取消。"
 	_refresh_follower_orders()
 
 
@@ -1494,7 +1790,8 @@ func _setup_evacuation() -> void:
 		Vector2(14, 182), 11, ACCENT)
 	evacuation_hint.size = Vector2(278, 34)
 	lumber_label = _label(evacuation_panel, "LumberStatus", "", Vector2(14,216), 11, ACCENT)
-	ui.move_child(combat_debug_panel, ui.get_child_count() - 1)
+	if is_instance_valid(combat_debug_panel):
+		ui.move_child(combat_debug_panel, ui.get_child_count() - 1)
 	evacuation_manager = EvacuationManager.new()
 	evacuation_manager.name = "EvacuationManager"
 	add_child(evacuation_manager)
@@ -1529,7 +1826,7 @@ func _refresh_evacuation_status() -> void:
 		lines.append("%s · 收容 %d/%d · %s" % [short_names.get(village.id, village.id),
 			village.rescued, village.total, status])
 	evacuation_villages_label.text = "\n".join(lines)
-	evacuation_panel.visible = level.layout_kind == "compact"
+	evacuation_panel.visible = level.layout_kind == "compact" and not is_instance_valid(battle_hud)
 	if is_instance_valid(lumber_manager) and lumber_label != null:
 		var work := lumber_manager.get_counts()
 		lumber_label.text = "外出%d · 山中%d · 回程%d · 今日+%d工料" % [
@@ -1542,21 +1839,21 @@ func _refresh_evacuation_status() -> void:
 		evacuation_hint.text = "夜间将士近村口 3 格叫出乡民并带队。\n带到宗祠收容；倒地领队可由其他将士接手。"
 	else:
 		evacuation_hint.text = "白天乡民在村内劳作，不能接应。\n夜间将士近村口 3 格带往宗祠。"
+	if is_instance_valid(battle_hud):
+		battle_hud.refresh()
 
 
 func _select_build(kind: String) -> void:
 	_cancel_unit_selection()
+	selected_structure = null
+	focus_order_pending = false
 	build_kind = kind
 	guard_order_pending = false
 	escort_order_pending = false
 	if build_buttons.is_empty():
 		return
-	build_buttons[0].set_pressed_no_signal(kind == "arrow")
-	build_buttons[1].set_pressed_no_signal(kind == "signal")
-	build_buttons[4].set_pressed_no_signal(kind == "outpost")
-	build_buttons[6].set_pressed_no_signal(kind == "barricade")
-	build_buttons[7].set_pressed_no_signal(kind == "demolish")
-	build_buttons[8].set_pressed_no_signal(kind == "barracks")
+	for action in ["arrow", "signal", "tiger", "barricade", "demolish", "barracks"]:
+		get_build_control(action).set_pressed_no_signal(kind == action)
 	if kind.is_empty():
 		combat_hint.text = "左拖框选 / Shift追加 · 再点取消 · V跟随 / B驻防 / N护送 · 空地短点射击"
 	elif kind == "barracks":
@@ -1564,21 +1861,36 @@ func _select_build(kind: String) -> void:
 	elif kind == "barricade":
 		combat_hint.text = "拒马：3 工料 / 48 耐久，堵路但不攻击、不传警。也挡我方，白天可拆除。右键取消。"
 	elif kind == "demolish":
-		combat_hint.text = "点击我方拒马所在格拆除，不返还工料。仅白天可用，右键取消。"
+		combat_hint.text = "点击玩家部署建筑拆除，返还实付工料60%向上取整。仅白天可用，右键取消。"
 	else:
 		network_button.set_pressed_no_signal(true)
-		combat_hint.text = "信号塔：8 格接力；箭塔 / 敌台：距有效源 6 格内恢复满射程与攻速。右键取消。"
-		if kind == "outpost":
-			combat_hint.text = "前沿哨站：放在城外、接通传警，侦察 12 格内的本夜城外进攻线。右键取消。"
+		match kind:
+			"arrow":
+				combat_hint.text = "箭塔：5工料，占地1×1；连通射程8格，失联4格，优先远程敌军。右键取消。"
+			"signal":
+				combat_hint.text = "信号塔：3工料，占地1×1，仅城外建造；8格中继、6格终端、12格白天侦察。"
+			"tiger":
+				combat_hint.text = "虎蹲炮：8工料，占地1×2；短程扇形散射，点火后齐射，装填较慢。"
+	if is_instance_valid(battle_hud):
+		battle_hud.refresh()
 
 
 func _on_combat_phase_changed(_phase: int, _day: int) -> void:
+	var inspected := selected_structure
 	_select_build("")
+	if _phase != GameSession.Phase.FINISHED and is_instance_valid(inspected):
+		selected_structure = inspected
 	_refresh_combat_status()
 
 
 func _set_combat_enabled(enabled: bool) -> void:
 	wave.set_simulation_enabled(enabled)
+	if is_instance_valid(day_night_lighting):
+		day_night_lighting.set_simulation_enabled(enabled)
+	if is_instance_valid(dawn_recovery):
+		dawn_recovery.set_simulation_enabled(enabled)
+	if is_instance_valid(defense_command):
+		defense_command.set_simulation_enabled(enabled)
 	for building in build_manager.get_buildings():
 		if building.tower_kind == "barracks":
 			building.call("set_level", level)
@@ -1621,9 +1933,15 @@ func _refresh_combat_status() -> void:
 		enemies_note += " / 弓%d 铳%d" % [wave.archer_living_count, wave.matchlock_living_count]
 	if session.phase == GameSession.Phase.PREPARATION:
 		var composition := wave.get_night_enemy_composition(session.day)
-		enemies_note = "本夜 %d 普通 + %d 精锐" % [composition.ordinary, composition.elite]
-		if composition.spearman > 0:
-			enemies_note += " + %d 长枪" % composition.spearman
+		var parts := PackedStringArray()
+		for kind in [["ordinary", "普通"], ["elite", "精锐"], ["spearman", "长枪"],
+				["archer", "弓手"], ["matchlock_gunner", "鸟铳"]]:
+			var count: int = composition.get(kind[0], 0)
+			if count > 0:
+				parts.append("%d%s" % [count, kind[1]])
+		enemies_note = "本夜%d人" % composition.total
+		if not parts.is_empty():
+			enemies_note += " · " + " / ".join(parts)
 		if composition.get("boat_groups", 0) + composition.get("ladder_groups", 0) > 0:
 			enemies_note = "本夜%d人 · 舟载%d组 / 携梯%d组" % [
 				composition.total, composition.boat_groups, composition.ladder_groups]
@@ -1641,17 +1959,20 @@ func _refresh_combat_status() -> void:
 			if is_instance_valid(ally_recovery) else "玩家已退出战斗。"
 	_refresh_evacuation_status()
 	_refresh_follower_orders()
-	for index in [0, 1, 4, 6, 7, 8]:
-		build_buttons[index].disabled = not enabled or session.phase != GameSession.Phase.PREPARATION
+	for action in ["arrow", "signal", "tiger", "barricade", "demolish", "barracks"]:
+		get_build_control(action).disabled = not enabled \
+			or session.phase != GameSession.Phase.PREPARATION
 	if not enabled:
 		combat_label.text = "原比例参考中 · 战斗与出阵已冻结，按 H 返回继续"
-		session_panel.next_button.disabled = true
-	else:
-		session_panel.next_button.disabled = session.phase not in [
+	if is_instance_valid(session_panel):
+		session_panel.next_button.disabled = not enabled or session.phase not in [
 			GameSession.Phase.PREPARATION, GameSession.Phase.DAWN]
+	if is_instance_valid(battle_hud):
+		battle_hud.refresh()
 
 
-func _checkbox(parent: Control, node_name: String, text: String, pos: Vector2, enabled: bool) -> CheckBox:
+func _checkbox(parent: Control, node_name: String, text: String,
+		pos: Vector2, enabled: bool) -> CheckBox:
 	var control := CheckBox.new()
 	control.name = node_name
 	control.text = text
@@ -1664,7 +1985,8 @@ func _checkbox(parent: Control, node_name: String, text: String, pos: Vector2, e
 	return control
 
 
-func _label(parent: Control, node_name: String, text: String, pos: Vector2, font_size: int, color: Color) -> Label:
+func _label(parent: Control, node_name: String, text: String,
+		pos: Vector2, font_size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.name = node_name
 	label.text = text
@@ -1676,7 +1998,8 @@ func _label(parent: Control, node_name: String, text: String, pos: Vector2, font
 	return label
 
 
-func _panel(parent: Control, node_name: String, rect: Rect2, color: Color, full_width: bool = false) -> Panel:
+func _panel(parent: Control, node_name: String, rect: Rect2,
+		color: Color, full_width: bool = false) -> Panel:
 	var panel := Panel.new()
 	panel.name = node_name
 	panel.position = rect.position

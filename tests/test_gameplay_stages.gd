@@ -95,7 +95,7 @@ func _check_map_features() -> void:
 	lab.night_preview.select(5)
 	lab.night_preview.item_selected.emit(5)
 	_check(lab.can_display_route(lab.level.get_route("SouthAssault"))
-		and session.day == 1 and session.materials == 12 and wave.pending_count == 0,
+		and session.day == 1 and session.materials == 24 and wave.pending_count == 0,
 		"development route inspection may review a future night without starting it")
 	lab.set_developer_route_preview(false)
 	_check(lab.night_preview.selected == 0 and lab.preview_night == session.day
@@ -104,34 +104,33 @@ func _check_map_features() -> void:
 	panel.unlimited_check.button_pressed = true
 	var reserve := session.materials
 	var chain_ok := true
-	for cell in [Vector2i(9, 8), Vector2i(13, 9), Vector2i(18, 9),
-			Vector2i(22, 12), Vector2i(25, 16)]:
+	for cell in [Vector2i(36, 28)]:
 		chain_ok = manager.try_place(cell, "signal") and chain_ok
-	_check(chain_ok and intel.get_revealed_route_ids().is_empty()
-		and not lab.can_display_route(coastal),
-		"ordinary relays may extend the network but cannot replace a forward scout")
-	var outpost_cell := Vector2i(29, 19)
-	var outpost_placed := manager.try_place(outpost_cell, "outpost")
-	_check(outpost_placed and session.unlimited_materials and session.materials == reserve
-		and manager.get_buildings().size() == 6,
+	_check(chain_ok and intel.get_revealed_route_ids() == ["CoastalRaid", "EastProbe"]
+		and lab.can_display_route(coastal),
+		"an exterior signal relay now supplies both communication and nearby attack-route intelligence")
+	var relay_cell := Vector2i(44, 28)
+	var relay_placed := manager.try_place(relay_cell, "signal")
+	_check(relay_placed and session.unlimited_materials and session.materials == reserve
+		and manager.get_buildings().size() == 2,
 		"the developer switch enables purchases beyond the reserve without deducting it")
 	var before_rejected := manager.get_buildings().size()
-	_check(not manager.try_place(outpost_cell, "arrow")
+	_check(not manager.try_place(relay_cell, "arrow")
 		and not manager.try_place(Vector2i(-999, -999), "signal")
 		and session.materials == reserve and manager.get_buildings().size() == before_rejected,
 		"unlimited construction still rejects occupied cells and invalid map ground")
-	var outpost: DefenseBuilding = manager.get_buildings()[-1]
-	_check(outpost.tower_kind == "outpost" and outpost.is_connected
-		and intel.get_revealed_route_ids() == ["CoastalRaid"] and lab.can_display_route(coastal),
-		"a purchased connected front-line outpost unlocks the actual first-night route")
+	var relay: DefenseBuilding = manager.get_buildings()[-1]
+	_check(relay.tower_kind == "signal" and relay.is_connected
+		and intel.get_revealed_route_ids() == ["CoastalRaid", "EastProbe"] and lab.can_display_route(coastal),
+		"a purchased connected front-line relay unlocks the actual first-night route")
 	manager.get_buildings()[0].take_damage(100000)
-	_check(not outpost.is_connected and intel.get_revealed_route_ids().is_empty()
+	_check(not relay.is_connected and intel.get_revealed_route_ids().is_empty()
 		and not lab.can_display_route(coastal),
 		"breaking the upstream signal chain withdraws the live route intelligence")
-	_check(manager.try_place(Vector2i(9, 8), "signal") and outpost.is_connected
+	_check(manager.try_place(Vector2i(36, 28), "signal") and relay.is_connected
 		and lab.can_display_route(coastal),
-		"a replacement relay restores the same forward outpost's route report")
-	var outpost_id := outpost.get_instance_id()
+		"a replacement relay restores the same forward relay's route report")
+	var relay_id := relay.get_instance_id()
 	var east := gates.get_gate("GateEastOuter")
 	var gate_id := east.get_instance_id()
 	lab.reference_check.button_pressed = true
@@ -140,9 +139,9 @@ func _check_map_features() -> void:
 		"historical reference mode cannot leak unscouted gameplay route overlays")
 	lab.reference_check.button_pressed = false
 	_check(gates.get_gate("GateEastOuter").get_instance_id() == gate_id
-		and outpost.get_instance_id() == outpost_id and outpost.is_connected
+		and relay.get_instance_id() == relay_id and relay.is_connected
 		and lab.can_display_route(lab.level.get_route("CoastalRaid")),
-		"returning from H preserves gate and outpost instances and restores valid intelligence")
+		"returning from H preserves gate and relay instances and restores valid intelligence")
 	panel.enemy_health_spin.value = 40
 	panel.player_health_spin.value = 75
 	panel.apply_button.pressed.emit()
@@ -198,11 +197,10 @@ func _check_map_features() -> void:
 	next_enemy.set_physics_process(false)
 	_check(next_enemy != enemy and next_enemy.max_health == 64 and next_enemy.health == 64,
 		"subsequent wave members retain the updated enemy health setting")
-	var damaged_gate_health := east.health
 	session.report_night_cleared()
 	session.advance_day()
-	_check(east.is_open and east.health == damaged_gate_health,
-		"daylight reopens a surviving gate without silently repairing its durability")
+	_check(east.is_open and east.health == east.max_health,
+		"the completed night repairs a surviving gate before daylight reopens it")
 	lab.refuge_core.take_damage(100000)
 	_check(session.phase == GameSession.Phase.FINISHED
 		and not manager.try_place(Vector2i(10, 8), "signal")
@@ -217,7 +215,7 @@ func _check_map_features() -> void:
 	for gate in fresh.gate_manager.get_gates():
 		fresh_gates_full = fresh_gates_full and gate.is_open and gate.health == gate.max_health
 	_check(fresh_gates_full and fresh.gate_manager.get_gate("GateEastOuter").get_instance_id() != gate_id
-		and fresh.session.day == 1 and fresh.session.materials == 12
+		and fresh.session.day == 1 and fresh.session.materials == 24
 		and not fresh.session.unlimited_materials and not fresh.developer_route_preview
 		and fresh.build_manager.get_buildings().is_empty()
 		and fresh.scout_intel.get_revealed_route_ids().is_empty()

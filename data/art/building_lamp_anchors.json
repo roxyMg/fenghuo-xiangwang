@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "overlay": "res://assets/art/buildings/yongchang_buildings_04/housing_and_refuge_overlay.png",
+  "source": "docs/media/inner_housing_revision_20261204/generation.json",
+  "coordinate_space": "map_local",
+  "lamps": [
+    {
+      "name": "NorthHouse02",
+      "group": "village",
+      "position": [
+        563.0,
+        -405.52
+      ]
+    },
+    {
+      "name": "NorthHouse01",
+      "group": "village",
+      "position": [
+        154.0,
+        -401.52
+      ]
+    },
+    {
+      "name": "NorthHouse03",
+      "group": "village",
+      "position": [
+        227.0,
+        -354.4
+      ]
+    },
+    {
+      "name": "NorthHouse04",
+      "group": "village",
+      "position": [
+        488.0,
+        -353.4
+      ]
+    },
+    {
+      "name": "NorthEastHouse01",
+      "group": "village",
+      "position": [
+        976.0,
+        -278.52
+      ]
+    },
+    {
+      "name": "NorthEastHouse02",
+      "group": "village",
+      "position": [
+        1050.0,
+        -253.4
+      ]
+    },
+    {
+      "name": "NorthEastHouse03",
+      "group": "village",
+      "position": [
+        1145.0,
+        -56.52
+      ]
+    },
+    {
+      "name": "NorthEastHouse04",
+      "group": "village",
+      "position": [
+        1128.0,
+        -9.16
+      ]
+    },
+    {
+      "name": "AncestralHall",
+      "group": "refuge",
+      "position": [
+        112.0,
+        136.44
+      ]
+    },
+    {
+      "name": "EastShelterWing",
+      "group": "refuge",
+      "position": [
+        165.0,
+        203.64
+      ]
+    },
+    {
+      "name": "WestShelterWing",
+      "group": "refuge",
+      "position": [
+        60.0,
+        239.2
+      ]
+    },
+    {
+      "name": "CourtyardEastHouse",
+      "group": "refuge",
+      "position": [
+        164.0,
+        284.92
+      ]
+    },
+    {
+      "name": "RefugeFlag",
+      "group": "refuge",
+      "position": [
+        58.5,
+        302.84
+      ]
+    },
+    {
+      "name": "InnerEastLaneNorth",
+      "group": "city_house",
+      "position": [
+        625.5,
+        400.68
+      ]
+    },
+    {
+      "name": "InnerEastLaneSouth",
+      "group": "city_house",
+      "position": [
+        630.5,
+        545.72
+      ]
+    },
+    {
+      "name": "InnerEastCentral",
+      "group": "city_house",
+      "position": [
+        654.5,
+        882.08
+      ]
+    },
+    {
+      "name": "InnerWestCentral",
+      "group": "city_house",
+      "position": [
+        159.5,
+        965.44
+      ]
+    },
+    {
+      "name": "SouthEastHouse02",
+      "group": "village",
+      "position": [
+        1334.0,
+        1071.6
+      ]
+    },
+    {
+      "name": "SouthEastHouse03",
+      "group": "village",
+      "position": [
+        1423.5,
+        1073.96
+      ]
+    },
+    {
+      "name": "SouthEastHouse01",
+      "group": "village",
+      "position": [
+        1073.0,
+        1223.48
+      ]
+    },
+    {
+      "name": "InnerSouthWest",
+      "group": "city_house",
+      "position": [
+        98.5,
+        1246.72
+      ]
+    },
+    {
+      "name": "InnerSouthEast",
+      "group": "city_house",
+      "position": [
+        657.0,
+        1247.72
+      ]
+    },
+    {
+      "name": "SouthEastHouse04",
+      "group": "village",
+      "position": [
+        1119.0,
+        1285.6
+      ]
+    },
+    {
+      "name": "SouthHouse01",
+      "group": "village",
+      "position": [
+        593.0,
+        1741.48
+      ]
+    },
+    {
+      "name": "SouthHouse03",
+      "group": "village",
+      "position": [
+        522.0,
+        1795.6
+      ]
+    },
+    {
+      "name": "SouthHouse02",
+      "group": "village",
+      "position": [
+        870.0,
+        1913.48
+      ]
+    },
+    {
+      "name": "SouthHouse04",
+      "group": "village",
+      "position": [
+        946.0,
+        1934.6
+      ]
+    }
+  ]
+}

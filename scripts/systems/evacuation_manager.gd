@@ -15,13 +15,17 @@ const NAVIGATION = preload("res://scripts/systems/tactical_navigation.gd")
 @export var escort_assembly_radius: float = 96.0
 
 var rescued_count: int:
-	get: return int(get_counts()["rescued"])
+	get:
+		return int(get_counts()["rescued"])
 var lost_count: int:
-	get: return int(get_counts()["lost"])
+	get:
+		return int(get_counts()["lost"])
 var active_count: int:
-	get: return int(get_counts()["active"])
+	get:
+		return int(get_counts()["active"])
 var waiting_count: int:
-	get: return int(get_counts()["waiting"])
+	get:
+		return int(get_counts()["waiting"])
 
 var _session: GameSession
 var _build_manager: BuildManager
@@ -275,9 +279,12 @@ func refresh_escort_orders() -> void:
 				"members":[]}
 		var record: Dictionary = _escort_parties[identity]
 		match leader.escort_stage:
-			"assembling": _assemble_escort(leader, record)
-			"to_refuge": _advance_escort_trip(leader, record)
-			"unloading": _complete_escort_trip(leader, record)
+			"assembling":
+				_assemble_escort(leader, record)
+			"to_refuge":
+				_advance_escort_trip(leader, record)
+			"unloading":
+				_complete_escort_trip(leader, record)
 			"returning":
 				if leader.has_reached_guard_position:
 					record["members"] = []
@@ -576,15 +583,24 @@ func _empty_counts() -> Dictionary:
 func _add_state_to_counts(counts: Dictionary, state_value: int) -> void:
 	counts["total"] += 1
 	match state_value:
-		Villager.State.WAITING: counts["waiting"] += 1
-		Villager.State.EVACUATING: counts["active"] += 1
-		Villager.State.GATE_WAITING: counts["gate_waiting"] += 1
-		Villager.State.ROAD_WAITING: counts["road_waiting"] += 1
-		Villager.State.HIDDEN: counts["hidden"] += 1
-		Villager.State.ESCORTING: counts["escorting"] += 1
-		Villager.State.ESCORT_WAITING: counts["escort_waiting"] += 1
-		Villager.State.RESCUED: counts["rescued"] += 1
-		Villager.State.DEAD: counts["lost"] += 1
+		Villager.State.WAITING:
+			counts["waiting"] += 1
+		Villager.State.EVACUATING:
+			counts["active"] += 1
+		Villager.State.GATE_WAITING:
+			counts["gate_waiting"] += 1
+		Villager.State.ROAD_WAITING:
+			counts["road_waiting"] += 1
+		Villager.State.HIDDEN:
+			counts["hidden"] += 1
+		Villager.State.ESCORTING:
+			counts["escorting"] += 1
+		Villager.State.ESCORT_WAITING:
+			counts["escort_waiting"] += 1
+		Villager.State.RESCUED:
+			counts["rescued"] += 1
+		Villager.State.DEAD:
+			counts["lost"] += 1
 
 
 func _unbind_dependencies() -> void:

@@ -18,19 +18,26 @@ var attack_phase: String:
 	get:
 		return "none" if is_dead else ["none", "windup", "lunge", "recover"][_charge_phase]
 var charge_used: bool:
-	get: return _charge_used
+	get:
+		return _charge_used
 var charge_pending: bool:
-	get: return _charge_pending
+	get:
+		return _charge_pending
 var locked_direction: Vector2:
-	get: return _locked_direction
+	get:
+		return _locked_direction
 var charge_distance: float:
-	get: return _charge_travelled
+	get:
+		return _charge_travelled
 var charge_origin: Vector2:
-	get: return _charge_origin
+	get:
+		return _charge_origin
 var charge_destination: Vector2:
-	get: return _charge_origin + _locked_direction * _charge_limit
+	get:
+		return _charge_origin + _locked_direction * _charge_limit
 var recovery_remaining: float:
-	get: return _recovery_remaining
+	get:
+		return _recovery_remaining
 
 var _charge_phase: AttackPhase = AttackPhase.NONE
 var _charge_used: bool = false
@@ -121,7 +128,7 @@ func _get_display_name() -> String:
 
 
 func get_attack_description() -> String:
-	return "紫球长枪；血量降至15%且存活时，蓄势后向前冲锋一次。横移躲开枪线。"
+	return "敌军长枪；血量降至15%且存活时，蓄势后向前冲锋一次。横移躲开枪线。"
 
 
 func get_combat_status() -> String:
@@ -130,9 +137,12 @@ func get_combat_status() -> String:
 	if _charge_pending:
 		return "濒危，准备决死突刺"
 	match _charge_phase:
-		AttackPhase.WINDUP: return "决死突刺蓄势"
-		AttackPhase.LUNGE: return "决死突刺冲锋"
-		AttackPhase.RECOVER: return "突刺收招空隙"
+		AttackPhase.WINDUP:
+			return "决死突刺蓄势"
+		AttackPhase.LUNGE:
+			return "决死突刺冲锋"
+		AttackPhase.RECOVER:
+			return "突刺收招空隙"
 	if is_winding_up:
 		return "架枪蓄力"
 	if _recovery_remaining > 0.0:
@@ -252,11 +262,20 @@ func _finish_charge() -> void:
 	queue_redraw()
 
 
+func _get_visual_attack_stage() -> int:
+	if _charge_phase == AttackPhase.WINDUP:
+		return 1
+	if _charge_phase == AttackPhase.LUNGE:
+		return 2
+	return super._get_visual_attack_stage()
+
+
 func _draw() -> void:
-	draw_circle(Vector2(0, 4), 10.0, Color(0.10, 0.03, 0.14, 0.32))
-	var colour := Color("fff0ec") if _hit_flash > 0.0 else body_color
-	draw_circle(Vector2.ZERO, 9.0, colour)
-	draw_circle(Vector2.ZERO, 10.0, Color("603879"), false, 1.8)
+	if not _draw_unit_art():
+		draw_circle(Vector2(0, 4), 10.0, Color(0.10, 0.03, 0.14, 0.32))
+		var colour := Color("fff0ec") if _hit_flash > 0.0 else body_color
+		draw_circle(Vector2.ZERO, 9.0, colour)
+		draw_circle(Vector2.ZERO, 10.0, Color("603879"), false, 1.8)
 	var angle := _facing.angle()
 	var extension: float = 0.0
 	if _charge_phase == AttackPhase.WINDUP:
@@ -288,13 +307,14 @@ func _draw() -> void:
 		extension = 4.0
 	if _charge_pending or (_charge_used and health <= max_health * low_health_ratio):
 		draw_circle(Vector2.ZERO, 13.0, Color("f35b83"), false, 1.6)
-	var tail := Vector2(-15 + extension, 3).rotated(angle)
-	var head := Vector2(38 + extension, 3).rotated(angle)
-	var tip := Vector2(48 + extension, 3).rotated(angle)
-	draw_line(tail, head, Color("845d3a"), 3.3)
-	draw_line(Vector2(5, 3).rotated(angle), Vector2(13, 3).rotated(angle),
-		Color("dac1ac"), 4.0)
-	draw_colored_polygon(PackedVector2Array([head + Vector2(0, -3).rotated(angle),
-		tip, head + Vector2(0, 3).rotated(angle)]), Color("f7edf9"))
-	draw_rect(Rect2(-11, -18, 22, 3), Color("433047"))
-	draw_rect(Rect2(-11, -18, 22.0 * health / maxi(1, max_health), 3), Color("e3b9f2"))
+	if not _unit_visual.has_art():
+		var tail := Vector2(-15 + extension, 3).rotated(angle)
+		var head := Vector2(38 + extension, 3).rotated(angle)
+		var tip := Vector2(48 + extension, 3).rotated(angle)
+		draw_line(tail, head, Color("845d3a"), 3.3)
+		draw_line(Vector2(5, 3).rotated(angle), Vector2(13, 3).rotated(angle),
+			Color("dac1ac"), 4.0)
+		draw_colored_polygon(PackedVector2Array([head + Vector2(0, -3).rotated(angle),
+			tip, head + Vector2(0, 3).rotated(angle)]), Color("f7edf9"))
+	draw_rect(Rect2(-8, -19, 16, 2), Color("433047"))
+	draw_rect(Rect2(-8, -19, 16.0 * health / maxi(1, max_health), 2), Color("e3b9f2"))

@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-04",
+  "tools": [
+    "OpenAI Codex",
+    "OpenAI 内置 ImageGen（具体模型未返回）",
+    "Godot 4.7.2"
+  ],
+  "scope": "按用户标注，统一紧凑战局的地表画风，收顺瓮城外门两侧接缝，放大前哨。",
+  "viewport_art_bounds": [
+    -768,
+    -640,
+    3840,
+    2688
+  ],
+  "terrain": {
+    "reference": [
+      "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+      "上一轮主入口实际运行的东门截图（同视角）"
+    ],
+    "prompt_brief": "从正上方绘制无透视、无物件的哑光水粉材质，参考民居和东门截图的低饱和土色。草地使用少量橄榄色块与浅笔触，土路使用浅暖土色及磨痕，岸泥使用褐土与灰绿的短笔触。",
+    "originals": [
+      {
+        "role": "草地",
+        "file": "exec-1748d1da-b1db-4b0c-b4e2-d595af4fbc98.png",
+        "sha256": "fda86dadb248b0a7856787428f0de10f2ecaf3d06e672c2dc962265d09c3b842"
+      },
+      {
+        "role": "土路",
+        "file": "exec-01d3ee4c-da66-4a1b-8966-73e1b7dc180d.png",
+        "sha256": "4dc4607aabf141517f9a0cc52067e6eacafb801f21fb5a4ddc2c848ab58a7d65"
+      },
+      {
+        "role": "岸泥",
+        "file": "exec-3842e76f-52ad-4f2b-9e7e-1a1103eaa65b.png",
+        "sha256": "cfb763450ed2f3feac5e2b48c636344ebb9e04c710bfd4a22f7a24c6d2b669b6"
+      }
+    ],
+    "source_layers": [
+      "assets/art/terrain/yongchang_base_landscape_03.png",
+      "assets/art/terrain/yongchang_surface_01/roads_and_bridges.png"
+    ],
+    "composition": "将新材质按现有草地、岸脚与道路范围调色合成。道路保持原有透明通道；石桥、田块和盐池沿用原像素，水岸以原水面边缘为定位基准。",
+    "outputs": [
+      {
+        "path": "assets/art/terrain/yongchang_surface_01/ground_painted.png",
+        "sha256": "8073c8570ed8321fb7fc87c4663f073fd7b3a9bb963ed3b7ddf24fa9c5eec9fd"
+      },
+      {
+        "path": "assets/art/terrain/yongchang_surface_01/roads_and_bridges_painted.png",
+        "sha256": "a5b64c302a9d9402a5d92b79601211f17c503d83f963803cfde8238e94f84d69"
+      }
+    ]
+  },
+  "gate": {
+    "id": "GateEastOuter",
+    "source": "assets/art/buildings/yongchang_fortifications_01/fortifications_overlay.png",
+    "crop": [
+      1552,
+      1379,
+      224,
+      128
+    ],
+    "prompt_brief": "沿相邻灰石墙顶收顺两肩，压低白色盖石，让横向石材砌缝延伸到门柱，保持无屋顶、木门框和桥向。",
+    "original": {
+      "file": "exec-670333d1-1542-4e37-a8c1-705e951e4309.png",
+      "sha256": "6d6eef6fb35ed054cb82a52ce2c079f7b0985fe3f5b0585da68b7c8cd0790e40"
+    },
+    "composition": "以墙顶、门楣和门脚为对齐基准只贴回外门局部，保留桥向、门洞和相邻墙段。",
+    "output": {
+      "path": "assets/art/buildings/yongchang_fortifications_01/fortifications_smoothed.png",
+      "sha256": "19523d00114230f253e5c45b7e6fcd6a01d0defb8a3bb443002578e4f05c8d8d"
+    }
+  },
+  "outpost": {
+    "source": "assets/art/buildings/yongchang_deployables_01/frontier_outpost.png",
+    "previous_draw_size": [
+      35,
+      28
+    ],
+    "draw_rect": [
+      -26,
+      -29,
+      52,
+      42
+    ],
+    "note": "沿用同一张贴图和南侧落地基准。"
+  }
+}

@@ -2,6 +2,8 @@ class_name Combatant
 extends Node2D
 ## Shared bow rules for the commander and mobile followers. No session writes.
 
+signal shot_fired(world_position: Vector2)
+
 const PROJECTILE_VISIBILITY = preload("res://scripts/systems/projectile_visibility.gd")
 
 @export var attack_range: float = 150.0
@@ -85,6 +87,7 @@ func fire_at(world_position: Vector2) -> bool:
 	_shot_end = endpoint
 	_flash_remaining = 0.12
 	_cooldown = attack_interval
+	shot_fired.emit(world_position)
 	queue_redraw()
 	return true
 
@@ -93,6 +96,10 @@ func fire_at(world_position: Vector2) -> bool:
 func auto_attack() -> RouteEnemy:
 	if not _can_fire():
 		return null
+	for enemy in _wave.get_focus_targets(global_position, attack_range):
+		if _wall_hit(global_position, enemy.global_position, _allows_water(enemy)).is_empty():
+			fire_at(enemy.global_position)
+			return enemy
 	var selected: RouteEnemy = null
 	var selected_distance := attack_range * attack_range
 	for enemy in _wave.get_enemies():

@@ -5,6 +5,7 @@ extends Node
 signal night_cleared
 signal counts_changed
 signal enemy_health_setting_changed(maximum: int)
+signal schedule_changed
 
 const ENEMY_SCENE: PackedScene = preload("res://scenes/actors/enemies/sword_raider.tscn")
 const ELITE_SCENE: PackedScene = preload("res://scenes/actors/enemies/elite_swordsman.tscn")
@@ -17,6 +18,7 @@ const CARRIER_SCENE = preload("res://scenes/actors/enemies/assault_carrier.tscn"
 const BOAT_DEFINITION = preload("res://data/enemies/boat_squad.tres")
 const LADDER_DEFINITION = preload("res://data/enemies/ladder_squad.tres")
 const ASSAULT_ROUTES = preload("res://scripts/systems/assault_route_planner.gd")
+const WAVE_SCHEDULE = preload("res://scripts/data/wave_schedule.gd")
 
 @export_range(1, 20, 1) var enemies_per_route: int = 3
 @export_range(0.1, 10.0, 0.1) var spawn_interval: float = 1.4
@@ -38,11 +40,14 @@ var spearman_living_count: int:
 	get:
 		return _count_living_kind("spearman")
 var archer_living_count: int:
-	get: return _count_living_kind("archer")
+	get:
+		return _count_living_kind("archer")
 var matchlock_living_count: int:
-	get: return _count_living_kind("matchlock_gunner")
+	get:
+		return _count_living_kind("matchlock_gunner")
 var carrier_living_count: int:
-	get: return get_carriers().size()
+	get:
+		return get_carriers().size()
 var passenger_pending_count: int:
 	get:
 		var count := 0
@@ -72,11 +77,19 @@ var _enemy_health_override_active: bool = false
 var _enemy_scenes: Dictionary = ENEMY_SCENES.duplicate()
 var _assault_plans: Dictionary = {}
 var _assault_plans_ready: bool = false
+var _assault_bind_frame: int = -1
+var _assault_retry_after_frame: int = -1
 var _carrier_plans: Dictionary = {}
 var _entries: Array[Dictionary] = []
 var _assault_branch_cursor := {"boat":0, "ladder":0}
 var _ladder_spans: Array[Dictionary] = []
 var _hidden_ambient_boats: Array[Node2D] = []
+var _night_schedules: Dictionary = {}
+var _default_night_schedules: Dictionary = {}
+var _scheduled_night: bool = false
+var _schedule_error: String = ""
+var _focus_center := Vector2.ZERO
+var _focus_radius: float = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -85,12 +98,15 @@ func _physics_process(delta: float) -> void:
 	_advance_entries(maxf(0.0, delta))
 	_spawn_timer -= maxf(0.0, delta)
 	while _spawn_timer <= 0.0 and not _pending_routes.is_empty():
-		_spawn_timer += maxf(0.1, spawn_interval)
+		if not _scheduled_night:
+			_spawn_timer += maxf(0.1, spawn_interval)
 		var order: Dictionary = _pending_routes.pop_front()
 		if order.has("assault_kind"):
 			_spawn_assault(order["assault_kind"])
 		else:
 			_spawn_enemy(order["route"], order["enemy_kind"])
+		if _scheduled_night and not _pending_routes.is_empty():
+			_spawn_timer += float(_pending_routes[0]["wait_before"])
 	_check_night_cleared()
 
 
@@ -106,8 +122,13 @@ func bind(session: GameSession, level: YongchangGraybox,
 	_cached_routes.clear()
 	_session = session
 	_level = level
+	_night_schedules.clear()
+	_default_night_schedules.clear()
+	_schedule_error = ""
 	_assault_plans.clear()
 	_assault_plans_ready = false
+	_assault_bind_frame = Engine.get_physics_frames()
+	_assault_retry_after_frame = -1
 	_assault_branch_cursor = {"boat":0, "ladder":0}
 	_melee_soldiers.clear()
 	_civilian_provider = null
@@ -123,6 +144,7 @@ func bind(session: GameSession, level: YongchangGraybox,
 				_cache_route(child)
 	_session.phase_changed.connect(_on_phase_changed)
 	_on_phase_changed(_session.phase, _session.day)
+	schedule_changed.emit()
 
 
 ## Only the bound session's actual NIGHT can start a wave; repeats are rejected.
@@ -137,50 +159,107 @@ func start_night(night: int) -> bool:
 		return false
 	_clear_night()
 	_active_day = night
-	var routes: Array[Path2D] = []
-	for path in _cached_routes:
-		if night in path.get_meta("nights", []):
-			routes.append(path)
-	var count := enemies_per_route + floori(float(night - 1) / 2.0)
-	var composition := get_night_enemy_composition(night)
-	var elite_budget: int = composition["elite"]
-	var elite_round := mini(2, count - 1)
-	for _round in count:
-		for index in range(routes.size()):
-			var elite := _round == elite_round and index >= routes.size() - elite_budget
-			_pending_routes.append({"route": routes[index],
-				"enemy_kind": "elite_swordsman" if elite else "sword_raider"})
-	# Replace the last ordinary slots without touching the first round or elites.
-	var spear_budget: int = composition["spearman"]
-	for index in range(_pending_routes.size() - 1, routes.size() - 1, -1):
-		if spear_budget <= 0:
-			break
-		if _pending_routes[index]["enemy_kind"] == "sword_raider":
-			_pending_routes[index]["enemy_kind"] = "spearman"
-			spear_budget -= 1
-	if composition["boat_groups"] > 0 and night == 4:
-		var foot_orders: Array[Dictionary] = []
-		for kind in ["sword_raider", "elite_swordsman"]:
-			for order in _pending_routes:
-				if order.get("enemy_kind", "") == kind:
-					foot_orders.append(order)
-					break
-		_pending_routes = foot_orders
-		_pending_routes.append({"assault_kind":"boat"})
-	elif night == 5 and composition["boat_groups"] > 0 \
-			and composition["ladder_groups"] > 0:
-		_pending_routes.clear()
-		_pending_routes.append({"assault_kind":"boat"})
-		_pending_routes.append({"assault_kind":"ladder"})
-	_spawn_timer = 0.0
+	_scheduled_night = _night_schedules.has(night)
+	if _scheduled_night:
+		_ensure_assault_plans()
+		_pending_routes = _compile_schedule(_night_schedules[night])
+	else:
+		_pending_routes = _default_orders(night)
+	_spawn_timer = float(_pending_routes[0]["wait_before"]) \
+		if _scheduled_night and not _pending_routes.is_empty() else 0.0
 	_night_active = true
 	counts_changed.emit()
 	return true
 
 
+## Keep the authored default ordering independent of editable overrides.
+func _default_orders(night: int) -> Array[Dictionary]:
+	var orders: Array[Dictionary] = []
+	var routes: Array[Path2D] = []
+	for path in _cached_routes:
+		if night in path.get_meta("nights", []):
+			routes.append(path)
+	var count := enemies_per_route + floori(float(night - 1) / 2.0)
+	var composition := _get_default_night_composition(night)
+	var elite_budget: int = composition["elite"]
+	var elite_round := mini(2, count - 1)
+	for _round in count:
+		for index in range(routes.size()):
+			var elite := _round == elite_round and index >= routes.size() - elite_budget
+			orders.append({"route": routes[index],
+				"enemy_kind": "elite_swordsman" if elite else "sword_raider"})
+	# Replace the last ordinary slots without touching the first round or elites.
+	var spear_budget: int = composition["spearman"]
+	for index in range(orders.size() - 1, routes.size() - 1, -1):
+		if spear_budget <= 0:
+			break
+		if orders[index]["enemy_kind"] == "sword_raider":
+			orders[index]["enemy_kind"] = "spearman"
+			spear_budget -= 1
+	if composition["boat_groups"] > 0 and night == 4:
+		var foot_orders: Array[Dictionary] = []
+		for kind in ["sword_raider", "elite_swordsman"]:
+			for order in orders:
+				if order.get("enemy_kind", "") == kind:
+					foot_orders.append(order)
+					break
+		orders = foot_orders
+		orders.append({"assault_kind":"boat"})
+	elif night == 5 and composition["boat_groups"] > 0 \
+			and composition["ladder_groups"] > 0:
+		orders.clear()
+		orders.append({"assault_kind":"boat"})
+		orders.append({"assault_kind":"ladder"})
+	return orders
+
+
 ## Snapshot of live instances; callers must still validate references after damage.
 func get_enemies() -> Array[RouteEnemy]:
 	return _enemies.duplicate()
+
+
+## The command system owns the duration; this stores no second skill timer.
+func set_focus_area(center: Vector2, radius: float) -> bool:
+	if not _can_simulate() or not center.is_finite() or not is_finite(radius) or radius <= 0.0:
+		return false
+	_focus_center = center
+	_focus_radius = radius
+	return true
+
+
+func clear_focus_area() -> void:
+	_focus_radius = 0.0
+
+
+## Ranked candidates only. Each shooter must still apply its own arc and visibility.
+## Protected passengers have no registered actor until their carrier releases them.
+func get_focus_targets(origin: Vector2, max_range: float) -> Array[RouteEnemy]:
+	var result: Array[RouteEnemy] = []
+	if not _can_simulate() or _focus_radius <= 0.0 or not origin.is_finite() \
+			or not is_finite(max_range) or max_range <= 0.0:
+		return result
+	for enemy in get_enemies():
+		if not is_instance_valid(enemy) or enemy.is_dead or enemy.is_queued_for_deletion() \
+				or not enemy.is_visible_in_tree():
+			continue
+		if enemy is AssaultCarrier and enemy.has_released:
+			continue
+		if enemy.global_position.distance_squared_to(_focus_center) > _focus_radius * _focus_radius \
+				or enemy.global_position.distance_squared_to(origin) > max_range * max_range:
+			continue
+		result.append(enemy)
+	result.sort_custom(func(first: RouteEnemy, second: RouteEnemy) -> bool:
+		var first_distance := origin.distance_squared_to(first.global_position)
+		var second_distance := origin.distance_squared_to(second.global_position)
+		if first_distance == second_distance:
+			return first.get_instance_id() < second.get_instance_id()
+		return first_distance < second_distance)
+	return result
+
+
+func get_focus_target(origin: Vector2, max_range: float) -> RouteEnemy:
+	var candidates := get_focus_targets(origin, max_range)
+	return candidates[0] if not candidates.is_empty() else null
 
 
 ## Equipment, not its protected crew, is registered as a damageable target.
@@ -199,7 +278,8 @@ func get_combat_level() -> YongchangGraybox:
 
 ## Extend this run's registry. Existing type IDs cannot be silently replaced.
 func register_enemy_scene(kind: String, scene: PackedScene) -> bool:
-	if kind.strip_edges().is_empty() or scene == null or _enemy_scenes.has(kind):
+	if kind.strip_edges().is_empty() or scene == null or _enemy_scenes.has(kind) \
+			or kind in ["boat", "ladder"]:
 		return false
 	var probe := scene.instantiate()
 	var valid := probe is RouteEnemy and not probe is AssaultCarrier
@@ -242,9 +322,249 @@ func spawn_developer_enemy(kind: String) -> bool:
 	return true
 
 
-## Replace a few existing soldiers; never add enemies or alter the authored routes.
-## The first round of every route remains ordinary, including short custom waves.
+## UI snapshots contain configuration only; callers may freely edit their copies.
+func get_night_schedule(night: int) -> Array[Dictionary]:
+	if _night_schedules.has(night):
+		var result: Array[Dictionary] = []
+		result.assign(_night_schedules[night].duplicate(true))
+		return result
+	return get_default_night_schedule(night)
+
+
+func get_default_night_schedule(night: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if _default_night_schedules.has(night):
+		result.assign(_default_night_schedules[night].duplicate(true))
+		return result
+	if not _valid_schedule_night(night):
+		return result
+	var interval := maxf(0.1, spawn_interval)
+	for order in _default_orders(night):
+		var kind := str(order.get("assault_kind", order.get("enemy_kind", "")))
+		var route_id := "auto" if order.has("assault_kind") else str(order["route"].name)
+		result.append({"kind":kind, "route_id":route_id, "count":1,
+			"interval":interval, "delay":0.0 if result.is_empty() else interval})
+	return result
+
+
+## PREPARATION is the sole apply point. No edit can mutate an active night snapshot.
+func can_edit_schedule() -> bool:
+	return _simulation_enabled and is_instance_valid(_session) \
+		and _session.phase == GameSession.Phase.PREPARATION \
+		and is_instance_valid(_level) and _level.layout_kind == "compact" \
+		and is_instance_valid(_core) and not _core.is_destroyed
+
+
+func get_schedule_error() -> String:
+	return _schedule_error
+
+
+func set_night_schedule(night: int, rows: Variant) -> bool:
+	if not _begin_schedule_edit():
+		return false
+	if not _valid_schedule_night(night):
+		_schedule_error = "夜次须为1至%d。" % _schedule_night_count()
+		return false
+	var validated := WAVE_SCHEDULE.normalize_rows(rows, _schedule_kind_ids(),
+		_schedule_route_catalog())
+	if not validated["ok"]:
+		_schedule_error = str(validated["error"])
+		return false
+	_night_schedules[night] = validated["rows"].duplicate(true)
+	_schedule_error = ""
+	schedule_changed.emit()
+	return true
+
+
+func reset_night_schedule(night: int) -> bool:
+	if not _begin_schedule_edit():
+		return false
+	if not _valid_schedule_night(night):
+		_schedule_error = "夜次须为1至%d。" % _schedule_night_count()
+		return false
+	if _default_night_schedules.has(night):
+		_night_schedules[night] = _default_night_schedules[night].duplicate(true)
+	else:
+		_night_schedules.erase(night)
+	_schedule_error = ""
+	schedule_changed.emit()
+	return true
+
+
+## This does not apply configuration, spawn enemies, or change any timer.
+func validate_wave_profile(profile: Variant) -> bool:
+	var validated := _normalize_wave_profile(profile)
+	_schedule_error = str(validated["error"])
+	return bool(validated["ok"])
+
+
+## Canonical copied configuration for editors/importers; never applies to this run.
+func normalize_wave_profile(profile: Variant) -> Dictionary:
+	return _normalize_wave_profile(profile)
+
+
+## Establishing defaults also makes per-night reset restore the packaged profile.
+## This changes configuration in this run only; it never writes the source file.
+func apply_wave_profile(profile: Variant, as_default: bool = false) -> bool:
+	if not _begin_schedule_edit():
+		return false
+	var validated := _normalize_wave_profile(profile)
+	if not validated["ok"]:
+		_schedule_error = str(validated["error"])
+		return false
+	var replacement: Dictionary = {}
+	for night in validated["profile"]["nights"]:
+		replacement[int(night["night"])] = night["rows"].duplicate(true)
+	_night_schedules = replacement
+	if as_default:
+		_default_night_schedules = replacement.duplicate(true)
+	_schedule_error = ""
+	schedule_changed.emit()
+	return true
+
+
+func export_wave_profile() -> Dictionary:
+	var nights: Array[Dictionary] = []
+	for night in range(1, _schedule_night_count() + 1):
+		nights.append({"night":night, "rows":get_night_schedule(night)})
+	return {"version":WAVE_SCHEDULE.VERSION, "nights":nights}
+
+
+func get_wave_profile() -> Dictionary:
+	return export_wave_profile()
+
+
+func get_spawn_kind_options() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var labels := {"sword_raider":"普通持刀者", "elite_swordsman":"善刀突击者",
+		"spearman":"长枪手", "archer":"弓手", "matchlock_gunner":"鸟铳手"}
+	for kind in _enemy_scenes:
+		result.append({"id":str(kind), "label":str(labels.get(kind, kind)), "group_size":1})
+	for kind in ["boat", "ladder"]:
+		var definition := _definition(kind)
+		result.append({"id":kind, "label":"舟载登陆队" if kind == "boat" else "携梯小组",
+			"group_size":definition.passenger_kinds.size() if definition != null else 0})
+	return result
+
+
+func get_spawn_route_options(kind: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if kind in ["boat", "ladder"]:
+		_ensure_assault_plans()
+		if _assault_plans.has(kind) and _valid_definition(_definition(kind)):
+			result.append({"id":"auto", "label":"自动交替两条登陆支路" \
+				if kind == "boat" else "自动交替两条架梯支路"})
+		return result
+	if not _enemy_scenes.has(kind):
+		return result
+	var labels := {"CoastalRaid":"沿海侵扰路", "EastProbe":"东来试探路",
+		"EastAssault":"东门强攻路", "SouthAssault":"南路强攻线"}
+	for path in _cached_routes:
+		if path.curve != null and path.curve.point_count >= 2:
+			result.append({"id":str(path.name), "label":str(labels.get(str(path.name), path.name))})
+	return result
+
+
+## Authored previews retain their prior night metadata until that night is overridden.
+## Carrier transport is drawn separately; its land continuation uses the named route.
+func get_night_route_ids(night: int) -> Array[String]:
+	var result: Array[String] = []
+	if not _valid_schedule_night(night):
+		return result
+	if not _night_schedules.has(night):
+		for path in _cached_routes:
+			if night in path.get_meta("nights", []):
+				result.append(str(path.name))
+		return result
+	for row in _night_schedules[night]:
+		var route_id: String = row["route_id"]
+		if row["kind"] == "boat":
+			route_id = "SouthAssault"
+		elif row["kind"] == "ladder":
+			route_id = "EastAssault"
+		if route_id not in result:
+			result.append(route_id)
+	return result
+
+
 func get_night_enemy_composition(night: int) -> Dictionary:
+	if not _night_schedules.has(night):
+		return _get_default_night_composition(night)
+	var result := {"ordinary":0, "elite":0, "spearman":0, "archer":0,
+		"matchlock_gunner":0, "total":0, "boat_groups":0, "ladder_groups":0,
+		"carried":0, "foot":0, "other":0}
+	var kinds: Array[String] = []
+	for row in _night_schedules[night]:
+		var count := int(row["count"])
+		var kind: String = row["kind"]
+		if kind in ["boat", "ladder"]:
+			result["boat_groups" if kind == "boat" else "ladder_groups"] += count
+			var definition := _definition(kind)
+			for _group in range(count):
+				kinds.append_array(definition.passenger_kinds)
+			result["carried"] += count * definition.passenger_kinds.size()
+		else:
+			result["foot"] += count
+			for _soldier in range(count):
+				kinds.append(kind)
+	_set_composition_kinds(result, kinds)
+	return result
+
+
+func _begin_schedule_edit() -> bool:
+	if not can_edit_schedule():
+		_schedule_error = "仅可在紧凑战场的白天准备阶段应用波次；进行中的夜晚保持原出兵计划。"
+		return false
+	return true
+
+
+func _schedule_night_count() -> int:
+	return _session.rules.total_nights if is_instance_valid(_session) else 5
+
+
+func _valid_schedule_night(night: int) -> bool:
+	return night >= 1 and night <= _schedule_night_count()
+
+
+func _schedule_kind_ids() -> PackedStringArray:
+	var result := PackedStringArray()
+	for option in get_spawn_kind_options():
+		result.append(option["id"])
+	return result
+
+
+func _schedule_route_catalog() -> Dictionary:
+	var result: Dictionary = {}
+	for option in get_spawn_kind_options():
+		var routes := PackedStringArray()
+		for route in get_spawn_route_options(option["id"]):
+			routes.append(route["id"])
+		result[option["id"]] = routes
+	return result
+
+
+func _normalize_wave_profile(profile: Variant) -> Dictionary:
+	return WAVE_SCHEDULE.normalize_profile(profile, _schedule_night_count(),
+		_schedule_kind_ids(), _schedule_route_catalog())
+
+
+func _compile_schedule(rows: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for row in rows:
+		for index in range(int(row["count"])):
+			var wait := float(row["delay"]) if index == 0 else float(row["interval"])
+			if row["kind"] in ["boat", "ladder"]:
+				result.append({"assault_kind":row["kind"], "wait_before":wait})
+			else:
+				for route in _cached_routes:
+					if str(route.name) == row["route_id"]:
+						result.append({"route":route, "enemy_kind":row["kind"], "wait_before":wait})
+						break
+	return result
+
+
+## The original round/route defaults remain available for reset and old fixtures.
+func _get_default_night_composition(night: int) -> Dictionary:
 	var route_count := 0
 	for path in _cached_routes:
 		if night in path.get_meta("nights", []):
@@ -455,7 +775,12 @@ func _register_enemy(enemy: RouteEnemy) -> void:
 
 
 func _definition(kind: String) -> AssaultSquadDefinition:
-	return BOAT_DEFINITION if kind == "boat" else LADDER_DEFINITION if kind == "ladder" else null
+	match kind:
+		"boat":
+			return BOAT_DEFINITION
+		"ladder":
+			return LADDER_DEFINITION
+	return null
 
 
 func _valid_definition(definition: AssaultSquadDefinition) -> bool:
@@ -471,6 +796,9 @@ func _ensure_assault_plans() -> void:
 	if _assault_plans_ready or not is_instance_valid(_level) \
 			or _level.layout_kind != "compact" or _level.get_node_or_null("Ground") == null:
 		return
+	var frame := Engine.get_physics_frames()
+	if frame < _assault_retry_after_frame:
+		return
 	_assault_plans_ready = true
 	for kind in ["boat", "ladder"]:
 		var branches: Array[Dictionary] = []
@@ -480,12 +808,19 @@ func _ensure_assault_plans() -> void:
 				branches.append(plan)
 		if not branches.is_empty():
 			_assault_plans[kind] = branches
+	# A menu read during this map's bind frame may precede physics registration.
+	# Retry an empty result once a later frame exists, never repeatedly this frame.
+	if _assault_plans.is_empty() and frame == _assault_bind_frame:
+		_assault_plans_ready = false
+		_assault_retry_after_frame = frame + 1
 
 
 func _set_composition_kinds(composition: Dictionary, kinds: Array[String]) -> void:
 	composition["ordinary"] = kinds.count("sword_raider")
 	composition["elite"] = kinds.count("elite_swordsman")
 	composition["spearman"] = kinds.count("spearman")
+	composition["archer"] = kinds.count("archer")
+	composition["matchlock_gunner"] = kinds.count("matchlock_gunner")
 	composition["total"] = kinds.size()
 	composition["other"] = kinds.size() - int(composition["ordinary"]) \
 		- int(composition["elite"]) - int(composition["spearman"])
@@ -743,6 +1078,8 @@ func _can_simulate() -> bool:
 
 
 func _on_phase_changed(phase: int, day: int) -> void:
+	if phase != GameSession.Phase.NIGHT:
+		clear_focus_area()
 	if phase == GameSession.Phase.NIGHT:
 		start_night(day)
 	elif phase == GameSession.Phase.PREPARATION:
@@ -801,7 +1138,9 @@ func _check_night_cleared() -> void:
 
 
 func _clear_night() -> void:
+	clear_focus_area()
 	_night_active = false
+	_scheduled_night = false
 	_clear_ladder_spans()
 	_restore_ambient_boats()
 	withdrawn_count = 0

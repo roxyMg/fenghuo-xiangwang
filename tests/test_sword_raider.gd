@@ -90,10 +90,14 @@ func _route(points: PackedVector2Array) -> Path2D:
 func _target(fixture: Dictionary, kind: String, point: Vector2) -> Node2D:
 	var target: Node2D
 	match kind:
-		"follower": target = Follower.new()
-		"villager": target = Villager.new()
-		"tower": target = DefenseBuilding.new()
-		_: target = PlayerController.new()
+		"follower":
+			target = Follower.new()
+		"villager":
+			target = Villager.new()
+		"tower":
+			target = DefenseBuilding.new()
+		_:
+			target = PlayerController.new()
 	target.position = point
 	fixture.fixture.add_child(target)
 	target.set_physics_process(false)

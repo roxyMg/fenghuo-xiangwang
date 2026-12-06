@@ -12,27 +12,18 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var lab: Node2D = await _new_lab()
-	_check(lab.tutorial_panel.visible and not lab.end_panel.visible,
-		"the entry opens the guide and keeps the outcome hidden")
+	_check(lab.get_node_or_null("Interface/ReviewUI/Tutorial") == null
+		and not lab.end_panel.visible and not paused,
+		"gameplay starts directly with no embedded guide, pause or result")
 	_check(lab.level.layout_kind == "compact" and lab.level.get_node_or_null("ArtOverlay") == null,
 		"tutorial integration does not load the rejected map art")
 	_check(lab.player.get_node_or_null("BodySprite") == null,
 		"tutorial integration leaves the current player presentation alone")
-	lab.get_node("Interface/ReviewUI/Tutorial/Content/TutorialClose").pressed.emit()
-	_check(not lab.tutorial_panel.visible, "the real guide close control works")
-	await _key(KEY_F3)
-	_check(lab.tutorial_panel.is_visible_in_tree() and not lab.ui_hidden,
-		"F3 opens the operation guide")
 	await _key(KEY_F1)
-	_check(lab.ui_hidden and not lab.tutorial_panel.is_visible_in_tree(),
+	_check(lab.ui_hidden,
 		"F1 retains its existing whole-interface hide action")
-	await _key(KEY_F3)
-	_check(not lab.ui_hidden and lab.tutorial_panel.is_visible_in_tree(),
-		"F3 can restore hidden UI to show the guide")
-	await _key(KEY_ESCAPE)
-	_check(not lab.tutorial_panel.visible, "Escape dismisses the guide")
-	lab.get_node("Interface/ReviewUI/Footer/TutorialToggle").pressed.emit()
-	_check(lab.tutorial_panel.visible, "the footer opens the same guide")
+	await _key(KEY_F1)
+	_check(not lab.ui_hidden, "F1 restores the gameplay interface without opening a guide")
 	var day: int = lab.session.day
 	var materials: int = lab.session.materials
 	lab.set_ui_hidden(true)
@@ -40,8 +31,8 @@ func _run() -> void:
 	lab.session.report_core_destroyed()
 	_check(lab.end_panel.is_visible_in_tree() and not lab.ui_hidden,
 		"loss restores hidden UI and shows the result")
-	_check(not lab.tutorial_panel.visible and not lab.combat_debug_panel.visible,
-		"loss closes the guide and developer controls")
+	_check(not lab.combat_debug_panel.visible and not lab.pause_panel.visible,
+		"loss leaves the result clear of pause and developer controls")
 	_check(lab.end_title.text.begins_with("失守") and lab.end_stats.text.contains("第 1 日失守"),
 		"early loss is not described as a completed night or victory")
 	_check(lab.end_stats.text.contains("未收容 12") and lab.end_stats.text.contains("损失 0"),
@@ -56,7 +47,7 @@ func _run() -> void:
 	lab = current_scene
 	_check(lab.get_instance_id() != original_id and not lab.end_panel.visible,
 		"the result restart creates a new scene without the old outcome")
-	_check(lab.session.day == 1 and lab.session.materials == 12
+	_check(lab.session.day == 1 and lab.session.materials == 24
 		and lab.session.phase == GameSession.Phase.PREPARATION
 		and lab.evacuation_manager.rescued_count == 0,
 		"result restart clears both session state and the civilian ledger")
@@ -109,7 +100,9 @@ func _check_completed_run(rescued: int, losses: int, title: String) -> void:
 		and lab.end_stats.text.contains("未收容 %d" % (12 - rescued - losses)),
 		"the outcome displays separate rescue, loss and pending totals")
 	await _key(KEY_F3)
-	_check(not lab.tutorial_panel.visible, "the guide cannot cover a finished-run result")
+	_check(lab.get_node_or_null("Interface/ReviewUI/Tutorial") == null
+		and lab.end_panel.is_visible_in_tree(),
+		"the external tutorial cannot cover a finished-run result")
 	_dispose(lab)
 
 

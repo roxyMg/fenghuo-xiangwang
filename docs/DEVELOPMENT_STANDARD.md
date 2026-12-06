@@ -86,7 +86,7 @@
 
 ## 5. 场景如何拆分
 
-当前 F5 统一运行 `yongchang_map_lab.tscn`，由它实例化 `session_debug_panel.tscn` 子控件。`scenes/dev/` 目前保留这两个场景；后续按独立编辑、复用或验证的实际需要增加。
+当前 F5 运行 `scenes/ui/main_menu.tscn`，开始游戏进入现有 `yongchang_map_lab.tscn`，由后者实例化 `session_debug_panel.tscn` 子控件。操作教程只在主菜单查看；主菜单与暂停控件不保存本局玩法状态。后续按独立编辑、复用或验证的实际需要增加场景。
 
 - 需要复用、独立编辑或独立生命周期时，才拆成子场景。例如角色、建筑和完整 UI 面板。
 - 只服务一个场景的几个标签、按钮或装饰，优先保留为子节点，不为每个节点建立一个 `.tscn`。
@@ -107,6 +107,8 @@
 - 逻辑格 **32 单位**，坐标转换统一走 Level 接口；文档明确参数是全局还是本地坐标。地形可建造、动态占位和工料分别由对应模块判断，不混在地图脚本里。
 
 ### 新增代码的书写约定
+
+现有脚本职责与体检命令见[脚本索引](CODE_STRUCTURE.md)。修改代码后可先运行`python tools/audit_scripts.py`检查格式、常见紧凑语句、命名及字面脚本引用；它不代替Godot导入与运行检查。普通`tools/check.ps1`在检测到Python时自动执行体检，没有Python会明确提示跳过，不增加游戏运行依赖。
 
 基于 Godot 官方 [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html) 制定，旧代码在相关任务中逐步对齐：
 

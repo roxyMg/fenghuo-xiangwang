@@ -103,20 +103,21 @@ func _check_purchase_and_physics() -> void:
 		"a real CharacterBody2D physically collides with the wooden obstacle")
 	var before := session.materials
 	_check(manager.try_remove(Vector2i(1, 0)) and not manager.try_remove(Vector2i(1, 0))
-		and not barricade.is_blocking and session.materials == before,
-		"day demolition is once-only, releases blocking immediately, and gives no refund")
+		and not barricade.is_blocking and session.materials == before + 2,
+		"day demolition is once-only, releases blocking immediately, and refunds two materials")
 	await physics_frame
 	await physics_frame
 	_check(not actor.test_move(actor.global_transform, Vector2(70, 0)),
 		"demolishing the wood removes its actual physics body")
 	actor.position = level.cell_to_world(Vector2i(6, 0))
 	await physics_frame
-	_check(not manager.try_place(Vector2i(6, 0), "barricade") and session.materials == before,
+	_check(not manager.try_place(Vector2i(6, 0), "barricade") and session.materials == before + 2,
 		"construction cannot embed an already present allied physical actor")
 	actor.queue_free()
 	_check(manager.try_place(Vector2i(5, 1), "arrow")
-		and not manager.can_remove(Vector2i(5, 1)),
-		"demolition is restricted to purchased wood and does not destroy towers")
+		and manager.can_remove(Vector2i(5, 1))
+		and manager.get_remove_refund(Vector2i(5, 1)) == 3,
+		"day demolition also accepts a purchased tower and previews its three-material refund")
 	var civilian := Node2D.new()
 	civilian.position = level.cell_to_world(Vector2i(5, 0))
 	fixture.add_child(civilian)

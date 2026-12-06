@@ -4,6 +4,7 @@ extends RouteEnemy
 
 signal withdrew(enemy: RouteEnemy)
 
+const UNIT_VISUAL_SCRIPT = preload("res://scripts/actors/unit_visual.gd")
 const NAVIGATION = preload("res://scripts/systems/tactical_navigation.gd")
 const SLASH_DURATION: float = 0.14
 const INTERCEPT_CONTACT_DISTANCE: float = 24.0
@@ -20,19 +21,26 @@ const INTERCEPT_CONTACT_DISTANCE: float = 24.0
 @export var collision_clearance: float = 9.0
 
 var enemy_kind: String:
-	get: return _get_enemy_kind()
+	get:
+		return _get_enemy_kind()
 var display_name: String:
-	get: return _get_display_name()
+	get:
+		return _get_display_name()
 var melee_target: Node2D:
-	get: return _melee_target if is_instance_valid(_melee_target) else null
+	get:
+		return _melee_target if is_instance_valid(_melee_target) else null
 var route_anchor: Vector2:
-	get: return _route_anchor
+	get:
+		return _route_anchor
 var is_winding_up: bool:
-	get: return _windup_remaining > 0.0 and not is_dead
+	get:
+		return _windup_remaining > 0.0 and not is_dead
 var windup_remaining: float:
-	get: return _windup_remaining
+	get:
+		return _windup_remaining
 var is_withdrawing: bool:
-	get: return _withdrawing
+	get:
+		return _withdrawing
 var combat_state: String:
 	get:
 		if is_dead:
@@ -71,6 +79,22 @@ var _withdraw_emitted: bool = false
 var _facing := Vector2.LEFT
 var _walk_clock: float = 0.0
 var _interceptor: Node2D
+var _unit_visual: UnitVisual
+
+
+func _ready() -> void:
+	super._ready()
+	_unit_visual = UNIT_VISUAL_SCRIPT.new()
+	var kind := "enemy_spearman" if enemy_kind == "spearman" else enemy_kind
+	_unit_visual.configure(kind, global_position, true)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+func _process(delta: float) -> void:
+	if not _simulation_enabled or is_dead:
+		return
+	_unit_visual.advance(delta, global_position, _facing, _get_visual_attack_stage())
+	queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
@@ -316,7 +340,7 @@ func _get_display_name() -> String:
 
 
 func get_attack_description() -> String:
-	return "红球短刀；黄弧蓄力，白弧挥刀。拉开或隔断可避开攻击。"
+	return "持刀者；黄弧蓄力，白弧挥刀。拉开或隔断可避开攻击。"
 
 
 func get_combat_status() -> String:
@@ -332,13 +356,20 @@ func get_combat_status() -> String:
 	if structure == _core and structure != null:
 		return "攻击宗祠"
 	match combat_state:
-		"dead": return "已阵亡"
-		"withdrawn": return "已撤离"
-		"return": return "返回原路"
-		"recover": return "挥刀收势"
-		"chase": return "近身追击"
-		"withdraw": return "原路撤退"
-		"hold": return "终点警戒"
+		"dead":
+			return "已阵亡"
+		"withdrawn":
+			return "已撤离"
+		"return":
+			return "返回原路"
+		"recover":
+			return "挥刀收势"
+		"chase":
+			return "近身追击"
+		"withdraw":
+			return "原路撤退"
+		"hold":
+			return "终点警戒"
 	return "沿路进攻"
 
 
@@ -604,11 +635,22 @@ func _face(direction: Vector2) -> void:
 		_walk_clock += direction.length() * 0.13
 
 
+func _get_visual_attack_stage() -> int:
+	if is_winding_up:
+		return 1
+	return 2 if _slash_remaining > 0.0 else 0
+
+
+func _draw_unit_art() -> bool:
+	return _unit_visual != null and _unit_visual.draw_on(self, _hit_flash > 0.0)
+
+
 func _draw() -> void:
-	draw_circle(Vector2(0, 4), 10.0, Color(0.1, 0.03, 0.02, 0.3))
-	var colour := Color("ffe2b8") if _hit_flash > 0.0 else body_color
-	draw_circle(Vector2.ZERO, 9.0, colour)
-	draw_circle(Vector2.ZERO, 9.0, Color("702c2a"), false, 1.5)
+	if not _draw_unit_art():
+		draw_circle(Vector2(0, 4), 10.0, Color(0.1, 0.03, 0.02, 0.3))
+		var colour := Color("ffe2b8") if _hit_flash > 0.0 else body_color
+		draw_circle(Vector2.ZERO, 9.0, colour)
+		draw_circle(Vector2.ZERO, 9.0, Color("702c2a"), false, 1.5)
 	var angle := _facing.angle()
 	var knife_angle := angle + 0.48
 	if is_winding_up:
@@ -627,10 +669,11 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 12.0, angle + 1.9, angle + 4.4, 16, Color("85bdc0"), 1.5)
 	elif _has_reached_endpoint and not _can_attack_core:
 		draw_circle(Vector2.ZERO, 12.0, Color("e0bb79"), false, 1.0)
-	var grip := Vector2(8, 3 + sin(_walk_clock) * 0.5).rotated(knife_angle)
-	var tip := Vector2(20, 3).rotated(knife_angle)
-	draw_line(grip, tip, Color("fff0cf"), 2.4)
-	draw_line(Vector2(10, 0).rotated(knife_angle), Vector2(10, 6).rotated(knife_angle),
-		Color("523d31"), 2.0)
-	draw_rect(Rect2(-11, -16, 22, 3), Color("472c2a"))
-	draw_rect(Rect2(-11, -16, 22.0 * health / maxi(1, max_health), 3), Color("f0c69b"))
+	if not _unit_visual.has_art():
+		var grip := Vector2(8, 3 + sin(_walk_clock) * 0.5).rotated(knife_angle)
+		var tip := Vector2(20, 3).rotated(knife_angle)
+		draw_line(grip, tip, Color("fff0cf"), 2.4)
+		draw_line(Vector2(10, 0).rotated(knife_angle), Vector2(10, 6).rotated(knife_angle),
+			Color("523d31"), 2.0)
+	draw_rect(Rect2(-8, -19, 16, 2), Color("472c2a"))
+	draw_rect(Rect2(-8, -19, 16.0 * health / maxi(1, max_health), 2), Color("f0c69b"))

@@ -338,8 +338,10 @@ func _check_static_geometry(level: YongchangGraybox, layout: Dictionary) -> void
 		for point in entry["points"]:
 			var sample := Vector2(point[0], point[1])
 			if not level.is_walkable(level.to_global(sample)):
-				if entry["kind"] == "water": water_blocks = true
-				if entry["kind"] == "ridge": ridge_blocks = true
+				if entry["kind"] == "water":
+					water_blocks = true
+				if entry["kind"] == "ridge":
+					ridge_blocks = true
 	_check(water_blocks and ridge_blocks, "water and the western ridge still obstruct passage")
 
 
@@ -371,12 +373,16 @@ func _check_villages(level: YongchangGraybox, layout: Dictionary) -> void:
 		var signal_site: Vector2 = village.get_meta("signal_site", Vector2.INF)
 		var exterior_side: bool = false
 		match village_name:
-			"North": exterior_side = assembly.y < level.fortress_bounds.position.y
-			"South": exterior_side = assembly.y > level.fortress_bounds.end.y
-			"NorthEast": exterior_side = assembly.x > level.fortress_bounds.end.x \
-				and assembly.y < level.fortress_bounds.get_center().y
-			"SouthEast": exterior_side = assembly.x > level.fortress_bounds.end.x \
-				and assembly.y > level.fortress_bounds.get_center().y
+			"North":
+				exterior_side = assembly.y < level.fortress_bounds.position.y
+			"South":
+				exterior_side = assembly.y > level.fortress_bounds.end.y
+			"NorthEast":
+				exterior_side = assembly.x > level.fortress_bounds.end.x \
+					and assembly.y < level.fortress_bounds.get_center().y
+			"SouthEast":
+				exterior_side = assembly.x > level.fortress_bounds.end.x \
+					and assembly.y > level.fortress_bounds.get_center().y
 		_check(exterior_side, "the village occupies its intended exterior side: " + village_name)
 		_check(_has_actor_clearance(level, assembly),
 			"the village assembly point is open to civilian-sized actors: " + village_name)

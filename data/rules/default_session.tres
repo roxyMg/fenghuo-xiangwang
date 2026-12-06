@@ -5,11 +5,11 @@
 [resource]
 script = ExtResource("1")
 total_nights = 5
-initial_materials = 12
-daily_materials = 6
+initial_materials = 24
+daily_materials = 12
 grid_size = 32
 total_villagers = 12
 rescue_goal = 8
-lumber_materials_per_worker = 2
+lumber_materials_per_worker = 4
 lumber_away_seconds = 12.0
 ally_recovery_seconds = 30.0

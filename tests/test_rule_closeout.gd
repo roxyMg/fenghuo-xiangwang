@@ -35,7 +35,8 @@ func _run() -> void:
 	lab.player.set_physics_process(false)
 	for ally in lab.followers:
 		ally.set_physics_process(false)
-	_check(lab.player.global_position.is_equal_approx(Vector2(896,944))
+	var muster: Vector2 = lab.level.to_global(Vector2(896,944))
+	_check(lab.player.global_position.is_equal_approx(muster)
 		and lab.level.get_marker("PlayerSpawn").global_position == lab.player.global_position,
 		"the actual F5 player and runtime marker start in front of the barbican outer gate")
 	_check(recovery.recovery_delay == lab.session.rules.ally_recovery_seconds
@@ -71,7 +72,7 @@ func _run() -> void:
 	_step_recovery(recovery,31.0)
 	_check(lab.player.get_instance_id() == commander_id and not lab.player.is_dead
 		and lab.player.health == lab.player.max_health and lab.player.visible
-		and lab.player.global_position.distance_to(Vector2(896,944)) < 160,
+		and lab.player.global_position.distance_to(muster) < 160,
 		"the same player returns at a legal muster point with full health after H resumes")
 	var follower: Follower = lab.followers[0]
 	var follower_id := follower.get_instance_id()
@@ -115,12 +116,12 @@ func _run() -> void:
 			lumber._physics_process(0.05)
 			if lumber.get_workers().is_empty():
 				break
-	_check(lab.session.materials == materials+2 and lab.session.lumber_income_today == 2
+	_check(lab.session.materials == materials+4 and lab.session.lumber_income_today == 4
 		and villager.visible and lab.evacuation_manager.rescued_count == 1
 		and not villager.is_in_group("damageable_villagers"),
-		"a full real-map round trip deposits two materials without rescuing or exposing the civilian again")
+		"a full real-map round trip deposits four materials without rescuing or exposing the civilian again")
 	lab._refresh_combat_status()
-	_check(lab.lumber_label.text.contains("今日+2") and lumber.get_workers().is_empty(),
+	_check(lab.lumber_label.text.contains("今日+4") and lumber.get_workers().is_empty(),
 		"the entry displays earned materials and does not restart the same worker today")
 	lab.session.report_core_destroyed()
 	follower.take_damage(follower.health)

@@ -37,7 +37,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var before: Array = lab.evacuation_manager.get_villagers()
-	_check(lab.build_manager.try_place(anchor,"barracks") and lab.session.materials == 4,
+	_check(lab.build_manager.try_place(anchor,"barracks") and lab.session.materials == 16,
 		"the real construction signal binds a paid barracks through the existing entry")
 	var barracks = lab.build_manager.get_building_at(anchor + Vector2i(2,2))
 	barracks.set_physics_process(false)

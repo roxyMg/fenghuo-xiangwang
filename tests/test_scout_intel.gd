@@ -1,5 +1,5 @@
 extends SceneTree
-## Daytime scouting depends on connected front-line outposts and exterior route coverage.
+## Daytime scouting depends on connected front-line relays and exterior route coverage.
 
 const SCOUT_SCRIPT = preload("res://scripts/systems/scout_intel.gd")
 
@@ -51,6 +51,7 @@ func _check_scouting_rules() -> void:
 	test_route.set_meta("spawn_enabled", false)
 	_add_route(routes, "Villagers", [Vector2(1000, 400), Vector2(160, 400)], "villager", [1])
 	var manager := IntelTestManager.new()
+	manager.level = level
 	fixture.add_child(manager)
 	var intel := SCOUT_SCRIPT.new()
 	intel.reconnaissance_radius = 64.0
@@ -59,27 +60,27 @@ func _check_scouting_rules() -> void:
 	intel.intel_changed.connect(func(): events.append(1))
 	intel.bind(session, level, manager)
 	_check(intel.get_revealed_route_ids().is_empty(), "an empty map reveals no attack routes")
-	var ordinary := _add_building(fixture, manager, "signal", Vector2(368, 368), true)
+	var ordinary := _add_building(fixture, manager, "arrow", Vector2(368, 368), true)
 	manager.network_changed.emit()
 	_check(intel.get_revealed_route_ids().is_empty()
-		and intel.get_outpost_status(ordinary).contains("不提供"),
-		"ordinary signal relays do not gain scouting merely by being forward and connected")
-	var outpost := _add_building(fixture, manager, "outpost", Vector2(176, 176), true)
+		and intel.get_relay_status(ordinary).contains("不提供"),
+		"ordinary arrow towers do not gain scouting merely by being forward and connected")
+	var relay := _add_building(fixture, manager, "signal", Vector2(176, 176), true)
 	manager.network_changed.emit()
 	_check(intel.get_revealed_route_ids().is_empty()
-		and intel.get_outpost_status(outpost).contains("城外前沿"),
-		"an indoor outpost cannot scout through a nearby interior route tail")
-	outpost.global_position = Vector2(368, 368)
-	outpost.set_connected(false)
+		and intel.get_relay_status(relay).contains("城外前沿"),
+		"an indoor relay cannot scout through a nearby interior route tail")
+	relay.global_position = Vector2(368, 368)
+	relay.set_connected(false)
 	manager.network_changed.emit()
 	_check(intel.get_revealed_route_ids().is_empty()
-		and intel.get_outpost_status(outpost).contains("未接通"),
-		"an unconnected front-line outpost cannot return route intelligence")
-	outpost.set_connected(true)
+		and intel.get_relay_status(relay).contains("未接通"),
+		"an unconnected front-line relay cannot return route intelligence")
+	relay.set_connected(true)
 	manager.network_changed.emit()
 	_check(intel.get_revealed_route_ids() == ["EastRoad"],
-		"a connected outpost reveals only the current night's enabled enemy route")
-	_check(outpost.global_position.distance_to(Vector2(1000, 400)) > 64.0
+		"a connected relay reveals only the current night's enabled enemy route")
+	_check(relay.global_position.distance_to(Vector2(1000, 400)) > 64.0
 		and intel.can_preview_route("EastRoad"),
 		"scouting detects a nearby route segment even when its spawn is far away")
 	_check(not intel.can_preview_route("SecondNight") and not intel.can_preview_route("CoverageOnly")
@@ -88,48 +89,48 @@ func _check_scouting_rules() -> void:
 	var snapshot: Array[String] = intel.get_revealed_route_ids()
 	snapshot.clear()
 	_check(intel.can_preview_route("EastRoad"), "the revealed route list is a read-only snapshot")
-	_check(intel.get_outpost_status(outpost).contains("1 条"),
-		"the outpost reports the number of routes that it actually covers")
-	outpost.global_position = Vector2(368, 464)
+	_check(intel.get_relay_status(relay).contains("1 条"),
+		"the relay reports the number of routes that it actually covers")
+	relay.global_position = Vector2(368, 464)
 	manager.network_changed.emit()
 	_check(intel.can_preview_route("EastRoad"), "the reconnaissance radius includes its exact boundary")
-	outpost.global_position.y += 0.1
+	relay.global_position.y += 0.1
 	manager.network_changed.emit()
 	_check(intel.get_revealed_route_ids().is_empty(), "a segment outside the radius is not revealed")
-	outpost.global_position = Vector2(368, 176)
+	relay.global_position = Vector2(368, 176)
 	manager.network_changed.emit()
 	_check(intel.get_revealed_route_ids().is_empty(),
 		"being near an indoor final segment does not expose an unseen exterior approach")
-	outpost.global_position = Vector2(5000, 5000)
+	relay.global_position = Vector2(5000, 5000)
 	manager.network_changed.emit()
 	_check(intel.get_revealed_route_ids().is_empty()
-		and intel.get_outpost_status(outpost).contains("合法"),
+		and intel.get_relay_status(relay).contains("合法"),
 		"out-of-map placement cannot supply intelligence")
 	level.position = Vector2(90, -40)
 	level.rotation = 0.3
 	level.scale = Vector2.ONE * 1.25
-	outpost.global_position = level.to_global(Vector2(368, 368))
+	relay.global_position = level.to_global(Vector2(368, 368))
 	manager.network_changed.emit()
 	_check(intel.can_preview_route("EastRoad"),
 		"front-line bounds and coverage survive translated, rotated and scaled maps")
 	intel.set_simulation_enabled(false)
 	_check(intel.get_revealed_route_ids().is_empty()
-		and intel.get_outpost_status(outpost).contains("暂停"),
+		and intel.get_relay_status(relay).contains("暂停"),
 		"reference inspection suspends daytime intelligence")
 	intel.set_simulation_enabled(true)
-	_check(intel.can_preview_route("EastRoad"), "returning to gameplay recomputes the same outpost")
-	outpost.set_connected(false)
+	_check(intel.can_preview_route("EastRoad"), "returning to gameplay recomputes the same relay")
+	relay.set_connected(false)
 	manager.network_changed.emit()
 	_check(intel.get_revealed_route_ids().is_empty(), "breaking the signal chain immediately removes live intelligence")
-	outpost.set_connected(true)
+	relay.set_connected(true)
 	manager.network_changed.emit()
 	_check(intel.can_preview_route("EastRoad"), "restoring the signal chain restores scouting")
-	outpost.health = 0
+	relay.health = 0
 	manager.network_changed.emit()
 	_check(intel.get_revealed_route_ids().is_empty()
-		and intel.get_outpost_status(outpost).contains("已毁"),
-		"a destroyed outpost supplies no intelligence")
-	outpost.health = outpost.max_health
+		and intel.get_relay_status(relay).contains("已毁"),
+		"a destroyed relay supplies no intelligence")
+	relay.health = relay.max_health
 	manager.network_changed.emit()
 	var reference := IntelTestMap.new()
 	reference.layout_kind = "historical"
@@ -139,7 +140,7 @@ func _check_scouting_rules() -> void:
 	intel.set_level(level)
 	_check(intel.can_preview_route("EastRoad"), "returning to the gameplay map restores the current day")
 	_check(session.phase == GameSession.Phase.PREPARATION and session.day == 1
-		and session.materials == 12,
+		and session.materials == 24,
 		"scouting never changes phase, night number or materials")
 	session.start_night()
 	_check(intel.get_revealed_route_ids().is_empty(), "night hides the daytime planning overlay")
@@ -148,12 +149,13 @@ func _check_scouting_rules() -> void:
 	_check(intel.get_revealed_route_ids() == ["SecondNight"],
 		"the next preparation day recomputes routes rather than leaking the previous night")
 	var replacement := IntelTestManager.new()
+	replacement.level = level
 	fixture.add_child(replacement)
 	intel.bind(session, level, replacement)
 	var after_bind := events.size()
 	manager.network_changed.emit()
 	_check(intel.get_revealed_route_ids().is_empty() and events.size() == after_bind,
-		"rebinding disconnects the former network without retaining its outposts")
+		"rebinding disconnects the former network without retaining its relays")
 	fixture.free()
 
 
@@ -166,6 +168,7 @@ func _check_real_map_routes() -> void:
 	var session := GameSession.new()
 	fixture.add_child(session)
 	var manager := IntelTestManager.new()
+	manager.level = level
 	fixture.add_child(manager)
 	var intel := SCOUT_SCRIPT.new()
 	fixture.add_child(intel)
@@ -177,20 +180,20 @@ func _check_real_map_routes() -> void:
 		if not level.is_buildable(cell):
 			continue
 		var candidate := level.cell_to_world(cell)
-		if not level.fortress_bounds.has_point(level.to_local(candidate)) \
+		if not manager.is_in_city(candidate) \
 				and candidate.distance_to(junction) <= 128.0:
 			site = candidate
 			found = true
 			break
-	_check(found, "the actual coast road has legal nearby front-line outpost ground")
-	var outpost := _add_building(fixture, manager, "outpost", site, true)
+	_check(found, "the actual coast road has legal nearby front-line relay ground")
+	var relay := _add_building(fixture, manager, "signal", site, true)
 	manager.network_changed.emit()
 	_check(intel.get_revealed_route_ids() == ["CoastalRaid"],
-		"the real first-day outpost reveals CoastalRaid without later-night or validation paths")
-	outpost.set_connected(false)
+		"the real first-day relay reveals CoastalRaid without later-night or validation paths")
+	relay.set_connected(false)
 	manager.network_changed.emit()
 	_check(intel.get_revealed_route_ids().is_empty(),
-		"the real map's pre-night route is withdrawn when its outpost loses the signal")
+		"the real map's pre-night route is withdrawn when its relay loses the signal")
 	fixture.free()
 
 

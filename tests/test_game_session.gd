@@ -13,19 +13,19 @@ func _initialize() -> void:
 func _run() -> void:
 	var session := SessionScript.new()
 	root.add_child(session)
-	_check(session.day == 1 and session.materials == 12, "first day starts with initial materials")
+	_check(session.day == 1 and session.materials == 24, "first day starts with initial materials")
 	_check(not session.advance_day(), "cannot skip daytime")
 	_check(not session.report_night_cleared(), "cannot clear a night before it begins")
 	_check(not session.try_spend_materials(-2), "negative spending cannot mint materials")
-	_check(not session.try_spend_materials(13), "overspending is refused")
-	_check(session.try_spend_materials(3) and session.materials == 9, "valid spending is deducted once")
+	_check(not session.try_spend_materials(25), "overspending is refused")
+	_check(session.try_spend_materials(3) and session.materials == 21, "valid spending is deducted once")
 	_check(session.start_night(), "night starts")
 	_check(not session.start_night(), "night cannot start twice")
 	_check(session.report_night_cleared(), "cleared night enters dawn")
 	_check(not session.try_spend_materials(1), "settlement cannot spend materials")
 	_check(session.advance_day(), "dawn advances")
-	_check(session.day == 2 and session.materials == 15, "daily income is paid once")
-	_check(not session.advance_day() and session.materials == 15, "repeated settlement cannot duplicate income")
+	_check(session.day == 2 and session.materials == 33, "daily income is paid once")
+	_check(not session.advance_day() and session.materials == 33, "repeated settlement cannot duplicate income")
 	for night in range(2, 6):
 		_check(session.start_night(), "night %d starts" % night)
 		_check(session.report_night_cleared(), "night %d clears" % night)
@@ -35,7 +35,7 @@ func _run() -> void:
 	_check(session.failure_reason.is_empty() and not session.report_core_destroyed(),
 		"normal fifth-night completion has no failure reason and cannot be overwritten")
 	session.reset_run()
-	_check(session.day == 1 and session.materials == 12 and session.phase == SessionScript.Phase.PREPARATION, "restart clears run state")
+	_check(session.day == 1 and session.materials == 24 and session.phase == SessionScript.Phase.PREPARATION, "restart clears run state")
 	_check_refuge_loss(session)
 	_check_lumber_income(session)
 	session.free()
@@ -90,7 +90,7 @@ func _check_refuge_loss(session: GameSession) -> void:
 		"a lost run cannot clear, advance, spend or grant daily income")
 	session.reset_run()
 	_check(session.failure_reason.is_empty() and session.day == 1
-		and session.phase == SessionScript.Phase.PREPARATION and session.materials == 12,
+		and session.phase == SessionScript.Phase.PREPARATION and session.materials == 24,
 		"reset removes the old loss reason and restores session state")
 	core.free()
 	var fresh_core := RefugeScript.new()

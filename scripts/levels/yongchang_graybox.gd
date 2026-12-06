@@ -8,6 +8,14 @@ const CELL_SIZE: int = 32
 const PIXELS_PER_METRE: float = 4.0
 const MAP_BOUNDS := Rect2(-1600, -800, 5504, 4640)
 const FORTRESS_BOUNDS := Rect2(0, 0, 1796, 3028)
+const COMPACT_ART_BOUNDS := Rect2(-768, -640, 3840, 2688)
+const COMPACT_ART_LAYERS := {
+	"Terrain": preload("res://assets/art/terrain/yongchang_surface_01/ground_mud_banks.png"),
+	"RoadsAndBridges": preload("res://assets/art/terrain/yongchang_surface_01/roads_and_bridges_painted.png"),
+	"Fortifications": preload("res://assets/art/buildings/yongchang_fortifications_01/fortifications_roofed_outer.png"),
+	"Buildings": preload("res://assets/art/buildings/yongchang_buildings_04/housing_and_refuge_overlay.png"),
+}
+const SCENERY_ART = preload("res://scripts/levels/scenery_art.gd")
 
 @export var layout_kind: String = "historical"
 @export var map_bounds: Rect2 = MAP_BOUNDS
@@ -27,6 +35,57 @@ func _ready() -> void:
 	if ground != null:
 		ground.changed.connect(_queue_mask_sync)
 		_queue_mask_sync()
+		if not Engine.is_editor_hint():
+			_apply_compact_art(ground)
+
+
+func _apply_compact_art(ground: TileMapLayer) -> void:
+	if map_bounds != COMPACT_ART_BOUNDS:
+		return
+	for texture: Texture2D in COMPACT_ART_LAYERS.values():
+		if texture.get_size() != COMPACT_ART_BOUNDS.size:
+			push_warning("Compact art cannot align with the map: " + texture.resource_path)
+			return
+
+	var art := Node2D.new()
+	art.name = "ConfirmedMapArt"
+	art.position = COMPACT_ART_BOUNDS.position
+	art.z_index = -4
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(art)
+	for layer_name: String in COMPACT_ART_LAYERS:
+		var sprite := Sprite2D.new()
+		sprite.name = layer_name
+		sprite.texture = COMPACT_ART_LAYERS[layer_name]
+		sprite.centered = false
+		art.add_child(sprite)
+
+	# The baked Ground and geometry still supply terrain, collisions and anchors.
+	var ground_tint := ground.self_modulate
+	ground_tint.a = 0.0
+	ground.self_modulate = ground_tint
+	for path: String in ["Fortifications", "Details", "RefugeCore/Ground",
+			"RefugeCore/Structures", "RefugeCore/Details"]:
+		var graybox := get_node_or_null(path) as Node2D
+		if graybox != null:
+			graybox.hide()
+	for village in $Villages.get_children():
+		var structures := village.get_node_or_null("Structures") as Node2D
+		if structures != null:
+			structures.hide()
+		var props := village.get_node_or_null("Props") as Node2D
+		if props != null:
+			_hide_replaced_ground_props(props)
+	var landscape := get_node_or_null("Landscape") as Node2D
+	if landscape != null:
+		_hide_replaced_ground_props(landscape)
+	SCENERY_ART.apply(self)
+
+
+func _hide_replaced_ground_props(container: Node2D) -> void:
+	for prop in container.get_children():
+		if prop is Node2D and prop.get_meta("kind", "") in ["salt", "vegetables"]:
+			prop.hide()
 
 
 func world_to_cell(world_position: Vector2) -> Vector2i:

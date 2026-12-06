@@ -1,0 +1,192 @@
+{
+  "date": "2026-12-04",
+  "scope": "根据用户反馈重新绘制永昌堡固定建筑。采用偏左上方看到西侧山墙的高位正交斜俯视，降低屋面及墙身内线对比，补充贴地阴影和近处门前磨土。",
+  "generation_tool": "OpenAI 内置 ImageGen，具体模型标识未返回。六款素材单独生成，采用稿保留原始透明 RGBA PNG。",
+  "reference_crop": {
+    "path": "docs/media/art_direction_20261203/yongchang_wartime_map_preview.png",
+    "sha256": "cbca153c46b3936c6c7bad938af0c6565d967aafa1d8cde7ce87c2dab1f5b93c",
+    "crop_regions_xywh": [
+      [
+        344,
+        17,
+        66,
+        50
+      ],
+      [
+        462,
+        17,
+        65,
+        50
+      ],
+      [
+        311,
+        280,
+        66,
+        52
+      ]
+    ],
+    "role": "两间地图民居约束侧墙比例与视角，宗祠局部约束建筑形制。"
+  },
+  "standard_generation": {
+    "transparent_background": true,
+    "shared_prompt": "Draw exactly ONE brand-new independent architectural game sprite for 烽火相望, in the style of the accepted reference houses in the first TWO panels of the input, especially their angled camera. CAMERA IS THE MAIN REQUIREMENT: fixed elevated orthographic three-quarter view from slightly southwest, looking down from high above and a little from the left. Show the broad lower/front wall AND the clearly visible LEFT return / WEST triangular gable wall simultaneously. The left end wall must have substantial readable depth, typically occupying 15–25 percent of the visible width of the lower silhouette for houses (less for the hall if specified). The side's back base corner recedes UP-LEFT from its join with the front wall, exactly as in reference panels 1 and 2. Front foundation line and EAST–WEST roof ridge stay approximately horizontal; vertical posts stay vertical. No central straight-on elevation, no perfectly symmetric portrait around the screen center, no steep diamond/isometric ground grid, no vanishing point, no skewed verticals. Roof is broad from high above, with an obvious turning corner at the left gable and a large uninterrupted near roof slope. Render a slight darker muted warm-grey left end wall, warm cream plaster main facade, muted desaturated charcoal-blue/gray clay roof, and restrained earthy timber. Like the accepted map, hand-painted gouache in only a few low-contrast soft value planes. The darkest exterior contour is thin and soft charcoal; inner lines should be much lighter and substantially thinner than the outline. Roof only has 4–6 thin, low-contrast lengthwise grooves, no tile-by-tile grid, no texture speckles, no harsh blank white, no high-contrast insets, no patterned wood or brick. A little broad hatching is optional only if barely visible at game scale. One low stone sill at the base, believable low single-story construction and subtly varied surface tones. Mimic the two left reference houses' angle even for the hall (use the right panel only for the hall's character). Place the one subject fully inside the canvas centered, outside the architecture genuine transparent RGBA. No opaque backdrop, grass, props, furniture, people, fences, text, arrows, exterior cast shadow or outline glow. An external contact shadow will be composited only in the game-map preview. Asset must read clearly at 35–50 px visible width."
+  },
+  "wing_revision": {
+    "inputs": [
+      {
+        "path": "assets/art/buildings/yongchang_buildings_02/ancestral_wing_side.png",
+        "sha256": "b51d34ed8449533e3d7ee1d303f1ccd5adcaa14564266a451ada4f617c92759e"
+      },
+      {
+        "path": "assets/art/buildings/yongchang_buildings_03/village_house_wide_front.png",
+        "sha256": "6483bdacf3bb5152ddc508baf16bb356b60e59316b12b05f9dbeca21b5b9be63"
+      }
+    ],
+    "rejected_draft_prompt_suffix": "Draw one slim side wing with a long north–south roof ridge in screen space. Consistent high oblique map view so the short south gable and one slim RETURN wall are visible and shaded, not a flat stripe. Long quiet roof plane, only three narrow low-contrast long ridges, subtly warmed cream plaster at the lower gable, a small understated inward side entrance if visible. The roof/ground directions clearly run north to south screenwise, no rotated front-facing façade. The long narrow visual will fit a 24×64 footprint and supports mirroring for the other wing.",
+    "accepted_prompt": "Redraw ONE narrow north-south ancestral courtyard side wing. Image 1 is the existing vertical wing sprite and the authority for geometry, orientation and placement envelope. Image 2 is the approved new three-quarter building sprite and the authority for soft hand-painted detail, charcoal-blue clay tile, cream plaster, quiet internal lines and warm timber. Keep Image 1's long axis almost perfectly VERTICAL on the screen. Its centered ridge must be vertical within 4 DEGREES over its entire length, like a vertical line on graph paper; do not let top drift more than 5% of total sprite height to the left of the bottom. The vertical roof ridge and the front short gable at bottom stay on the same centerline. The entire visible pixel footprint is slim, about 30–39% as wide as it is tall, allowing two of these to sit beside an axis-aligned court. From high overhead reveal a narrow slightly shaded side wall on the RIGHT and the small south gable at the bottom, enough reading of thickness but almost no lateral drift. The side door may be indicated as a small quiet dark shape along that right side. Use the broad simplified blue-grey roof and airy shaded cream wall of Image 2, with only a few quiet tone strokes, no drawn individual tile patterns. Vertical premises stay vertical and no isometric diagonal. Edit is primarily making the original narrow vertical shape look naturally volumetric and paint-matched. Keep a single centered asset with real transparent PNG exterior, no ground, exterior cast shadow, surrounding structures or text.",
+    "reason": "首稿屋脊斜度过大。采用稿依据第二版厢房恢复近南北向屋脊，保留窄侧墙。"
+  },
+  "sprites": [
+    {
+      "path": "assets/art/buildings/yongchang_buildings_03/village_house_wide_front.png",
+      "size": [
+        1561,
+        1008
+      ],
+      "sha256": "6483bdacf3bb5152ddc508baf16bb356b60e59316b12b05f9dbeca21b5b9be63",
+      "imagegen_output_filename": "exec-5f7e295a-d9ae-457c-a3f2-f8c93d235b9d.png",
+      "prompt_suffix": "One wide three-bay house, main south-facing wall and really visible west end gable on the LEFT as in the first example. Broad near roof slope, small pale gable triangle underneath dark side eave at left. The side is about 19% of visible building width, front foundation line level. Single unadorned muted brown timber door centered on the SOUTH wall itself (its center is slightly right of the overall sprite midpoint), two tiny simple window/shutter marks in subdued plaster. One stone foot crease. Keep soft roof grooves, short walls and no highlighting. Target final silhouette ~1.55:1 for 96×64 footprints."
+    },
+    {
+      "path": "assets/art/buildings/yongchang_buildings_03/village_house_compact_front.png",
+      "size": [
+        1402,
+        1122
+      ],
+      "sha256": "d6e924d38c5cb7b5fb63bd88fd2f8f3b3d3d6f34cf35aeb786ac24acdbce1957",
+      "imagegen_output_filename": "exec-1e8a7302-e037-4ed7-b871-12b5e34ecfb1.png",
+      "prompt_suffix": "One narrower two-bay south-facing village house at the same elevated camera angle. Give it the obvious left side plane and small triangular gable of left-reference example number two, with shaded left wall receding up-left; leave a warm grey-cream lit main front, one small dark timber door and one plain window block. Left end wall around 20% of silhouette width, with simple base showing depth. The roof stays a large muted slate field with four subtle curved strokes. Near 1.2–1.3:1 footprint relation, 80×64 or 64×64 in world."
+    },
+    {
+      "path": "assets/art/buildings/yongchang_buildings_03/village_house_rear.png",
+      "size": [
+        1511,
+        1041
+      ],
+      "sha256": "475f60a5907215b6d5b1da00768c4bbe1a8f4324e40964e117082ac7e81fde70",
+      "imagegen_output_filename": "exec-24b6329e-9e24-4a13-a5a7-7ceed8bacbfa.png",
+      "prompt_suffix": "Show a north-facing wide house viewed from the SAME southwest camera, looking at the SOUTH/BACK wall and the WEST LEFT end wall, with a shaded west side thickness around 18–20% and visible roof gable corner on the left. Door faces away and is hidden, the visible back has a long muted ivory plaster band with one tiny high dark vent. Retain a single charcoal slate blue near roof plane with a few low-contrast rib lines and a level east–west ridge. Roof upper projection and left-return direction match front assets; no front-view flattening or turning entire sprite around. ~1.45:1 silhouette for 96/80×64 lots."
+    },
+    {
+      "path": "assets/art/buildings/yongchang_buildings_03/salt_work_shed.png",
+      "size": [
+        1402,
+        1122
+      ],
+      "sha256": "4a919722d955c1cc82f5630c28c689fb806cd3dc69cfd88e27edc6624530e608",
+      "imagegen_output_filename": "exec-183d465a-151b-45f6-8ba4-40a4e0371407.png",
+      "prompt_suffix": "Show a compact tile-roofed salt workshop with a plainly visible west gabled side WALL returning up-left beneath the roof. Use the same angle as the two left reference homes and a roof-dominant low form. The nearer visible long facade has one understated recessed open work-bay, two dull warm timber supports and a tiny low gray-ochre stove silhouette within the bay, torqueless rectangles only. No bricks, flame, smoke, storage objects, exterior bench or bold black. The shadow in the open bay is warm muted brown. Front wall exposed much wider than shaded side. ~1.25:1 for 80×64."
+    },
+    {
+      "path": "assets/art/buildings/yongchang_buildings_03/ancestral_hall.png",
+      "size": [
+        1717,
+        916
+      ],
+      "sha256": "758c627df66fa9e7ac19ee1f97d07f9404dd112f001e9c6a30f39c6153bac1ec",
+      "imagegen_output_filename": "exec-4040647a-506c-4a4e-bbcd-ced7ea8d0e58.png",
+      "prompt_suffix": "Draw one wider dignified single-eave three-bay ancestral hall. Use the roof and muted reddish timber style of reference panel 3 but apply the off-center southwest high view of panels 1 and 2. Make the left gable reveal itself, and put a shaded left return about 12–17% of lower visible width, receding up-left. The broad front porch stays near-horizontal with a plain recess and three visible timber supports; use no fine ornament, carvings or strong texture. Broad slate roof with only 5–6 soft shallow rib lines, front slim low stone sill with the faint suggestion of a small single step. Keep the set's muted cream/plaster and wood colors. ~1.9:1 for 128×64."
+    },
+    {
+      "path": "assets/art/buildings/yongchang_buildings_03/ancestral_wing_side.png",
+      "size": [
+        1055,
+        1491
+      ],
+      "sha256": "c16332c18301d5230663e2b8b1ff17ceb81ed74628f9723ba54c440bf3f50319",
+      "imagegen_output_filename": "exec-e09c2329-8974-4e7f-ae02-f6e0016f3ffb.png"
+    }
+  ],
+  "trial_placement": {
+    "layout": "data/maps/yongchang_compact_layout.json",
+    "bounds_world_xywh": [
+      -768,
+      -640,
+      3840,
+      2688
+    ],
+    "cells_xy": [
+      120,
+      84
+    ],
+    "pixels_per_cell": 32,
+    "village_structures": 16,
+    "refuge_structures": 3,
+    "underlays": [
+      {
+        "path": "assets/art/terrain/yongchang_base_landscape_03.png",
+        "sha256": "26e670c08bb9dcaf440d8930b5bca3b564431369f12bb65a03acc254e42bab6f"
+      },
+      {
+        "path": "docs/media/bridge_gate_revision_20261204/yongchang_surface_overlay_04.png",
+        "sha256": "2ee705ccefe4480f32bc82085c8c41b0b1b16295c7196e98b0054f9dce40023e"
+      },
+      {
+        "path": "docs/media/bridge_gate_revision_20261204/yongchang_fortifications_overlay_03.png",
+        "sha256": "e1bdff600bd3f30f9a0c7457cb7f1f5c8e73e375c379515b5f35cf0a54eb19c2"
+      }
+    ],
+    "refuge_walls": {
+      "count": 5,
+      "path": "docs/media/building_style_revision_20261204/yongchang_buildings_overlay.png",
+      "sha256": "d4c2320bb87102c097d606603e2a33751c96185cb1943aab9fff53b8e4ffe347",
+      "entrance_clear": true
+    },
+    "visual_adjustments": [
+      "EastShelterWing 水平镜像，两个厢房的侧门均朝向院内。",
+      "SouthEastHouse03 的绘制范围收至叠层像素 x2233，给渠岸留出间隔。"
+    ],
+    "contact_shadows": 19,
+    "door_to_road_gaps_px": {
+      "NorthHouse01": 33,
+      "SouthEastHouse03": 31,
+      "SouthHouse02": 11
+    },
+    "ground_effect_pixels": 14007
+  },
+  "outputs": [
+    {
+      "path": "docs/media/building_angle_revision_20261204/yongchang_buildings_overlay.png",
+      "size": [
+        3840,
+        2688
+      ],
+      "transparent": true,
+      "sha256": "85d92e4d9060ff595ed175745724e1b2c4eac086b7a506c3187fe5c1dfccfc10"
+    },
+    {
+      "path": "docs/media/building_angle_revision_20261204/yongchang_buildings_preview.png",
+      "size": [
+        1536,
+        1075
+      ],
+      "transparent": false,
+      "sha256": "67182278965931958f5cb2a5da01403103be1c7dde37b127845e580f2c1114d8"
+    },
+    {
+      "path": "docs/media/building_angle_revision_20261204/yongchang_buildings_detail.png",
+      "size": [
+        1180,
+        872
+      ],
+      "transparent": false,
+      "sha256": "dee8bbb7937ddb0c7da425001c8e82ae6ed50e3bbf7ddfc7d8d0ef9c10836938"
+    }
+  ],
+  "verification": [
+    "Godot 4.7.2 Compatibility 隔离工程以无界面方式导入并读取六张素材及三张交付图，核对尺寸、透明角落和素材 mipmap。",
+    "对照布图数据验证 19 个占地与朝向。建筑与接地效果的像素掩膜在水面、道路和城防上重合数为零。",
+    "与第二版叠层逐像素核对五段宗祠院墙，入口保持透明。整图与局部试铺经目视复核。"
+  ],
+  "status": "地图美术试铺，尚未接入主关卡。"
+}

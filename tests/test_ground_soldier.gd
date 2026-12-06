@@ -127,7 +127,7 @@ func _check_melee_and_freeze() -> void:
 	enemy = _enemy(f, Vector2(50, 0))
 	await physics_frame
 	_step(spear, 0.01)
-	enemy.global_position = Vector2(80, 0)
+	enemy.global_position = Vector2(120, 0)
 	_step(spear, 0.5)
 	_check(enemy.health == enemy.max_health and not spear.is_winding_up,
 		"moving beyond actual spear reach cancels the prepared strike instead of receiving remote damage")

@@ -33,4 +33,4 @@ func _is_matchlock() -> bool:
 
 
 func get_attack_description() -> String:
-	return "蓝灰球长铳；锁向瞄准1秒后射击，火光与烟雾后站定装填3秒。横移避开枪线，装填时接近。"
+	return "持火绳长铳；锁向瞄准1秒后射击，火光与烟雾后站定装填3秒。横移避开枪线，装填时接近。"

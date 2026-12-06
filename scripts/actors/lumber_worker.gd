@@ -4,23 +4,31 @@ extends Node2D
 
 const NAVIGATION = preload("res://scripts/systems/tactical_navigation.gd")
 const CLEARANCE: float = 6.0
+const UNIT_VISUAL_SCRIPT = preload("res://scripts/actors/unit_visual.gd")
 
 var worker_id: int = 0
 var speed: float = 84.0
 var trip_state: String:
-	get: return _state
+	get:
+		return _state
 var is_blocked: bool:
-	get: return _blocked or _departure_remaining > 0.0
+	get:
+		return _blocked or _departure_remaining > 0.0
 var is_away: bool:
-	get: return _state == "away"
+	get:
+		return _state == "away"
 var is_returning: bool:
-	get: return _state in ["fading_in", "returning"]
+	get:
+		return _state in ["fading_in", "returning"]
 var carrying_lumber: bool:
-	get: return _carrying
+	get:
+		return _carrying
 var home_position: Vector2:
-	get: return _home
+	get:
+		return _home
 var away_remaining: float:
-	get: return maxf(0.0, _away_duration - _phase_elapsed) if is_away else 0.0
+	get:
+		return maxf(0.0, _away_duration - _phase_elapsed) if is_away else 0.0
 
 var _state: String = "idle"
 var _points := PackedVector2Array()
@@ -36,12 +44,16 @@ var _externally_visible: bool = true
 var _completion_reported: bool = false
 var _facing := Vector2.LEFT
 var _walk_clock: float = 0.0
+var _unit_visual: UnitVisual
 
 
 func _ready() -> void:
 	z_index = 11
 	set_physics_process(false)
 	set_meta("role", "lumber_worker_visual")
+	_unit_visual = UNIT_VISUAL_SCRIPT.new()
+	_unit_visual.configure("villager", global_position)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	queue_redraw()
 
 
@@ -56,6 +68,8 @@ func start_trip(identity: int, points: PackedVector2Array, away_duration: float,
 	_points = points.duplicate()
 	_home = points[0]
 	global_position = _home
+	if _unit_visual != null:
+		_unit_visual.configure("villager", global_position)
 	_next_point = 1
 	_state = "outbound"
 	_phase_elapsed = 0.0
@@ -84,11 +98,16 @@ func get_combat_status() -> String:
 	if is_blocked:
 		return "出耕路受阻，等候通行" if _blocked else "等候依次出工"
 	match _state:
-		"outbound": return "经出耕小道前往后山"
-		"fading_out": return "进入后山"
-		"away": return "后山伐木 · %.1f秒" % away_remaining
-		"fading_in": return "携木返程"
-		"returning": return "运木返回宗祠"
+		"outbound":
+			return "经出耕小道前往后山"
+		"fading_out":
+			return "进入后山"
+		"away":
+			return "后山伐木 · %.1f秒" % away_remaining
+		"fading_in":
+			return "携木返程"
+		"returning":
+			return "运木返回宗祠"
 	return "已回宗祠"
 
 
@@ -156,6 +175,8 @@ func advance_trip(delta: float, map: Node2D, gates: Node = null,
 			_:
 				break
 	_apply_visibility()
+	if _unit_visual != null:
+		_unit_visual.advance(delta, global_position, _facing)
 	queue_redraw()
 	if _state == "complete" and not _completion_reported:
 		_completion_reported = true
@@ -191,12 +212,14 @@ func _apply_visibility() -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2(0, 3), 7.0, Color(0.04, 0.07, 0.04, 0.24))
-	var foot := sin(_walk_clock) * 2.0
-	draw_line(Vector2(-3, 3), Vector2(-3, 8 + foot), Color("6c6245"), 2.0)
-	draw_line(Vector2(3, 3), Vector2(3, 8 - foot), Color("6c6245"), 2.0)
-	draw_circle(Vector2.ZERO, 6.0, Color("c3ae72"))
-	draw_arc(Vector2(0, -1), 6.5, PI, TAU, 12, Color("e5d5a0"), 2.0)
+	var has_art := _unit_visual != null and _unit_visual.draw_on(self, false)
+	if not has_art:
+		draw_circle(Vector2(0, 3), 7.0, Color(0.04, 0.07, 0.04, 0.24))
+		var foot := sin(_walk_clock) * 2.0
+		draw_line(Vector2(-3, 3), Vector2(-3, 8 + foot), Color("6c6245"), 2.0)
+		draw_line(Vector2(3, 3), Vector2(3, 8 - foot), Color("6c6245"), 2.0)
+		draw_circle(Vector2.ZERO, 6.0, Color("c3ae72"))
+		draw_arc(Vector2(0, -1), 6.5, PI, TAU, 12, Color("e5d5a0"), 2.0)
 	if _carrying:
 		for offset in [-3,0,3]:
 			draw_line(Vector2(-8, offset), Vector2(7, offset + 3), Color("80623c"), 3.0)

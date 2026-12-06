@@ -424,7 +424,6 @@ func _check_real_refuge_trip() -> void:
 	current_scene = lab
 	await process_frame
 	await physics_frame
-	lab.tutorial_panel.hide()
 	lab.wave.set_physics_process(false)
 	lab.lumber_manager.set_physics_process(false)
 	lab.ally_recovery.set_physics_process(false)

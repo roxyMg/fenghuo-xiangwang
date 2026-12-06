@@ -186,8 +186,23 @@ func _resolve_pair(first: PlayerController, second: PlayerController, delta: flo
 	if mover == second:
 		side = -side
 	var amount := minf(2.0, maxf(0.0, separation_speed) * delta)
+	var yield_side := side
 	if not _nudge(mover, side * amount):
-		_nudge(mover, -side * amount)
+		if _nudge(mover, -side * amount):
+			yield_side = -side
+	# A centered idle body leaves less than one diameter on either side of a
+	# one-cell bridge. Back-and-forth nudges alone never open that passage.
+	var holder := second if mover == first else first
+	var blocked: bool = mover.is_order_blocked if mover is Follower \
+		else mover.velocity.dot(_intent(mover)) < mover.speed * 0.25
+	if blocked and holder is Follower \
+			and holder.order_mode == Follower.OrderMode.GUARD and holder.has_reached_guard_position:
+		if holder is GroundSoldier and (holder.current_intercept_count > 0 or holder.is_winding_up):
+			return
+		for motion in [-yield_side * amount, yield_side * amount]:
+			if holder.can_yield_guard_to(holder.global_position + motion) and _nudge(holder, motion):
+				holder.record_guard_yield()
+				break
 
 
 func _nudge(actor: PlayerController, motion: Vector2) -> bool:
@@ -212,6 +227,11 @@ func _intent(actor: PlayerController) -> Vector2:
 				and actor.global_position.distance_to(_commander.global_position) > actor.following_distance:
 			return actor.global_position.direction_to(_commander.global_position)
 		return Vector2.ZERO
+	if actor == _commander:
+		var focus := actor.get_viewport().gui_get_focus_owner()
+		if focus is LineEdit or focus is TextEdit:
+			return Vector2.ZERO
+		return Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	return actor.velocity.normalized()
 
 

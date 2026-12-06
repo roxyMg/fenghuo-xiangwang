@@ -26,19 +26,26 @@ var attack_phase: String:
 			return "reload"
 		return "melee" if is_winding_up else "none"
 var locked_aim_point: Vector2:
-	get: return _locked_aim_point
+	get:
+		return _locked_aim_point
 var locked_direction: Vector2:
-	get: return _locked_direction
+	get:
+		return _locked_direction
 var aim_remaining: float:
-	get: return _windup_remaining if _ranged_aiming else 0.0
+	get:
+		return _windup_remaining if _ranged_aiming else 0.0
 var reload_remaining: float:
-	get: return _recovery_remaining if _reload_active else 0.0
+	get:
+		return _recovery_remaining if _reload_active else 0.0
 var projectile_active: bool:
-	get: return _projectile_active
+	get:
+		return _projectile_active
 var projectile_position: Vector2:
-	get: return _projectile_position
+	get:
+		return _projectile_position
 var shot_count: int:
-	get: return _shot_count
+	get:
+		return _shot_count
 
 var _ranged_aiming: bool = false
 var _reload_active: bool = false
@@ -268,10 +275,35 @@ func _select_target() -> void:
 
 
 func _can_pursue(target: Node2D) -> bool:
-	return _target_available(target) \
-		and target.global_position.distance_to(_route_anchor) <= maxf(0.0, chase_leash) \
-		and global_position.distance_to(target.global_position) <= maxf(alert_radius, chase_leash) \
-		and _shot_clear(global_position, target.global_position)
+	if not _target_available(target) \
+			or target.global_position.distance_to(_route_anchor) > maxf(0.0, chase_leash) \
+			or global_position.distance_to(target.global_position) > maxf(alert_radius, chase_leash) \
+			or not _shot_clear(global_position, target.global_position):
+		return false
+	# A clear shot over water does not imply a walkable approach. Reject a chase
+	# which would hit the bank, return, then reacquire this same distant target.
+	if global_position.distance_to(target.global_position) <= maxf(0.0, ranged_range):
+		return true
+	return _segment_clear(global_position, _firing_approach_point(target), collision_clearance)
+
+
+func _firing_approach_point(target: Node2D) -> Vector2:
+	var gap := global_position.distance_to(target.global_position)
+	return global_position.move_toward(target.global_position,
+		maxf(0.0, gap - maxf(0.0, ranged_range - 1.0)))
+
+
+func _advance_chase(distance: float) -> void:
+	if _melee_target == get_interceptor():
+		super._advance_chase(distance)
+		return
+	# Stop at the same validated firing point even during a long physics frame.
+	var desired := global_position.move_toward(_firing_approach_point(_melee_target), distance)
+	if desired.distance_to(_route_anchor) > maxf(0.0, chase_leash) or not _move_local(desired):
+		_end_engagement()
+		return
+	if _chase_trail.is_empty() or not _chase_trail[-1].is_equal_approx(global_position):
+		_chase_trail.append(global_position)
 
 
 func _end_engagement() -> void:
@@ -359,10 +391,19 @@ func _first_projectile_target(start: Vector2, end: Vector2) -> Dictionary:
 	return selected
 
 
+func _get_visual_attack_stage() -> int:
+	if _ranged_aiming:
+		return 1
+	if _muzzle_remaining > 0.0 or _projectile_active:
+		return 2
+	return super._get_visual_attack_stage()
+
+
 func _draw() -> void:
-	draw_circle(Vector2(0, 4), 10.0, Color(0.04, 0.08, 0.07, 0.32))
-	draw_circle(Vector2.ZERO, 9.0, Color("fff2d5") if _hit_flash > 0.0 else body_color)
-	draw_circle(Vector2.ZERO, 10.0, Color("344b43"), false, 1.6)
+	if not _draw_unit_art():
+		draw_circle(Vector2(0, 4), 10.0, Color(0.04, 0.08, 0.07, 0.32))
+		draw_circle(Vector2.ZERO, 9.0, Color("fff2d5") if _hit_flash > 0.0 else body_color)
+		draw_circle(Vector2.ZERO, 10.0, Color("344b43"), false, 1.6)
 	var angle := _facing.angle()
 	if _ranged_aiming:
 		var end := to_local(_locked_aim_point)
@@ -374,8 +415,10 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 17.0, -PI * 0.5, -PI * 0.5 + TAU * ready, 28, warning, 2)
 	if _is_matchlock():
 		_draw_matchlock(angle)
-	else:
+	elif enemy_kind != "archer":
 		_draw_bow(angle)
+	else:
+		_draw_backup_knife(angle)
 	if _reload_active and _recovery_remaining > 0.0:
 		var loaded := 1.0 - _recovery_remaining / maxf(0.01, reload_duration)
 		draw_arc(Vector2.ZERO, 16.0, -PI * 0.5, -PI * 0.5 + TAU * loaded, 28,
@@ -398,8 +441,8 @@ func _draw() -> void:
 			var smoke := muzzle + _last_shot_direction * (4 + age * 20 + index * 4) \
 				+ Vector2(0, -age * (8 + index * 4))
 			draw_circle(smoke, 3 + age * 5, Color(0.83, 0.80, 0.69, (1.0 - age) * 0.35))
-	draw_rect(Rect2(-11, -19, 22, 3), Color("293a36"))
-	draw_rect(Rect2(-11, -19, 22.0 * health / maxi(1, max_health), 3), Color("cfdbc0"))
+	draw_rect(Rect2(-8, -19, 16, 2), Color("293a36"))
+	draw_rect(Rect2(-8, -19, 16.0 * health / maxi(1, max_health), 2), Color("cfdbc0"))
 
 
 func _draw_bow(angle: float) -> void:
@@ -420,12 +463,14 @@ func _draw_bow(angle: float) -> void:
 
 func _draw_matchlock(angle: float) -> void:
 	var weapon_angle := angle + (0.5 if _reload_active and not _ranged_aiming else 0.0)
-	draw_line(Vector2(-12, 4).rotated(weapon_angle), Vector2(8, 4).rotated(weapon_angle),
-		Color("aa7953"), 5)
-	draw_line(Vector2(2, 4).rotated(weapon_angle), Vector2(29, 4).rotated(weapon_angle),
-		Color("c4ccca"), 3)
-	draw_line(Vector2(8, 4).rotated(weapon_angle), Vector2(8, -1).rotated(weapon_angle),
-		Color("e0a162"), 1.5)
+	# The supplied poses already contain a gun; retain only independent effects.
+	if _unit_visual == null or not _unit_visual.has_art():
+		draw_line(Vector2(-12, 4).rotated(weapon_angle), Vector2(8, 4).rotated(weapon_angle),
+			Color("aa7953"), 5)
+		draw_line(Vector2(2, 4).rotated(weapon_angle), Vector2(29, 4).rotated(weapon_angle),
+			Color("c4ccca"), 3)
+		draw_line(Vector2(8, 4).rotated(weapon_angle), Vector2(8, -1).rotated(weapon_angle),
+			Color("e0a162"), 1.5)
 	if _muzzle_remaining > 0.0:
 		var muzzle := to_local(_last_shot_origin + _last_shot_direction * 30)
 		var side := _last_shot_direction.orthogonal() * 5

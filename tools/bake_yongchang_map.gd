@@ -374,10 +374,14 @@ func _road_outline_points(key: Vector2i, start: int, end: int,
 ## Optional style changes appearance only. Collision/build rules still use kind.
 func _surface_color(kind: String, style: String, is_rice_paddy: bool) -> Color:
 	match style:
-		"salt_pan": return Color("a7b8b2")
-		"estuary": return Color("7898a1")
-		"shore": return Color("c0b596")
-		"dry_ground": return Color("b8b29b")
+		"salt_pan":
+			return Color("a7b8b2")
+		"estuary":
+			return Color("7898a1")
+		"shore":
+			return Color("c0b596")
+		"dry_ground":
+			return Color("b8b29b")
 	if is_rice_paddy:
 		return Color("b8ae7c")
 	return COLORS[kind]

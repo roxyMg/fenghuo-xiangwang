@@ -21,7 +21,6 @@ func _run() -> void:
 	root.add_child(lab)
 	await process_frame
 	await physics_frame
-	lab.tutorial_panel.hide()
 	lab.wave.set_physics_process(false)
 	lab.lumber_manager.set_physics_process(false)
 	lab.ally_recovery.set_physics_process(false)
@@ -154,15 +153,15 @@ func _run() -> void:
 	_click(lab, empty)
 	_check(lab.player._combat._cooldown > 0.0, "a short empty-ground night click still fires on release")
 	lab.player._combat._physics_process(1.0)
-	var inspection: Control = lab.detail_label.get_parent()
+	var inspection: Control = lab.battle_hud.info_panel
 	var ui_point := inspection.get_global_rect().get_center()
 	_seed(lab, [1])
 	_drag(lab, ui_point, empty)
 	_check(_selected(lab, [1]) and not lab.selection_drag_active
 		and is_zero_approx(lab.player._combat._cooldown), "the inspection panel cannot initiate map selection or shooting")
-	_drag(lab, lab.evacuation_panel.get_global_rect().get_center(), empty)
+	_drag(lab, lab.battle_hud.phase_button.get_global_rect().get_center(), empty)
 	_check(_selected(lab, [1]) and is_zero_approx(lab.player._combat._cooldown),
-		"the civilian panel cannot initiate map selection or shooting")
+		"the bottom HUD cannot initiate map selection or shooting")
 	_press(lab, all_start)
 	_motion(lab, Vector2(-100, -100))
 	_check(lab.selection_drag_active and lab.selection_rect.position == lab.map_rect().position,

@@ -1,0 +1,118 @@
+{
+	"date": "2026-12-06",
+	"menu_button_rects": {
+		"quit": [
+			1172,
+			591,
+			382,
+			76
+		],
+		"start": [
+			1172,
+			394,
+			382,
+			78
+		],
+		"tutorial": [
+			1172,
+			493,
+			382,
+			76
+		]
+	},
+	"operation": "Crop existing pixels; icons discard background outside a thirteen-pixel neighborhood of the supplied pale shapes, retaining their original black outlines. No recoloring, repainting or generated pixels.",
+	"pieces": [
+		{
+			"background_mask": false,
+			"destination": "res://assets/art/ui/yongchang_ui_01/main_menu.png",
+			"sha256": "dd37b856c6e09f8edd7328349de4b426bf3d84271216bbcd333678ed0b16ec38",
+			"source": "res://art/主页/主页图.png",
+			"source_rect": [
+				0,
+				0,
+				1679,
+				937
+			],
+			"source_sha256": "6be9f1d573b104a4b6901cbf620aa7ebda242a26f9c27c25541a88b0e50578e6"
+		},
+		{
+			"background_mask": false,
+			"destination": "res://assets/art/ui/yongchang_ui_01/menu_paper.png",
+			"sha256": "5787bf6ad72f7070d463c024b749627cb365cbef97cb9937daea9e4ec0d8bfcc",
+			"source": "res://art/主页/主页图.png",
+			"source_rect": [
+				790,
+				20,
+				280,
+				130
+			],
+			"source_sha256": "6be9f1d573b104a4b6901cbf620aa7ebda242a26f9c27c25541a88b0e50578e6"
+		},
+		{
+			"background_mask": true,
+			"destination": "res://assets/art/ui/yongchang_ui_01/building_arrow.png",
+			"sha256": "f972fe1f1e1b39845950911d279a6b04f7ef2dd68e8cb8dd7b11cbd82bfbbc78",
+			"source": "res://art/主页/建筑图标UI图.png",
+			"source_rect": [
+				88,
+				230,
+				222,
+				415
+			],
+			"source_sha256": "cce82239f0d55b3963615b9faf836343d750661e543491e63ee8d212e5397658"
+		},
+		{
+			"background_mask": true,
+			"destination": "res://assets/art/ui/yongchang_ui_01/building_tiger.png",
+			"sha256": "dbbfaebde3eb81e8c09fb6132a1ed62227589b4ec63fad4e87407fff952ea2f0",
+			"source": "res://art/主页/建筑图标UI图.png",
+			"source_rect": [
+				370,
+				348,
+				296,
+				297
+			],
+			"source_sha256": "cce82239f0d55b3963615b9faf836343d750661e543491e63ee8d212e5397658"
+		},
+		{
+			"background_mask": true,
+			"destination": "res://assets/art/ui/yongchang_ui_01/building_barricade.png",
+			"sha256": "abac59f81c7d28d70e9ee43b2c0de67ae14289d005349ed560614c4b692d8920",
+			"source": "res://art/主页/建筑图标UI图.png",
+			"source_rect": [
+				695,
+				397,
+				309,
+				248
+			],
+			"source_sha256": "cce82239f0d55b3963615b9faf836343d750661e543491e63ee8d212e5397658"
+		},
+		{
+			"background_mask": true,
+			"destination": "res://assets/art/ui/yongchang_ui_01/building_signal.png",
+			"sha256": "02465eaca66819cb25f316ca53ed8c99e5d4594b5372da3feb823a140c8140f5",
+			"source": "res://art/主页/建筑图标UI图.png",
+			"source_rect": [
+				1059,
+				204,
+				251,
+				441
+			],
+			"source_sha256": "cce82239f0d55b3963615b9faf836343d750661e543491e63ee8d212e5397658"
+		},
+		{
+			"background_mask": true,
+			"destination": "res://assets/art/ui/yongchang_ui_01/building_barracks.png",
+			"sha256": "74479c3cc46586b77441ab50eaadb3a67b9ad6626ce4b1a8408b31999109f69c",
+			"source": "res://art/主页/建筑图标UI图.png",
+			"source_rect": [
+				1358,
+				352,
+				347,
+				294
+			],
+			"source_sha256": "cce82239f0d55b3963615b9faf836343d750661e543491e63ee8d212e5397658"
+		}
+	],
+	"provider": "User supplied; original author and tool unconfirmed."
+}

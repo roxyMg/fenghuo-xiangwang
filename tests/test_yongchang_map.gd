@@ -66,7 +66,8 @@ func _run() -> void:
 		var passed: bool = true
 		for i in range(ceili(start.distance_to(end) / 8.0) + 1):
 			var p := start.move_toward(end, i * 8.0)
-			if not level.is_walkable(p): passed = false
+			if not level.is_walkable(p):
+				passed = false
 		_check(passed, "route graph edge " + str(edge))
 	print("Yongchang map checks: %d, failures: %d; buildable cells: %d" % [checks, failures, valid_count])
 	level.free()

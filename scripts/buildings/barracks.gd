@@ -12,11 +12,14 @@ const BODY_SIZE := Vector2(92.0, 92.0)
 @export var spawn_interval: float = 0.8
 
 var produced_count: int:
-	get: return _produced_count
+	get:
+		return _produced_count
 var pending_count: int:
-	get: return SQUAD.size() - _produced_count
+	get:
+		return SQUAD.size() - _produced_count
 var is_exit_blocked: bool:
-	get: return _exit_blocked
+	get:
+		return _exit_blocked
 var production_status: String:
 	get:
 		if not is_operational:
@@ -175,21 +178,9 @@ func _spawn_point_clear(point: Vector2) -> bool:
 	return true
 
 
-func _draw() -> void:
-	draw_rect(Rect2(-48, -43, 96, 93), Color(0.04, 0.06, 0.04, 0.35))
-	draw_rect(get_obstacle_bounds(), Color("6a6050"))
-	draw_rect(get_obstacle_bounds(), Color("c2b38b"), false, 2.0)
-	draw_rect(Rect2(-40, -37, 70, 74), Color("837556"))
-	draw_rect(Rect2(-35, -29, 60, 58), Color("434b3f"))
-	for y in [-25.0, 0.0, 25.0]:
-		draw_line(Vector2(-32, y), Vector2(21, y), Color("b2aa86"), 3.0)
-	draw_rect(Rect2(35, -12, 12, 24), Color("242e28"))
-	draw_line(Vector2(37, -11), Vector2(46, -11), Color("e2c98d"), 2.0)
-	draw_line(Vector2(-30, -40), Vector2(-30, -59), Color("c1a676"), 3.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(-30, -59), Vector2(-6, -52),
-		Vector2(-30, -45)]), Color("74b4a4"))
-	draw_rect(Rect2(-40, -50, 80, 4), Color("303d31"))
-	draw_rect(Rect2(-40, -50, 80.0 * health / maxi(1, max_health), 4), Color("9ccc9b"))
+func _draw_deployable_status() -> void:
+	draw_rect(Rect2(-40, -35, 80, 4), Color("303d31"))
+	draw_rect(Rect2(-40, -35, 80.0 * health / maxi(1, max_health), 4), Color("9ccc9b"))
 	for slot in SQUAD.size():
 		var color := Color("94d5bd") if slot < _produced_count else Color("8d8064")
 		draw_circle(Vector2(-15 + slot * 15, 39), 3.5, color)

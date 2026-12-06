@@ -4,13 +4,16 @@ extends Follower
 
 const INTERCEPT_SCAN_INTERVAL: float = 0.15
 const STRIKE_FLASH_DURATION: float = 0.14
+## Covers the shield's 34-unit hold radius plus the rear row and one spacing adjustment.
+const SPEAR_MELEE_RANGE: float = 96.0
 
 @export_enum("shield", "spear") var unit_kind: String = "shield"
 @export var intercept_range: float = 34.0
 @export_range(1, 8, 1) var intercept_capacity: int = 2
 
 var display_name: String:
-	get: return "长牌手" if unit_kind == "shield" else "长枪兵"
+	get:
+		return "长牌手" if unit_kind == "shield" else "长枪兵"
 var current_intercept_count: int:
 	get:
 		var count := 0
@@ -23,11 +26,14 @@ var melee_range: float = 28.0
 var melee_windup: float = 0.35
 var melee_interval: float = 1.1
 var is_winding_up: bool:
-	get: return _windup_remaining > 0.0 and not is_dead
+	get:
+		return _windup_remaining > 0.0 and not is_dead
 var windup_remaining: float:
-	get: return _windup_remaining
+	get:
+		return _windup_remaining
 var melee_target: RouteEnemy:
-	get: return _melee_target if is_instance_valid(_melee_target) else null
+	get:
+		return _melee_target if is_instance_valid(_melee_target) else null
 
 var _battle_wave: WaveManager
 var _battle_session: GameSession
@@ -42,7 +48,7 @@ var _strike_flash: float = 0.0
 func _ready() -> void:
 	max_health = 80 if unit_kind == "shield" else 44
 	melee_damage = 4 if unit_kind == "shield" else 6
-	melee_range = 28.0 if unit_kind == "shield" else 60.0
+	melee_range = 28.0 if unit_kind == "shield" else SPEAR_MELEE_RANGE
 	melee_windup = 0.35 if unit_kind == "shield" else 0.4
 	super._ready()
 	z_index = 13
@@ -306,36 +312,23 @@ func _on_session_phase_changed(phase: int, _day: int) -> void:
 		_cancel_strike()
 
 
+func _get_visual_kind() -> String:
+	return "shield" if unit_kind == "shield" else "spear"
+
+
+func _get_visual_attack_stage() -> int:
+	if is_dead:
+		return 0
+	if is_winding_up:
+		return 1
+	return 2 if _strike_flash > 0.0 else 0
+
+
 func _draw() -> void:
 	var accent := Color("76c4ae") if unit_kind == "shield" else Color("78d6e2")
-	var fill := Color("377b70") if unit_kind == "shield" else Color("348c9b")
-	if is_dead:
-		fill = Color("606d68")
-		accent = Color("8c9990")
-	elif _hit_flash > 0.0:
-		fill = Color("fff0c8")
-	draw_circle(Vector2(0, 4), 12.0, Color(0, 0, 0, 0.28))
-	draw_circle(Vector2.ZERO, 10.0, fill)
-	draw_circle(Vector2.ZERO, 11.0, accent, false, 1.8)
+	if _unit_visual != null:
+		_unit_visual.draw_on(self, _hit_flash > 0.0, is_dead)
 	var angle := _facing.angle()
-	if unit_kind == "shield":
-		var shield := PackedVector2Array([Vector2(10, -12), Vector2(15, -10),
-			Vector2(15, 10), Vector2(10, 12)])
-		for index in range(shield.size()):
-			shield[index] = shield[index].rotated(angle)
-		draw_colored_polygon(shield, Color("ba9d68"))
-		draw_polyline(PackedVector2Array([shield[0], shield[1], shield[2],
-			shield[3], shield[0]]), Color("e8d6a3"), 1.6)
-		draw_line(Vector2(4, 9).rotated(angle), Vector2(23, 9).rotated(angle),
-			Color("f2e6cb"), 2.0)
-	else:
-		var extension := -5.0 if is_winding_up else 4.0 if _strike_flash > 0.0 else 0.0
-		draw_line(Vector2(-14, 3).rotated(angle),
-			Vector2(44 + extension, 3).rotated(angle), Color("ac8457"), 3.0)
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(42 + extension, 0).rotated(angle),
-			Vector2(58 + extension, 3).rotated(angle),
-			Vector2(42 + extension, 6).rotated(angle)]), Color("e5fbf8"))
 	if is_winding_up:
 		draw_arc(Vector2.ZERO, melee_range * 0.65, angle - 0.5, angle + 0.5,
 			18, Color("ead584"), 2.3)
@@ -348,6 +341,6 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 17.0, 0, TAU, 24, Color("9bd8bf"), 1.5)
 	if unit_kind == "shield" and current_intercept_count > 0:
 		for index in range(current_intercept_count):
-			draw_circle(Vector2(-4 + index * 8, -23), 2.5, Color("f2d997"))
-	draw_rect(Rect2(-13, 18, 26, 3), Color("273b35"))
-	draw_rect(Rect2(-13, 18, 26.0 * health / maxi(1, max_health), 3), accent)
+			draw_circle(Vector2(-3 + index * 6, -16), 2.5, Color("f2d997"))
+	draw_rect(Rect2(-8, 12, 16, 2), Color("273b35"))
+	draw_rect(Rect2(-8, 12, 16.0 * health / maxi(1, max_health), 2), accent)

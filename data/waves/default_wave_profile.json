@@ -1,0 +1,226 @@
+{
+	"nights": [
+		{
+			"night": 1,
+			"rows": [
+				{
+					"count": 3,
+					"delay": 0.0,
+					"interval": 1.5,
+					"kind": "sword_raider",
+					"route_id": "CoastalRaid"
+				},
+				{
+					"count": 3,
+					"delay": 1.0,
+					"interval": 1.4,
+					"kind": "sword_raider",
+					"route_id": "CoastalRaid"
+				},
+				{
+					"count": 3,
+					"delay": 1.0,
+					"interval": 1.4,
+					"kind": "sword_raider",
+					"route_id": "EastProbe"
+				},
+				{
+					"count": 2,
+					"delay": 1.0,
+					"interval": 1.4,
+					"kind": "elite_swordsman",
+					"route_id": "EastProbe"
+				}
+			]
+		},
+		{
+			"night": 2,
+			"rows": [
+				{
+					"count": 8,
+					"delay": 0.0,
+					"interval": 0.1,
+					"kind": "sword_raider",
+					"route_id": "CoastalRaid"
+				},
+				{
+					"count": 2,
+					"delay": 1.0,
+					"interval": 1.4,
+					"kind": "elite_swordsman",
+					"route_id": "EastProbe"
+				},
+				{
+					"count": 4,
+					"delay": 1.0,
+					"interval": 0.5,
+					"kind": "spearman",
+					"route_id": "EastAssault"
+				}
+			]
+		},
+		{
+			"night": 3,
+			"rows": [
+				{
+					"count": 12,
+					"delay": 0.0,
+					"interval": 1.0,
+					"kind": "sword_raider",
+					"route_id": "EastAssault"
+				},
+				{
+					"count": 5,
+					"delay": 0.0,
+					"interval": 1.4,
+					"kind": "elite_swordsman",
+					"route_id": "EastAssault"
+				},
+				{
+					"count": 5,
+					"delay": 0.0,
+					"interval": 1.4,
+					"kind": "elite_swordsman",
+					"route_id": "SouthAssault"
+				},
+				{
+					"count": 5,
+					"delay": 1.4,
+					"interval": 0.4,
+					"kind": "spearman",
+					"route_id": "EastAssault"
+				},
+				{
+					"count": 3,
+					"delay": 0.0,
+					"interval": 1.4,
+					"kind": "archer",
+					"route_id": "EastAssault"
+				}
+			]
+		},
+		{
+			"night": 4,
+			"rows": [
+				{
+					"count": 15,
+					"delay": 0.0,
+					"interval": 1.4,
+					"kind": "sword_raider",
+					"route_id": "EastAssault"
+				},
+				{
+					"count": 10,
+					"delay": 0.4,
+					"interval": 0.5,
+					"kind": "elite_swordsman",
+					"route_id": "EastAssault"
+				},
+				{
+					"count": 10,
+					"delay": 0.4,
+					"interval": 0.5,
+					"kind": "elite_swordsman",
+					"route_id": "SouthAssault"
+				},
+				{
+					"count": 1,
+					"delay": 1.4,
+					"interval": 1.4,
+					"kind": "boat",
+					"route_id": "auto"
+				},
+				{
+					"count": 5,
+					"delay": 0.0,
+					"interval": 1.4,
+					"kind": "spearman",
+					"route_id": "CoastalRaid"
+				},
+				{
+					"count": 5,
+					"delay": 0.0,
+					"interval": 1.4,
+					"kind": "archer",
+					"route_id": "CoastalRaid"
+				},
+				{
+					"count": 1,
+					"delay": 0.0,
+					"interval": 1.4,
+					"kind": "ladder",
+					"route_id": "auto"
+				},
+				{
+					"count": 3,
+					"delay": 0.0,
+					"interval": 10.0,
+					"kind": "matchlock_gunner",
+					"route_id": "SouthAssault"
+				}
+			]
+		},
+		{
+			"night": 5,
+			"rows": [
+				{
+					"count": 20,
+					"delay": 0.0,
+					"interval": 1.0,
+					"kind": "sword_raider",
+					"route_id": "CoastalRaid"
+				},
+				{
+					"count": 20,
+					"delay": 0.0,
+					"interval": 1.0,
+					"kind": "sword_raider",
+					"route_id": "SouthAssault"
+				},
+				{
+					"count": 5,
+					"delay": 1.0,
+					"interval": 1.4,
+					"kind": "elite_swordsman",
+					"route_id": "CoastalRaid"
+				},
+				{
+					"count": 5,
+					"delay": 0.0,
+					"interval": 1.4,
+					"kind": "spearman",
+					"route_id": "EastProbe"
+				},
+				{
+					"count": 3,
+					"delay": 0.0,
+					"interval": 1.4,
+					"kind": "archer",
+					"route_id": "EastProbe"
+				},
+				{
+					"count": 3,
+					"delay": 0.0,
+					"interval": 1.4,
+					"kind": "matchlock_gunner",
+					"route_id": "EastAssault"
+				},
+				{
+					"count": 2,
+					"delay": 1.4,
+					"interval": 10.0,
+					"kind": "ladder",
+					"route_id": "auto"
+				},
+				{
+					"count": 2,
+					"delay": 0.0,
+					"interval": 10.0,
+					"kind": "boat",
+					"route_id": "auto"
+				}
+			]
+		}
+	],
+	"version": 1
+}

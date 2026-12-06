@@ -2,14 +2,115 @@
 
 目标是让 A（zz）与 B（roxyMg）分别维护场景，同时把最难验证的传警、战斗、接应关系接起来。以组合场景和显式接口组织代码；共用配置写入 Resource，运行状态保存在场景节点中。Codex 按具体任务参与实现与验证。
 
+## 桥头通行、拆除与屏外警示（2026-12-06）
+
+### 本批素材与黎明恢复
+
+`SceneryArt.apply(level)`仅装配紧凑图的静态表现，读取现有布局／Ground与来源清单。稻田和盐田按合法格铺在道路之后、城墙与房屋之前；各村及河口景物替换原几何。河口码头仅视觉南移16单位，单独隐藏`EstuaryReeds01`，不改水源、道路、码头占位或舟队落点。十类人物共用`UnitVisual`，乡民劳作与伐木代理读取实际位移驱动动画；六人载具组只画一套自带乘员的方向图，不创建可伤害乘员。可调乘员数量不为6时沿用原装备与人数标记。
+
+`DawnRecovery.bind(session,buildings,gates,core,player,followers)`由现有战局装配，订阅`phase_changed`，每个日数首次进入DAWN时调用实例的`restore_health()->bool`。该接口只补足存活对象的当前血量，不改上限／升级／冷却，不复建已毁建筑，不取消0血将士的原恢复流程。followers为同一引用，兵营新出单位自动涵盖；H参考模式冻结且返回同一黎明不重复恢复，整局重开重新装配。无需新Autoload或配置资源状态。
+
+`DefenseRules.ARROW_RANGE=256`为新建箭塔基础射程，原信号失联减半规则保留。`DefenseBuilding.get_attack_target()`先处理玩家集火区域，再按远程`RangedRaider`优先、同类最近排序；每个候选仍经存活、射程及可见性过滤。固定敌台不套用新优先级或射程，仍用各自升级配置。
+
+`Follower._advance_rejoin()`只有距离满足且扫圆体可直达玩家时才结束归队，避免水渠两岸距离近却无路相接。`AllySpacingManager`对窄路被居中闲置GUARD阻挡的移动单位和玩家协同侧移；`can_yield_guard_to(point)`依据该次命令原点限制12单位位移，`record_guard_yield()`记录经物理移动后的实际守点，不累计漂移。玩家意图使用当前输入而非碰撞后归零的速度；文本输入时不让行。让行仍经地形、门、拒马扫圆体与真实碰撞；拦截中／前摇营兵不被挪动。
+
+`BuildManager.can_remove(cell)/get_remove_refund(cell)/try_remove(cell)`扩展到本局购买登记中的五类部署设施，任意占位格均指向同一实例。记录实际支付成本，返料为`ceil(paid_cost * 0.6)`，免费建造返0。白天、紧凑图、模拟启用且建筑存活才允许；先销毁并同步清理占位／网络／购买记录，再通过`GameSession.try_refund_demolition(amount)->bool`写工料。资源信号重入不会重复退款；兵营沿用已出士兵独立、未出队列取消的生命周期。
+
+`OffscreenEnemyWarning extends Control`由`BattleHud.bind()`装配，`bind(lab)`显式依赖现有战局；`refresh_now()/get_warnings()`只读当前状态，`collect_warnings(enemies, gate_positions, world_to_screen, frame, radius)`提供纯几何收集。默认`gate_alert_cells=8`，每0.2秒读`WaveManager.get_enemies()`，只统计屏外且在五道城门256单位内的存活可见实例，按四边合并。屏内／已撤退／已释放载具不计，未生成队列和保护乘员不读。坐标使用同一`map_rect()`与画布变换，底栏遮住的地图也算屏外；控件忽略鼠标，不改情报、阶段或战斗。
+
+`UnitVisual`单次纹理绘制使用`assets/shaders/unit_outline.gdshader`，每实例材质跟随图集帧UV边界和显示尺度，避免串帧；保留世界光照与透明度。覆盖层只为选中者画目的地圈，远景标记有深浅边。箭塔在首次90%显示基础上再乘85%，最终为原76.5%，绘制矩形`Rect2(-24.48,-69.62,48.96,82.62)`保留底部y=13并设`z_index=6`；其他部署建筑及固定敌台保持原层级与逻辑。
+
+远程桥边循环另由`RangedRaider`收口：`_can_pursue()`对射程内目标保留跨水射击；射程外先计算进入射程1单位的开火点，用9单位扫圆体验证可步行到达。`_advance_chase()`包括长帧推进都停在同一开火点，不沿近战目标点继续走向水边。不可达目标不反复触发离线追击→返线→立即重选，敌人继续独立进攻动线；原鸟铳1秒瞄准、3秒装填不变。真实桥／水及长帧回归在`tests/test_ranged_bridge.gd`。
+
+## 昼夜光照与建筑灯火（2026-12-06）
+
+`DayNightLighting extends Node2D`由共用战局装配，显式`bind(session, tint, level, manager, core, camera, visible_rect_provider)`；读取`GameSession.phase_changed`，独占既有`WorldTint`的表现更新，不修改阶段、工料、战斗或情报规则。首次绑定直接匹配当前阶段，后续约3秒过渡；入夜经过暖色黄昏，中途换阶段从当前颜色继续。`set_level()`在H换图时重建锚点，`set_simulation_enabled()`冻结过渡和灯火时钟；暂停同样冻结，终局保留当时环境色。退出或重新绑定时解除订阅。
+
+`BuildingLamp extends Node2D`仅管理单灯表现，`configure(kind, radius, energy, ground_offset)`创建共享径向渐变软光纹理；`set_night_amount(amount, clock_seconds)`接收控制器统一的夜色强度与时钟，`set_local_light_active(active)`开关真实点光。每灯保留不受世界染色压暗的暖色灯窗／火点和淡光晕，控制器按可见范围与镜头距离分配默认12盏真实`PointLight2D`，不投射阴影，不改变渲染器配置或新增Autoload。
+
+默认紧凑图存在`ConfirmedMapArt/Buildings`时，控制器读取`data/art/building_lamp_anchors.json`中的地图本地灯位，并核对overlay纹理路径。该只读表从已采用的[民居与宗祠排布记录](media/inner_housing_revision_20261204/generation.json)导出，包含宗祠院落5灯（含旗台）、城内6处民居与四村16处屋舍；加上12敌台，共39处静态灯位。没有对应美术时回退到既有宗祠／村屋`footprint`和`facing`、旗台网格的灰盒锚点；敌台始终从实例位置读取。灯节点独立于隐藏的灰盒几何。信号塔随`BuildManager.network_changed`增删灯位，塔顶火点与地面光池分别定位；损毁熄灯与传警连通状态相互独立。UI继续位于独立CanvasLayer。接口、参数和复现步骤见[昼夜光照说明](DAY_NIGHT_LIGHTING.md)。
+
+## 用户素材表现接入（2026-12-06）
+
+`UnitVisual extends RefCounted` 仅管理角色表现。`configure(kind, world_position, enemy=false)` 选择图集与阵营，`advance(delta, world_position, facing, attack_stage=0)` 用实际位移推进横向行走；瞬移不计作步行，静止时选择四向待机。`attack_stage` 的 0/1/2 分别是无攻击、前摇、出手；`draw_on(canvas, hit_flash, dead=false)` 在既有节点绘制，不新增碰撞体。`PlayerController._process()` 驱动我方表现，随从与营兵继承该更新；`SwordRaider`及其远程派生类驱动敌军表现。敌弓手和鸟铳手现分别使用`enemy_archer`与`matchlock_gunner`图集；敌弓手的敌种ID仍为`archer`，不改波次配置。鸟铳图稿自带枪身，不再叠画旧程序枪身，保留枪口火光、烟雾、弹道及装填圈。
+
+`Combatant.shot_fired(world_position)` 只在合法实际射击后发出，由玩家/随从监听并调用 `UnitVisual.begin_shot()` 播放 0.24 秒弓箭动作。该信号不另行造成命中或伤害；攻击冷却、投射物和伤害结算仍使用原武器规则。
+
+`UnitVisual.advance()` 以实际位移推进步行帧，并保留0.06秒移动宽限，避免高渲染帧率下两个物理更新之间闪回待机；该计时不推进玩法。近景不再叠绘旧玩家／随从圆点，远景保留符号。SpriteFrames的`render_scales`补偿各行切图差异，`get_render_scale(canvas)`再只对纹理补偿角色全局缩放，使玩家／随从0.65根缩放下的身体也约高20.25世界单位，而非原来的约13.16；不改根节点、碰撞、血条或战斗数值。九组图集仍按脚底锚点显示，提供四向待机和左右行走／攻击，上下移动沿用原动作选择，不宣称全四向行走／攻击。原七组PNG及`.tres`保留，新敌弓／鸟铳另增资源；映射见[精灵接入说明](ART_SPRITES.md#2026-12-06用户提供的人物虎蹲炮与码头)，敌我弓手各用专属图稿并保留阵营标记。
+
+`TigerEmplacement` 按现有射击方向选择 `yongchang_tiger_01` 四向炮体图，点火/装填、散弹、炮烟及连通/血量反馈仍读原实例状态；显示方向不重写真实扇形判定。`YongchangGraybox._apply_dock_art()` 只参与默认紧凑图的既有美术装配，使用原码头 `metadata/footprint` 的中心和宽度显示横向拼件；隐藏几何子项但保留三处码头节点、元数据和原地图碰撞。原比例参考图不装配本批码头贴图，地图重建器和布局数据未因美术替换而变更。
+
+## 虎蹲炮与城防升级（0.24）
+
+新增`DefenseRules`集中配置建造费用／占位、虎蹲参数、敌台升级增量及宗祠技能。`TigerEmplacement extends DefenseBuilding`有独立点火／装填／扇形炮击生命周期，采用独立场景；基类`get_attack_target()`先逐个验证集火候选，再回退原最近目标。炮击先快照目标，保持载具保护及击沉／散开规则。弓随从的`Combatant.auto_attack()`也接入集火优先级，手动射击不变。
+
+`BuildManager`删除outpost、加入tiger，主堡和实际瓮城并集默认供给城内terminal及全部既有PlatformBattery；外部信号塔以8格城边接入／中继，外部terminal需有效relay6格。`is_in_city/get_city_signal_regions/get_city_connection_point/can_connect_at`提供统一查询，核心毁则全断；信号塔只能城外建造。ScoutIntel改由有效城外signal侦察，状态接口为`get_relay_status()`。
+
+`PlatformBattery.upgrade_level`保留实例等级，`get_upgrade_cost/apply_upgrade`请求增量；`RefugeCore.upgrade_level/focus_unlocked/apply_upgrade`解锁技能且不回血。新`DefenseCommand`显式绑定同一Session、Level、核心、BuildManager和WaveManager，独占升级交易及技能计时；`can_/try_upgrade_platform`、`can_/try_upgrade_refuge`、`can_prepare_focus/can_issue_focus/try_issue_focus`处理条件与失败，不让UI直接扣料。等级在实例，计时只在本局Command，配置不存运行状态。
+
+WaveManager的`set_focus_area/clear_focus_area/get_focus_targets/get_focus_target`仅管理优先目标区域，不另计时。Command的`focus_active/center/time_left/cooldown_left`和`state_changed`供底栏／范围绘制；夜间施放、正常白天继续冷却、黎明清激活、H／暂停／终局冻结。根入口负责建筑点选、Z宗祠、右侧升级按钮与集火点选，阶段切换保留所选建筑。规则数值及操作见[城防升级](DEFENSE_UPGRADES.md)。
+
+## 脚本职责与维护（2026-12-05）
+
+2026-12-06：`GroundSoldier.SPEAR_MELEE_RANGE=96`使长枪覆盖标准盾后队形与一次常见避让；选敌／前摇结算仍共用原`_can_strike()`的距离和导航线段检查。三人没有共享运行状态或新增小队管理器，现有驻防／护送点位与拦截接口不变。
+
+脚本目录、系统边界及只读体检入口见[脚本索引](CODE_STRUCTURE.md)。本轮保持现有场景与玩法；入口新增`get_build_control(action:String)->Button`，按动作名查询已创建的建造／工具控件，未知或未创建返回null。BattleHud通过此接口取得卡片和辅助按钮，不再依赖`build_buttons`数组下标；旧数组仍保留原顺序供已有整合检查使用。
+
+SessionDebugPanel换绑时先解除旧Session的三类信号，空绑定禁用阶段按钮，退出清理订阅。ScoutIntel共用同一波次提供者解绑流程；地图开关用具名回调，驻防与护送共用位置指令准备。公开玩法接口和配置格式保持原约定。`tools/audit_scripts.py`只审计源码，不参与游戏运行；`tools/check.ps1`使用有序检查清单保持原46组执行顺序。
+
+## 波次编辑与出兵配置（0.23）
+
+编辑器运行时，共用战局装配 `SessionDebugPanel`、`CombatDebugPanel` 和 `WaveEditorPanel`。导出时由 `BattleHud` 显示阶段、工料和玩家回合按钮，通过同一 `GameSession` 请求转夜与次日。两种运行方式共用 `WaveManager` 和 `ScoutIntel` 的波次查询。场景重载时重新按 Godot 的 `editor` 特性装配界面。
+
+`WaveEditorPanel` 可用 F2 中的按钮或 F4 打开，由战局管理暂停和关闭恢复。面板保存完整的可编辑草稿，`apply_draft()` 才调用 Wave 原子应用。JSON 保存和载入只处理草稿。默认保存到 `user://wave_profile.json`，也支持绝对 JSON 路径和可写的 `res://` 路径。新局由共用战局读取 `res://data/waves/default_wave_profile.json` 并用 `apply_wave_profile(profile, true)` 原子设为本局默认；五夜折合 11／14／30／60／80 人，重开和玩家导出包均自动采用。用户目录 JSON 仍只作开发草稿，不作为玩家运行依赖。操作、范围与格式见 [波次编辑器](wave_editor.md)。
+
+`WaveSchedule extends RefCounted`只做配置验证及规范化，`normalize_rows(value,kinds,routes_by_kind)`、`normalize_profile(value,total_nights,kinds,routes_by_kind)`返回`ok/error`及成功后的复制数据，不保存本局状态。Profile为`{version:1,nights:[{night,rows}]}`，当前完整5夜且每夜恰好一次；row含`kind/route_id/count/interval/delay`。数量为1至100整数、批内间隔0.1至30秒、批前等待0至120秒，单夜出兵项合计不超过300，空rows允许空夜。未知兵种、停用路线和错误字段值拒绝整项或整份，JSON解码后的合法整数数字可规范化。
+
+`WaveManager`独占已应用的本局配置与夜晚队列，新增`get_night_schedule/get_default_night_schedule`、`set_night_schedule/reset_night_schedule`、`can_edit_schedule`、`validate_wave_profile/normalize_wave_profile/apply_wave_profile(profile, as_default=false)`、`export_wave_profile/get_wave_profile`、`get_schedule_error`和`schedule_changed`信号。读取返回深拷贝；`validate_wave_profile()`只更新错误文本并返回是否有效，不改配置；`normalize_wave_profile()`纯验证并返回含`ok/error`及成功后复制、规范化Profile的结果，供UI导入草稿，不应用到本局。界面时间步进0.01秒，后端规范化及文件载入保留原合法精度。应用只允许紧凑图、模拟启用且真实Session为PREPARATION，完整验证后一次替换；夜晚开始把配置编译为独立队列，不受后续草稿变化影响。配置不存阶段、已生人数、计时或敌军实例，GameSession仍独占阶段、日数及工料写入。
+
+`get_spawn_kind_options()`返回`id/label/group_size`，现有五类步兵及舟梯组之外兼容后续注册兵种；`get_spawn_route_options(kind)`只列启用缓存路。步兵可选全部四条正式路，不受该路原night元数据限制；舟梯首版仅`auto`，沿原各两支路交替。count载具按组，`get_night_enemy_composition()`继续按乘员与独立步兵统计人数，并保留出兵目标／组数字段；普通乘员原配置不变。`get_night_route_ids(night)`在无覆盖时保留原night元数据，有覆盖时取实际配置路线并去重，舟对应SouthAssault、梯对应EastAssault；ScoutIntel和R预览查询该接口，载具水路／攀墙段继续使用原运行绘制。
+
+编译队列每项保存出生前等待：本批第一个为row.delay，余项为row.interval；上一批最后出生后直接开始下一批的delay。多个0延迟项可同一物理更新出生，顺序按配置保留，大delta不会重排。未设置整份默认的独立 WaveManager 仍保留旧程序队列与 spawn_interval 行为，用于既有独立规则验证；实际战局采用上述内置 JSON，默认导出逐项count1时首项delay0，其余delay为原spawn_interval，导出再应用保留时序。H冻结队列与计时，空夜仍走真实清夜条件，载具仍沿原原子释放和溺亡结算。首次绑定同物理帧载具规划全失败只延后到后续帧重试，避免缓存未注册物理的空结果；UI首次打开后才读取完整草稿，不在绑定同帧预计算五夜。
+
+## 战斗底栏与镜头范围（0.22）
+
+2026-12-05，`BattleHud`统一现有战局的常驻UI到底部，顶部为全宽地图。底栏标准高220逻辑像素，逻辑宽度小于1100时高240；`map_rect()`返回`Rect2(0,0,viewport_width,viewport_height-hud_height)`，F1隐藏后返回完整视口。回合／工料与下一阶段操作在左，五种建造卡和单位指令在中，当前选择／悬停与收容摘要在右，菜单与视图入口放低部细条；视图工具和F2按需展开。完整教程仍在主菜单，既有建造／单位命令和Session写入归属沿用。布局、颜色和卡片信息见[界面设计](battle_hud_design.md)。
+
+`BattleHud.bind(lab)`沿用入口已有控件和回调，`layout_hud()`负责窗口与F1变化后的布局，`hud_height()->float`供入口计算地图可见区，`refresh()`刷新只读摘要，`get_input_blockers()->Array[Control]`返回底栏和已展开工具区域。入口把这些区域与开发覆盖层纳入地图输入判断，GUI上不启动框选或射击；从地图拖到GUI松手仍由原手势捕获结束。UI不持有另一份阶段、工料或单位命令状态。
+
+`MapCameraBounds`为纯几何工具，输入当前Level的全局轴对齐地图矩形、完整视口尺寸和屏幕可见地图矩形。`minimum_zoom(world_bounds,map_rect)->float`使用`max(visible_width/world_width,visible_height/world_height)`，防止缩小到露出地图外。`constrain(desired,zoom,viewport_size,map_rect,world_bounds)->Dictionary`同时返回`position`和`zoom`；`constrain_position()`供已经采用正确倍率的位置约束调用，不能替代同时调整倍率。入口`_camera_world_bounds()`转换Level局部范围，`_apply_camera_bounds()`把返回的倍率及全局位置一起赋给Camera2D，再刷新滚动。
+
+以屏幕点`S`反投影为`C+(S-V/2)/z`，合法镜头区间为`B.position-(R.position-V/2)/z`至`B.end-(R.end-V/2)/z`。当前Camera2D无旋转、正均匀缩放，地图范围为全局轴对齐矩形；HUD遮住的世界可在范围外，实际露出的地图四角均须在范围内。跟随、居中、键盘／中键平移、滚轮、视图按钮、F1、H和resize统一应用该约束。F1尽量保留查看中心及倍率，边界与最小倍率优先；不同长宽比的“战场总览”允许裁去部分地图再平移查看，不以空白留边来强行适配整张图。入口默认总览且`show_inference=false`，研究标注按原开关查看。
+
+## 主界面与战局切换（0.21）
+
+2026-12-03，F5入口改为`scenes/ui/main_menu.tscn`。`MainMenu`只构建标题、菜单和外置教程，不实例化GameSession或隐藏战局；`start_game()`通过`change_scene_to_file()`加载现有`scenes/dev/yongchang_map_lab.tscn`，由后者装配本局系统。`is_starting`防止重复开始，切换失败恢复按钮并显示错误。当前目标仍为开发地图，不代表正式发行战局或美术已完成。
+
+`MainMenu.show_tutorial()/close_tutorial()`管理`TutorialGuide`与全屏遮罩，教程可见时禁用底层按钮。`TutorialGuide.open_guide()/close_guide()`和`closed`信号只控制三页可滚动说明及返回焦点，不读写本局状态。F3/Esc在主菜单管理教程；战局中的旧教程节点、自动弹出和F3入口均已删除，教程内容只在菜单组件维护。
+
+战局的`set_pause_menu_visible(show_menu:bool)`切换`SceneTree.paused`；`PauseMenu`为独立CanvasLayer，使用`PROCESS_MODE_ALWAYS`让暂停按钮仍可响应，普通战局节点随树暂停。`resume_requested`恢复同一局，`menu_requested`调用`return_to_main_menu()`；底栏“游戏菜单”直接打开，空闲Esc也可打开，拖框／建造或指令点选／已有单位选择优先由Esc取消或清空。F1隐藏战局界面不隐藏独立PauseMenu。终局使用结果面板，结果页提供再开与回主菜单。
+
+返回主菜单会先清除暂停状态，再切换场景并释放本局所有实例；重新开始创建新Session。整局重开继续重载战局，不经主菜单，不增加Autoload或跨局引用。原地图可单独F6运行，主界面和战局承担不同生命周期，不另建重复的玩法lab。
+
+```text
+MainMenu                         F5入口：开始游戏／操作教程／退出游戏
+└── TutorialGuide                三页教程，不创建本局系统
+        │ 开始游戏（替换整个菜单场景）
+        ▼
+YongchangMapLab                  现有开发地图与本局系统
+├── GameSession                 本局阶段、日数与工料的唯一持有者
+├── PauseMenu                   暂停期间仍响应继续／返回主界面
+└── EndScreen                   终局再开／返回主界面
+```
+
 ## 已实现的基础
 
 2026-12-01 紧凑底模0.6统一为32单位 `Ground: TileMapLayer`：可见地表、地形查询与水面/山脊整格物理共用这一层；原多边形地面/路面/桥面不再叠画。打开G时通过 `set_mask_visible(true)` 按当前 `Ground` 重建 `TerrainMask` 调试投影，玩法规则始终直接查询 `Ground`，不做每帧全图轮询。`blocked_cells` 只记录真实固定设施占用，通过 `is_fixed_occupied(cell)` 单独查询；不再创建 `reserved` 地形或集合/传警虚构占地。建筑、城墙、门、敌台、宗祠、村屋和阻挡树仍是独立精细组件。编辑与生成规则见[地图说明](YONGCHANG_MAP.md#32-格地表与占地数据)。
 
-2026-12-01 教程/结算选择性整合：`YongchangMapLab` 在现有 `Interface/ReviewUI` 内建立可滚动指南与结果面板，无新场景、Autoload 或美术依赖。F3 管指南，F1 继续管理全界面隐藏。结果读取 `GameSession.phase/day/failure_reason/rules` 和 `EvacuationManager.rescued_count/lost_count`，只在 FINISHED 展示，并监听计数更新保持最终读数一致；完整胜利同时要求五夜完成与达到接应目标。核心失守优先，未收容与损失分开。重开沿用当前入口重载。本轮不接受 zz 的美术相关推送，不引入 SpriteFrames、KindSprite 或 ArtOverlay；原有地图与角色表现保持当前本地版本。
+2026-12-01历史：教程/结算曾在`YongchangMapLab`的`Interface/ReviewUI`内整合，当时F3打开战局指南；指南节点和F3入口已于0.21删除，现从主菜单查看教程。结果面板仍读取`GameSession.phase/day/failure_reason/rules`及`EvacuationManager.rescued_count/lost_count`，只在FINISHED展示，监听计数更新；完整胜利要求五夜完成并达到接应目标，核心失守优先。重开仍重载战局。原整合不接纳zz的美术改版，不引入SpriteFrames、KindSprite或ArtOverlay。
 
 ```text
-YongchangMapLab                  当前 F5 默认开发入口，后续不进入发布版本
+YongchangMapLab                  当前战局／开发地图，0.21从主菜单开始加载
 ├── GameSession                  阶段、日数、工料与失守原因的唯一写入者
 ├── WorldTint                    按阶段调整地图昼夜色调
 ├── Level                        可复用地图；默认紧凑版，H 切原比例参考
@@ -37,15 +138,17 @@ SessionRules Resource            五夜、初始工料、每日收入、网格�
 
 2026-11-29 接应切片新增 `EvacuationManager`，在独立 `CombatWorld` 生成四村各 3 个 `Villager`。本系统独占激活、撤离和安全/损失计数，GameSession 仍独占阶段、工料。村口附近活将士 3 格或连通可用设施 4 格触发整村依序撤离；按用户后续要求，现将村路与堡内宗祠路拼接，到独立床位才结算一次，门内 entry 只作途中点。GateManager 负责夜间安全临时通行，BuildManager 提供拒马阻挡查询。H 冻结现有实例，不因替换 Level 重新刷人。既有十二敌台均有运行驻军，新增八台阵位由地图几何派生，不序列化或重建地图。
 
-玩法入口沿用地图入口和回合子控件；独立 `art_lab.tscn` 只作素材查看。旧 `foundation_lab.tscn`、对应控制脚本与占位网格已移除，避免维护两套同用途的玩法入口。回合规则可通过 `tests/test_game_session.gd` 独立检查，无需加载整张地图；地图接入通过 `tests/test_yongchang_session.gd` 检查。
+战局沿用地图场景和回合子控件，0.21新增独立主菜单负责局外导航；`art_lab.tscn`只作素材查看。旧`foundation_lab.tscn`、对应控制脚本与占位网格已移除，避免两套同用途玩法入口。回合规则通过`tests/test_game_session.gd`独立检查，地图接入通过`tests/test_yongchang_session.gd`检查。
 
 路线预演默认跟随 `GameSession.day`，固定夜次只是查看器选项，不推动回合、资源或真实刷怪。重置整局重新载入地图入口，连同玩家、镜头、建造选择与预演选项一起复位；Home 仅将玩家归位并切至东门视角。0.6已取消常驻选格红框，建造模式仍显示合法性预览。
 
-地图比例切换也由现有查看器装配，不另建入口或 GameSession。默认使用 `yongchang_compact_graybox.tscn`；H 切换原比例 `yongchang_graybox.tscn`，不写入阶段、日数或工料。入口保留同一个 `RefugeCore` 运行实例：参考模式下将其暂存并隐藏，返回紧凑图时替换新烘焙副本，保持耐久、毁坏状态和信号连接。旧东门美术仅在原比例参考模式启用；紧凑模式保持程序灰盒，T对照禁用。
+地图比例切换由现有查看器装配。默认的 `yongchang_compact_graybox.tscn` 在 3840×2688 紧凑布局上装配 `ConfirmedMapArt`，在 `(-768, -640)` 对齐地貌、道路与桥梁、城防、房屋与宗祠四层。四张纹理来自 `assets/`，作为场景脚本的资源依赖随游戏加载。原 `Ground` 继续提供地形查询与整格碰撞。H 查阅原比例图，T 在该图对照旧东门材质。往返复用同一个 `RefugeCore` 与建造实例，保留回合与设施状态。
+
+普通建造实例按既有建造类型绘制对应手绘贴图，地面锚点取占地中心。箭塔显示约两格宽，拒马在直路上按路面横截面居中显示，实际占地和通行由 `BuildManager` 与碰撞组件查询。城门开口使用手绘门楼，关门和受损通过运行城门绘制。十二处固定驻军保留交战逻辑与状态标记。
 
 已实现的调用：`start_night()`、`report_night_cleared()`、`advance_day()`、`try_spend_materials(amount)`、`report_core_destroyed()`、`reset_run()`；请求成功返回 true，非法阶段、重复终态或资源不足返回 false。外部代码通过 `phase_changed(phase, day)`、`materials_changed(amount)` 更新表现，不直接修改字段。`report_core_destroyed()` 记录 `failure_reason = "core_destroyed"` 并立即进入 `FINISHED`；重置清除失守原因。
 
-初始工料 12、共 5 夜、总乡民 12、目标 8 人沿用 GDD 暂定值。每日收入 6 是工程占位参数，尚非平衡结论。Resource 只存配置，不能把当前耐久、当日资源或连接状态写回共享 `.tres`。
+2026-12-06 按提交前调整，初始工料 24、每日固定收入 12、伐木每人每趟 4；共 5 夜、总乡民 12、目标 8 人。数值仍需整局试玩验收。Resource 只存配置，不能把当前耐久、当日资源或连接状态写回共享 `.tres`。
 
 ### 宗祠核心的运行状态
 
@@ -57,7 +160,7 @@ SessionRules Resource            五夜、初始工料、每日收入、网格�
 
 ## M1 目标结构与职责
 
-2026-12-01 手绘外门与乡民试铺已按用户要求撤回，运行入口恢复程序灰盒；zz源素材和F6美术查看室保留。`set_ui_hidden(hidden: bool)` 只切换整个Interface显示和地图可交互范围，保持当前世界中心与缩放；F1在参数输入框获得焦点时仍可使用，隐藏后释放文本焦点，不修改回合或暂停战斗。
+2026-12-01历史：手绘外门与乡民试铺曾按用户要求撤回，zz源素材和F6美术查看室保留。当前地图美术接入以文首为准。`set_ui_hidden(hidden:bool)`切换Interface与地图可交互范围，F1在参数输入框获得焦点时仍可使用并释放文本焦点；不修改回合或暂停战斗。0.22起在镜头不越地图边界的前提下保留查看中心和倍率，必要时重夹位置或提高最小倍率。
 
 以下为目标结构；已经接入的原型以文首和 [战斗原型](COMBAT_PROTOTYPE.md) 接口为准，其余节点仍待实现。
 
@@ -104,7 +207,7 @@ Game                             A 负责装配、依赖注入和重开
 | Villager（已实现） | 保留路径/藏屋/随队/受伤接口；`bind_day_labor(route,kind="labor",slot=0)`缓存全局短线，`is_working`只读查询 | WAITING沿缓存劳务线28单位/秒慢行，到点停1.8秒，H冻计时；不增加工料或撤离进度。入夜HIDDEN，出屋ESCORTING/待援，宗祠才收容；藏屋拒伤，身份tag保留 |
 | EvacuationManager（已实现） | 保留bind/接应/快照接口；新增 `set_level(map)` 只重绑导航 | 四村12人，0.2秒检测；waiting+active+gate_waiting+road_waiting+hidden+escorting+escort_waiting+rescued+lost=total。白天只劳务不接应，夜间只活将士接人；黎明仅续行已出发者的宗祠路线。跨日/H保留，终局冻结 |
 | Follower / TacticalNavigation（已实现） | `bind_navigation(map,gates=null,obstacles=null)`、`command_follow()->bool`、`command_guard(point)->bool`、`command_escort(point)->bool`；`order_mode/guard_position/has_reached_guard_position/is_order_blocked/order_changed`；导航 `find_path/segment_clear(...,ignore_gates=false)` | FOLLOW沿玩家轨迹，脱离后避障归队；GUARD到点防守；ESCORT由EvacuationManager管理集结、入祠和返程。不可达命令保留原状态。16单位格A*加扫圆体查询地形/门/拒马；0.20用AllySpacingManager另管本局我方互碰与目的地占用，不给敌军/乡民新增阻挡体。H保留，Home显式reset |
-| Barricade / BuildManager（已实现） | `get_barricades/get_blocking_barricade(start,end,clearance=9)`、`can_remove/try_remove(cell)`；拒马 `segment_hit_fraction()`、`take_damage()`、`is_blocking` | kind=barricade，3工料/48耐久；真实物理阻挡与扫段查询，固定设施占地、门桥及本局已有占位禁建；村口按实际地形判断，白天可无退款拆除。get_buildings含拒马作占位，get_defenses排除；network_role=none，不中继、不侦察、不接应 |
+| Barricade / BuildManager（已实现） | `get_barricades/get_blocking_barricade(start,end,clearance=9)`、`can_remove/get_remove_refund/try_remove(cell)`；拒马 `segment_hit_fraction()`、`take_damage()`、`is_blocking` | kind=barricade，3工料/48耐久；真实物理阻挡与扫段查询，固定设施占地、门桥及本局已有占位禁建；村口按实际地形判断，白天拆除返实付费用60%向上取整。get_buildings含拒马作占位，get_defenses排除；network_role=none，不中继、不侦察、不接应 |
 
 如果实现发现接口需要调整，先让上下游双方更新本表，再改调用方。不要为绕开依赖临时把所有节点变为 Autoload。
 
@@ -160,7 +263,7 @@ Wave内置两种场景，但不修改正式出兵预算或舟梯乘员预设。`
 
 `EvacuationManager`在乡民首次进入`RESCUED`时记录实际`rescued_day`，跨日仍在路上的人员不提前计作获救。`get_rescued_records()->Array[Dictionary]`返回`worker_id/rescued_day/villager/home`的新快照，供生产读取，不改变原Villager终态、身份tag或收容计数。出工使用独立`LumberWorker`表现代理，原获救者暂隐，完成后恢复；代理不加入露天乡民或敌军目标表，不新增人口。
 
-`LumberManager.bind(session,level,evacuation,container,gates=null,obstacles=null)`显式注入同一局依赖，拥有每日派工、缓存全局路径、出山/山中/返程进度和表现；提供`get_workers()/get_counts()/get_status_text()`、`set_level(map)`、`set_simulation_enabled(value)`及`counts_changed/delivery_completed(worker_id,amount)`。默认从获救后的下一个`PREPARATION`开始，每人每天一趟、每趟2工料。经北出耕口`(0,352)`与现有桥路，沿`(-144,352)→(-144,640)→(-400,640)→(-448,640)`至后山；路径逐段查询真实地形与动态门障，不能横穿西侧收集渠。山口淡出、山中停留12秒、淡入沿原路返回宗祠，完成返程才申请收入。提前入夜的未完成任务隐藏并冻结，下一白天续行，不跳过剩余路程和劳作；续行占用该日的一趟额度，避免在同一天补发旧趟后再出一趟。
+`LumberManager.bind(session,level,evacuation,container,gates=null,obstacles=null)`显式注入同一局依赖，拥有每日派工、缓存全局路径、出山/山中/返程进度和表现；提供`get_workers()/get_counts()/get_status_text()`、`set_level(map)`、`set_simulation_enabled(value)`及`counts_changed/delivery_completed(worker_id,amount)`。默认从获救后的下一个`PREPARATION`开始，每人每天一趟、每趟4工料。经北出耕口`(0,352)`与现有桥路，沿`(-144,352)→(-144,640)→(-400,640)→(-448,640)`至后山；路径逐段查询真实地形与动态门障，不能横穿西侧收集渠。山口淡出、山中停留12秒、淡入沿原路返回宗祠，完成返程才申请收入。提前入夜的未完成任务隐藏并冻结，下一白天续行，不跳过剩余路程和劳作；续行占用该日的一趟额度，避免在同一天补发旧趟后再出一趟。
 
 工料唯一写入者仍是`GameSession`。`grant_lumber_delivery(worker_id:int,rescued_day:int,amount:int)->bool`只接受`PREPARATION`、合法正身份/工料和`day>rescued_day`，同一人同一天只支付一次；重复、过早或夜间回调返回false。`lumber_income_today/lumber_total_income`是只读收入，`lumber_delivered(worker_id,amount)`通知实际支付，重置清账，每日收入在推进新日时归零。原固定日收入仍保留；LumberManager只通过此接口领奖，不直接改`materials`。
 

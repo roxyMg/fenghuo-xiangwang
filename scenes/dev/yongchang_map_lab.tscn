@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://eblanfbhqvjy" path="res://scripts/dev/yongchang_map_lab.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/levels/yongchang_compact_graybox.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/actors/player.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://76tcjw3epgwy" path="res://scenes/actors/player.tscn" id="3"]
 [ext_resource type="Script" uid="uid://qgqts01h1qc4" path="res://scripts/dev/yongchang_map_overlay.gd" id="4"]
 [ext_resource type="Script" uid="uid://cynovkaswuguk" path="res://scripts/core/game_session.gd" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/levels/yongchang_east_art.tscn" id="6"]
@@ -16,6 +16,7 @@ script = ExtResource("5")
 [node name="WorldTint" type="CanvasModulate" parent="." unique_id=2012576328]
 
 [node name="Level" parent="." unique_id=1942679211 instance=ExtResource("2")]
+position = Vector2(67, 89)
 
 [node name="EastArt" parent="Level" unique_id=199356134 instance=ExtResource("6")]
 visible = false

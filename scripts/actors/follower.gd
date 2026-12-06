@@ -14,19 +14,26 @@ const NAVIGATION = preload("res://scripts/systems/tactical_navigation.gd")
 @export var path_retry_interval: float = 0.8
 
 var order_mode: OrderMode:
-	get: return _order_mode
+	get:
+		return _order_mode
 var guard_position: Vector2:
-	get: return _guard_position
+	get:
+		return _guard_position
 var has_reached_guard_position: bool:
-	get: return _order_mode in [OrderMode.GUARD, OrderMode.ESCORT] and _guard_arrived
+	get:
+		return _order_mode in [OrderMode.GUARD, OrderMode.ESCORT] and _guard_arrived
 var is_order_blocked: bool:
-	get: return _order_blocked
+	get:
+		return _order_blocked
 var escort_position: Vector2:
-	get: return _escort_position
+	get:
+		return _escort_position
 var escort_stage: String:
-	get: return _escort_stage if _order_mode == OrderMode.ESCORT else ""
+	get:
+		return _escort_stage if _order_mode == OrderMode.ESCORT else ""
 var escort_count: int:
-	get: return _escort_count if _order_mode == OrderMode.ESCORT else 0
+	get:
+		return _escort_count if _order_mode == OrderMode.ESCORT else 0
 
 var _leader: CharacterBody2D
 var _slot: int = 0
@@ -34,6 +41,7 @@ var _trail := PackedVector2Array()
 var _last_leader_position := Vector2.ZERO
 var _order_mode: OrderMode = OrderMode.FOLLOW
 var _guard_position := Vector2.ZERO
+var _guard_order_origin := Vector2.ZERO
 var _guard_arrived: bool = false
 var _order_blocked: bool = false
 var _navigation_map: Node2D
@@ -126,6 +134,7 @@ func command_guard(point: Vector2) -> bool:
 	_order_mode = OrderMode.GUARD
 	_clear_escort_activity()
 	_guard_position = point
+	_guard_order_origin = point
 	_guard_arrived = global_position.distance_to(point) <= 1.0
 	_order_blocked = false
 	_rejoining = false
@@ -156,6 +165,21 @@ func command_escort(point: Vector2) -> bool:
 	order_changed.emit()
 	queue_redraw()
 	return true
+
+
+## Traffic may adjust an idle post by at most one friendly body diameter per order.
+## Keep the original requested post so repeated passages cannot accumulate drift.
+func can_yield_guard_to(point: Vector2) -> bool:
+	return _order_mode == OrderMode.GUARD and _guard_arrived and point.is_finite() \
+		and _guard_order_origin.distance_to(point) <= 12.0
+
+
+func record_guard_yield() -> void:
+	if not can_yield_guard_to(global_position):
+		return
+	_guard_position = global_position
+	_order_path.clear()
+	order_changed.emit()
 
 
 ## A trip destination is separate from the player's persistent rally point.
@@ -190,13 +214,18 @@ func get_order_status() -> String:
 	if is_order_blocked:
 		return "通路受阻"
 	match _order_mode:
-		OrderMode.FOLLOW: return "跟随"
-		OrderMode.GUARD: return "驻防" if _guard_arrived else "前往驻防"
+		OrderMode.FOLLOW:
+			return "跟随"
+		OrderMode.GUARD:
+			return "驻防" if _guard_arrived else "前往驻防"
 		OrderMode.ESCORT:
 			match _escort_stage:
-				"to_refuge": return "护送入祠 · 等候乡民" if _escort_paused else "护送入祠"
-				"unloading": return "护送 · 等待入祠"
-				"returning": return "返回接应点"
+				"to_refuge":
+					return "护送入祠 · 等候乡民" if _escort_paused else "护送入祠"
+				"unloading":
+					return "护送 · 等待入祠"
+				"returning":
+					return "返回接应点"
 			return "护送 · 集结%d/3" % _escort_count if _guard_arrived else "护送 · 前往接应点"
 	return ""
 
@@ -330,7 +359,9 @@ func _advance_rejoin(delta: float) -> void:
 	if not _rejoining:
 		return
 	if global_position.distance_to(_leader.global_position) \
-			<= following_distance * (_slot + 1) + 2.0:
+			<= following_distance * (_slot + 1) + 2.0 \
+			and NAVIGATION.segment_clear(_navigation_map, global_position,
+				_leader.global_position, _clearance(), _gates, _obstacles):
 		_rejoining = false
 		_order_blocked = false
 		_order_path.clear()
@@ -390,6 +421,10 @@ func _advance_order_path(delta: float) -> void:
 			and global_position.is_equal_approx(initial):
 		_order_blocked = true
 	velocity = (global_position - initial) / delta
+
+
+func _get_visual_kind() -> String:
+	return "archer"
 
 
 func _draw() -> void:

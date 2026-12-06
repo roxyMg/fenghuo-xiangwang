@@ -1,0 +1,208 @@
+{
+	"notes": [
+		"Original PNGs retained unchanged in art.",
+		"Crops preserve source RGBA; only matching directional mirrors are derived.",
+		"These are six-person group illustrations, not independent passenger targets."
+	],
+	"provider": "User supplied; original author/tool unconfirmed",
+	"sprites": {
+		"boat_deploy_left": {
+			"crop": [
+				109,
+				149,
+				1571,
+				676
+			],
+			"mirrored": true,
+			"output": "assets/art/enemies/yongchang_assault_01/boat_deploy_left.png",
+			"sha256": "8303bffa9079265f09ea6eba0ecf3bd3d935ef99e9b8f1faa310182fcd98309c",
+			"size": [
+				1571,
+				676
+			],
+			"source": "art/人物/舟载队/六人登陆艇战士小队.png",
+			"source_region": [
+				0,
+				0,
+				1774,
+				887
+			]
+		},
+		"boat_deploy_right": {
+			"crop": [
+				109,
+				149,
+				1571,
+				676
+			],
+			"mirrored": false,
+			"output": "assets/art/enemies/yongchang_assault_01/boat_deploy_right.png",
+			"sha256": "8303bffa9079265f09ea6eba0ecf3bd3d935ef99e9b8f1faa310182fcd98309c",
+			"size": [
+				1571,
+				676
+			],
+			"source": "art/人物/舟载队/六人登陆艇战士小队.png",
+			"source_region": [
+				0,
+				0,
+				1774,
+				887
+			]
+		},
+		"boat_left": {
+			"crop": [
+				1117,
+				157,
+				1039,
+				453
+			],
+			"mirrored": false,
+			"output": "assets/art/enemies/yongchang_assault_01/boat_left.png",
+			"sha256": "b9cc6164ea7380d99160eaf7467af22b33fb3b3d13e49bec4fbeeb5d127ec47b",
+			"size": [
+				1039,
+				453
+			],
+			"source": "art/人物/舟载队/双向图.png",
+			"source_region": [
+				1086,
+				0,
+				1086,
+				724
+			]
+		},
+		"boat_right": {
+			"crop": [
+				17,
+				155,
+				1036,
+				455
+			],
+			"mirrored": false,
+			"output": "assets/art/enemies/yongchang_assault_01/boat_right.png",
+			"sha256": "b9cc6164ea7380d99160eaf7467af22b33fb3b3d13e49bec4fbeeb5d127ec47b",
+			"size": [
+				1036,
+				455
+			],
+			"source": "art/人物/舟载队/双向图.png",
+			"source_region": [
+				0,
+				0,
+				1086,
+				724
+			]
+		},
+		"deployed_ladder": {
+			"crop": [
+				18,
+				166,
+				1978,
+				310
+			],
+			"mirrored": false,
+			"output": "assets/art/enemies/yongchang_assault_01/deployed_ladder.png",
+			"sha256": "0496a68398fcfbc38e4199e5866469b91f46b4cae66fdd178380ce2780fed148",
+			"size": [
+				1978,
+				310
+			],
+			"source": "art/景致/云梯.png",
+			"source_region": [
+				0,
+				0,
+				2048,
+				682
+			]
+		},
+		"ladder_down": {
+			"crop": [
+				361,
+				9,
+				438,
+				878
+			],
+			"mirrored": false,
+			"output": "assets/art/enemies/yongchang_assault_01/ladder_down.png",
+			"sha256": "b9ac67b05b9f14be6dadc791cec85bb476eaeaaa040668bb70b16b3ba2a2fa79",
+			"size": [
+				438,
+				878
+			],
+			"source": "art/人物/云梯组/上下竖向图.png",
+			"source_region": [
+				0,
+				0,
+				887,
+				887
+			]
+		},
+		"ladder_left": {
+			"crop": [
+				53,
+				21,
+				2075,
+				679
+			],
+			"mirrored": true,
+			"output": "assets/art/enemies/yongchang_assault_01/ladder_left.png",
+			"sha256": "6e188a17f5d49181e41b74af5b7225891e4d7dbc17718be840a87d462030a18c",
+			"size": [
+				2075,
+				679
+			],
+			"source": "art/人物/云梯组/横向图.png",
+			"source_region": [
+				0,
+				0,
+				2172,
+				724
+			]
+		},
+		"ladder_right": {
+			"crop": [
+				53,
+				21,
+				2075,
+				679
+			],
+			"mirrored": false,
+			"output": "assets/art/enemies/yongchang_assault_01/ladder_right.png",
+			"sha256": "6e188a17f5d49181e41b74af5b7225891e4d7dbc17718be840a87d462030a18c",
+			"size": [
+				2075,
+				679
+			],
+			"source": "art/人物/云梯组/横向图.png",
+			"source_region": [
+				0,
+				0,
+				2172,
+				724
+			]
+		},
+		"ladder_up": {
+			"crop": [
+				969,
+				9,
+				455,
+				878
+			],
+			"mirrored": false,
+			"output": "assets/art/enemies/yongchang_assault_01/ladder_up.png",
+			"sha256": "b9ac67b05b9f14be6dadc791cec85bb476eaeaaa040668bb70b16b3ba2a2fa79",
+			"size": [
+				455,
+				878
+			],
+			"source": "art/人物/云梯组/上下竖向图.png",
+			"source_region": [
+				887,
+				0,
+				887,
+				887
+			]
+		}
+	}
+}

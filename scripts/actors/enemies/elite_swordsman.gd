@@ -16,17 +16,23 @@ var attack_phase: String:
 			return "none"
 		return ["none", "windup", "lunge", "recover"][_elite_phase]
 var charge_progress: float:
-	get: return clampf(_charge_travelled / maxf(0.001, _charge_limit), 0.0, 1.0)
+	get:
+		return clampf(_charge_travelled / maxf(0.001, _charge_limit), 0.0, 1.0)
 var charge_distance: float:
-	get: return _charge_travelled
+	get:
+		return _charge_travelled
 var locked_direction: Vector2:
-	get: return _locked_direction
+	get:
+		return _locked_direction
 var charge_origin: Vector2:
-	get: return _charge_origin
+	get:
+		return _charge_origin
 var charge_destination: Vector2:
-	get: return _charge_destination
+	get:
+		return _charge_destination
 var recovery_remaining: float:
-	get: return _recovery_remaining
+	get:
+		return _recovery_remaining
 
 var _elite_phase: AttackPhase = AttackPhase.NONE
 var _elite_target: Node2D
@@ -116,9 +122,12 @@ func get_combat_status() -> String:
 	if is_dead:
 		return "已阵亡"
 	match _elite_phase:
-		AttackPhase.WINDUP: return "蓄势锁定冲线"
-		AttackPhase.LUNGE: return "长刀突进"
-		AttackPhase.RECOVER: return "收招空隙"
+		AttackPhase.WINDUP:
+			return "蓄势锁定冲线"
+		AttackPhase.LUNGE:
+			return "长刀突进"
+		AttackPhase.RECOVER:
+			return "收招空隙"
 	return super.get_combat_status()
 
 
@@ -206,12 +215,21 @@ func _end_engagement() -> void:
 	super._end_engagement()
 
 
+func _get_visual_attack_stage() -> int:
+	if _elite_phase == AttackPhase.WINDUP:
+		return 1
+	if _elite_phase == AttackPhase.LUNGE:
+		return 2
+	return super._get_visual_attack_stage()
+
+
 func _draw() -> void:
-	draw_circle(Vector2(0, 4), 11.0, Color(0.15, 0.10, 0.03, 0.32))
-	var colour := Color("fff0c4") if _hit_flash > 0.0 else body_color
-	draw_circle(Vector2.ZERO, 9.5, colour)
-	draw_circle(Vector2.ZERO, 11.0, Color("795322"), false, 1.7)
-	draw_circle(Vector2.ZERO, 14.0, Color("f7d889"), false, 1.2)
+	if not _draw_unit_art():
+		draw_circle(Vector2(0, 4), 11.0, Color(0.15, 0.10, 0.03, 0.32))
+		var colour := Color("fff0c4") if _hit_flash > 0.0 else body_color
+		draw_circle(Vector2.ZERO, 9.5, colour)
+		draw_circle(Vector2.ZERO, 11.0, Color("795322"), false, 1.7)
+		draw_circle(Vector2.ZERO, 14.0, Color("f7d889"), false, 1.2)
 	var angle := _facing.angle()
 	var blade_angle := angle + 0.5
 	if _elite_phase == AttackPhase.WINDUP:
@@ -241,16 +259,17 @@ func _draw() -> void:
 		blade_angle = angle - 1.0
 	elif _withdrawing:
 		draw_arc(Vector2.ZERO, 17.0, angle + 1.9, angle + 4.4, 16, Color("85bdc0"), 1.5)
-	var hilt := Vector2(6, 3).rotated(blade_angle)
-	var edge := Vector2(13, 3).rotated(blade_angle)
-	var tip := Vector2(30, 3).rotated(blade_angle)
-	draw_line(hilt, edge, Color("65482c"), 3.8)
-	draw_line(edge, tip, Color("fff4d7"), 3.0)
-	draw_circle(Vector2(7, 3).rotated(blade_angle), 1.8, Color("d1b58a"))
-	draw_circle(Vector2(11, 3).rotated(blade_angle), 1.8, Color("d1b58a"))
-	draw_line(Vector2(13, -1).rotated(blade_angle), Vector2(13, 7).rotated(blade_angle),
-		Color("71572d"), 2.0)
-	draw_polyline(PackedVector2Array([Vector2(-4, -22), Vector2.ZERO + Vector2(0, -25),
-		Vector2(4, -22)]), Color("ffe1a1"), 2.0)
-	draw_rect(Rect2(-12, -19, 24, 3), Color("574329"))
-	draw_rect(Rect2(-12, -19, 24.0 * health / maxi(1, max_health), 3), Color("f4d884"))
+	if not _unit_visual.has_art():
+		var hilt := Vector2(6, 3).rotated(blade_angle)
+		var edge := Vector2(13, 3).rotated(blade_angle)
+		var tip := Vector2(30, 3).rotated(blade_angle)
+		draw_line(hilt, edge, Color("65482c"), 3.8)
+		draw_line(edge, tip, Color("fff4d7"), 3.0)
+		draw_circle(Vector2(7, 3).rotated(blade_angle), 1.8, Color("d1b58a"))
+		draw_circle(Vector2(11, 3).rotated(blade_angle), 1.8, Color("d1b58a"))
+		draw_line(Vector2(13, -1).rotated(blade_angle), Vector2(13, 7).rotated(blade_angle),
+			Color("71572d"), 2.0)
+	draw_polyline(PackedVector2Array([Vector2(-3, -16), Vector2(0, -18),
+		Vector2(3, -16)]), Color("ffe1a1"), 2.0)
+	draw_rect(Rect2(-9, -23, 18, 2), Color("574329"))
+	draw_rect(Rect2(-9, -23, 18.0 * health / maxi(1, max_health), 2), Color("f4d884"))

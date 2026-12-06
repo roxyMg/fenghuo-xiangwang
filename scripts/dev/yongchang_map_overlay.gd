@@ -1,12 +1,13 @@
 extends Control
 ## Screen-space annotations keep labels legible while the map is zoomed out.
 
-var lab: Node2D
-var font: Font
 const INK := Color("30433b")
 const RUST := Color("a04e39")
 const GREEN := Color("35675b")
 const AMBER := Color("a98141")
+
+var lab: Node2D
+var font: Font
 
 
 func _ready() -> void:
@@ -25,7 +26,8 @@ func _draw() -> void:
 	var frame: Rect2 = lab.map_rect()
 	if lab.show_inference:
 		_inference_boundaries(frame)
-	_dimensions(frame)
+	if lab.show_grid:
+		_dimensions(frame)
 	if lab.show_fields:
 		_platform_fields(frame)
 	if lab.show_routes:
@@ -44,8 +46,16 @@ func _draw() -> void:
 			var valid: bool = lab.build_manager.can_remove(cell) if lab.build_kind == "demolish" \
 				else lab.build_manager.can_place(cell, lab.build_kind)
 			var color := Color(0.2, 0.8, 0.5, 0.55) if valid else Color(0.9, 0.2, 0.2, 0.55)
-			var kind: String = "barricade" if lab.build_kind == "demolish" else lab.build_kind
-			for occupied_cell in lab.build_manager.get_footprint_cells(cell, kind):
+			var preview_cells: Array[Vector2i] = []
+			if lab.build_kind == "demolish":
+				var building: DefenseBuilding = lab.build_manager.get_building_at(cell)
+				if building != null:
+					preview_cells = building.get_occupied_cells()
+				else:
+					preview_cells.append(cell)
+			else:
+				preview_cells = lab.build_manager.get_footprint_cells(cell, lab.build_kind)
+			for occupied_cell in preview_cells:
 				var center := _screen(lab.level.to_local(lab.level.cell_to_world(occupied_cell)))
 				var bounds := Rect2(center - Vector2.ONE * side * 0.5, Vector2.ONE * side)
 				draw_rect(bounds, color)
@@ -58,9 +68,8 @@ func _draw() -> void:
 				if frame.has_point(center):
 					draw_rect(Rect2(center - Vector2.ONE * side * 0.5, Vector2.ONE * side),
 						Color("e9c986"), false, 1.3)
-	var top := Vector2(300, 146)
-	draw_string(font, top, lab.view_subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK)
-	_compass_and_scale(frame)
+	if lab.show_grid:
+		_compass_and_scale(frame)
 
 
 func _carrier_routes(frame: Rect2) -> void:
@@ -69,18 +78,18 @@ func _carrier_routes(frame: Rect2) -> void:
 	for carrier in lab.wave.get_carriers():
 		var points: PackedVector2Array = carrier.get_transport_points()
 		var colour := Color("62bec6") if carrier.get_carrier_kind() == "boat" else Color("d6a36b")
-		for index in range(1,points.size()):
+		for index in range(1, points.size()):
 			_dashed(_screen(lab.level.to_local(points[index-1])),
-				_screen(lab.level.to_local(points[index])),colour,frame)
+				_screen(lab.level.to_local(points[index])), colour, frame)
 		var span: PackedVector2Array = carrier.get_deployment_span()
 		if span.size() == 2:
 			_dashed(_screen(lab.level.to_local(span[0])),
-				_screen(lab.level.to_local(span[1])),colour,frame)
+				_screen(lab.level.to_local(span[1])), colour, frame)
 		var point := _screen(lab.level.to_local(carrier.global_position))
 		if frame.grow(-24).has_point(point):
-			_caption(point+Vector2(12,14),"%s%d人 · %s" % [
+			_caption(point+Vector2(12, 14), "%s%d人 · %s" % [
 				"舟载" if carrier.get_carrier_kind()=="boat" else "携梯",
-				carrier.passenger_count, carrier.get_meta("assault_route_label", "")],colour,true)
+				carrier.passenger_count, carrier.get_meta("assault_route_label", "")], colour, true)
 
 
 func _inference_boundaries(frame: Rect2) -> void:
@@ -168,22 +177,28 @@ func _markers(frame: Rect2) -> void:
 		if not lab.show_routes and kind in ["enemy", "villager", "checkpoint", "entry"]:
 			continue
 		var point: Vector2 = _screen(marker.position)
-		if not frame.grow(-18).has_point(point) or _behind_inspection(point) \
-				or (kind != "village" and Rect2(292, 84, 640, 108).has_point(point)):
+		if not frame.grow(-18).has_point(point) or _behind_inspection(point):
 			continue
 		var color := INK
-		if kind == "enemy": color = RUST
-		elif kind in ["villager", "checkpoint", "entry", "village", "signal_site"]: color = GREEN
-		elif marker.get_meta("basis") == "inferred": color = AMBER
+		if kind == "enemy":
+			color = RUST
+		elif kind in ["villager", "checkpoint", "entry", "village", "signal_site"]:
+			color = GREEN
+		elif marker.get_meta("basis") == "inferred":
+			color = AMBER
 		var label: String = marker.get_meta("label")
 		var offset := Vector2(9, -9)
 		if kind == "gate":
 			draw_circle(point, 5, Color("e8ddba"))
 			draw_circle(point, 5, INK, false, 1.5)
-			if "East" in marker.name: offset = Vector2(9, -29) if zoom >= 0.25 else Vector2(9, -7)
-			elif "West" in marker.name: offset = Vector2(-105, -12)
-			elif "South" in marker.name: offset = Vector2(10, 23)
-			else: offset = Vector2(10, 26)
+			if "East" in marker.name:
+				offset = Vector2(9, -29) if zoom >= 0.25 else Vector2(9, -7)
+			elif "West" in marker.name:
+				offset = Vector2(-105, -12)
+			elif "South" in marker.name:
+				offset = Vector2(10, 23)
+			else:
+				offset = Vector2(10, 26)
 		elif kind == "core":
 			draw_rect(Rect2(point - Vector2(6, 6), Vector2(12, 12)), Color("e3d6b0"))
 			draw_rect(Rect2(point - Vector2(6, 6), Vector2(12, 12)), INK, false, 1.5)
@@ -194,21 +209,29 @@ func _markers(frame: Rect2) -> void:
 			draw_circle(point, 6, Color("d8e3cb"))
 			draw_circle(point, 6, GREEN, false, 1.5)
 			offset = Vector2(10, -14)
-			if marker.name == "VillageNorthEast": offset = Vector2(-140, -20)
+			if marker.name == "VillageNorthEast":
+				offset = Vector2(-140, -20)
 		elif kind == "signal_site":
 			draw_rect(Rect2(point - Vector2(4, 4), Vector2(8, 8)), GREEN, false, 1.5)
 			offset = Vector2(8, 18)
 		elif kind == "terrain":
 			offset = Vector2(-30, 0)
-			if marker.name == "UpperCanalLabel": offset = Vector2(-32, -8)
-			elif marker.name == "LowerCanalLabel": offset = Vector2(7, 13)
-			elif marker.name == "SeaDirection": offset = Vector2(-50, -10)
+			if marker.name == "UpperCanalLabel":
+				offset = Vector2(-32, -8)
+			elif marker.name == "LowerCanalLabel":
+				offset = Vector2(7, 13)
+			elif marker.name == "SeaDirection":
+				offset = Vector2(-50, -10)
 		else:
 			draw_circle(point, 3.5, color)
-		if marker.name == "Barbican": offset = Vector2(32, -65) if zoom >= 0.25 else Vector2(12, 21)
-		if marker.name == "GateWaitingPoint": offset = Vector2(16, 12)
-		if marker.name == "EntryPoint": offset = Vector2(-96, 44)
-		if marker.name == "GuidanceCheckpoint": offset = Vector2(10, 23)
+		if marker.name == "Barbican":
+			offset = Vector2(32, -65) if zoom >= 0.25 else Vector2(12, 21)
+		if marker.name == "GateWaitingPoint":
+			offset = Vector2(16, 12)
+		if marker.name == "EntryPoint":
+			offset = Vector2(-96, 44)
+		if marker.name == "GuidanceCheckpoint":
+			offset = Vector2(10, 23)
 		if zoom < overview_limit and marker.name == "Barbican":
 			continue
 		_caption(point + offset, label, color, kind != "terrain")
@@ -226,7 +249,8 @@ func _routes(frame: Rect2) -> void:
 		var color := GREEN if kind in ["villager", "refuge"] else RUST
 		if fire_test:
 			color = Color("536f8c")
-		if kind == "reroute": color = AMBER
+		if kind == "reroute":
+			color = AMBER
 		var shift := Vector2(0, 5) if kind in ["villager", "refuge"] else Vector2.ZERO
 		for i in range(path.curve.point_count - 1):
 			var a := _screen(path.curve.get_point_position(i)) + shift
@@ -263,25 +287,25 @@ func _combat_units(frame: Rect2) -> void:
 		if frame.has_point(point) and lab.camera.zoom.x < 0.55:
 			if enemy.has_method("get_carrier_kind"):
 				var boat: bool = enemy.call("get_carrier_kind") == "boat"
-				draw_rect(Rect2(point-Vector2(9,4),Vector2(18,8)),Color("9e7952"))
+				draw_rect(Rect2(point-Vector2(9, 4), Vector2(18, 8)), Color("9e7952"))
 				if boat:
-					draw_line(point+Vector2(-9,6),point+Vector2(9,6),Color("76b7b7"),1.5)
+					draw_line(point+Vector2(-9, 6), point+Vector2(9, 6), Color("76b7b7"), 1.5)
 				else:
-					for offset in [-5,0,5]:
-						draw_line(point+Vector2(offset,-4),point+Vector2(offset,4),INK,1.0)
+					for offset in [-5, 0, 5]:
+						draw_line(point+Vector2(offset, -4), point+Vector2(offset, 4), INK, 1.0)
 				continue
 			var color := Color("e34b49")
 			if enemy.has_method("get_combat_status"):
 				color = enemy.get("body_color")
-			draw_circle(point, 4.0, color)
+			_unit_marker(point, 4.0, color)
 			if enemy.has_method("get_combat_status"):
 				var elite: bool = enemy.get("enemy_kind") == "elite_swordsman"
 				var spearman: bool = enemy.get("enemy_kind") == "spearman"
 				if enemy.get("enemy_kind") == "archer":
-					draw_arc(point + Vector2(4,0), 5.0, -1.3, 1.3, 12, Color("f1dfac"), 1.5)
+					draw_arc(point + Vector2(4, 0), 5.0, -1.3, 1.3, 12, Color("f1dfac"), 1.5)
 					continue
 				if enemy.get("enemy_kind") == "matchlock_gunner":
-					draw_line(point + Vector2(1,3), point + Vector2(11,-5), Color("c7d6dc"), 2.0)
+					draw_line(point + Vector2(1, 3), point + Vector2(11, -5), Color("c7d6dc"), 2.0)
 					if enemy.get("attack_phase") == "reload":
 						draw_circle(point, 7.0, Color("b7bdcc"), false, 1.0)
 					continue
@@ -296,22 +320,24 @@ func _combat_units(frame: Rect2) -> void:
 					draw_line(point + Vector2(3, 1),
 						point + Vector2(9 if elite else 7, -5 if elite else -3),
 						Color("f4e1c0"), 1.5)
-	for follower in lab.followers:
+	for follower_index in range(lab.followers.size()):
+		var follower: Follower = lab.followers[follower_index]
 		if not follower.visible or follower.is_dead:
 			continue
 		var point := _screen(lab.level.to_local(follower.global_position))
 		if frame.has_point(point):
-			if not follower is GroundSoldier or lab.camera.zoom.x < 0.55:
+			if lab.camera.zoom.x < 0.55:
 				var colour := Color("68b3da")
 				if follower is GroundSoldier:
 					colour = Color("55b9a4") if follower.unit_kind == "shield" else Color("78cfcb")
-				draw_circle(point, maxf(3.0, 7 * lab.camera.zoom.x), colour)
-		if follower.order_mode in [Follower.OrderMode.GUARD, Follower.OrderMode.ESCORT]:
+				_unit_marker(point, maxf(3.0, 7 * lab.camera.zoom.x), colour)
+		if follower_index in lab.selected_followers \
+				and follower.order_mode in [Follower.OrderMode.GUARD, Follower.OrderMode.ESCORT]:
 			var destination := _screen(lab.level.to_local(follower.guard_position))
 			if frame.has_point(destination):
 				var colour := Color("d8c57f") if follower.order_mode == Follower.OrderMode.ESCORT else Color("73cbd8")
-				draw_line(destination - Vector2(5, 0), destination + Vector2(5, 0), colour, 2)
-				draw_line(destination - Vector2(0, 5), destination + Vector2(0, 5), colour, 2)
+				draw_circle(destination, 5.0, Color("17201c"), false, 3.0, true)
+				draw_circle(destination, 5.0, colour, false, 1.5, true)
 	for building in lab.build_manager.get_defenses():
 		var point := _screen(lab.level.to_local(building.global_position))
 		if frame.has_point(point) and lab.camera.zoom.x < 0.65:
@@ -349,8 +375,8 @@ func _villagers(frame: Rect2) -> void:
 		var point := _screen(lab.level.to_local(villager.global_position))
 		if not frame.has_point(point):
 			continue
-		draw_circle(point, maxf(3.5, 6.0 * lab.camera.zoom.x), Color("f0d58b"))
-		draw_circle(point, maxf(3.5, 6.0 * lab.camera.zoom.x), Color("786338"), false, 1.0)
+		if lab.camera.zoom.x < 0.55:
+			_unit_marker(point, maxf(3.5, 6.0 * lab.camera.zoom.x), Color("f0d58b"))
 		if lab.camera.zoom.x >= 0.55 and not tagged_villages.has(villager.village_id) \
 				and frame.grow(-24).has_point(point) and not _behind_inspection(point):
 			_caption(point + Vector2(9, -15), "劳作" if villager.is_working else "乡民", INK, true)
@@ -365,10 +391,10 @@ func _signal_preview(frame: Rect2) -> void:
 	if not frame.has_point(mouse):
 		return
 	var cell: Vector2i = lab.level.world_to_cell(lab.get_global_mouse_position())
-	var position: Vector2 = lab.level.cell_to_world(cell)
+	var position: Vector2 = lab.build_manager.get_footprint_rect(cell, lab.build_kind).get_center()
 	var center := _screen(lab.level.to_local(position))
-	var limit: float = BuildManager.TERMINAL_RANGE if lab.build_kind == "arrow" \
-		else BuildManager.RELAY_RANGE
+	var role := "relay" if lab.build_kind == "signal" else "terminal"
+	var limit: float = BuildManager.RELAY_RANGE if role == "relay" else BuildManager.TERMINAL_RANGE
 	var nearest := INF
 	var source_point := Vector2.ZERO
 	for source in lab.build_manager.get_source_positions():
@@ -376,9 +402,15 @@ func _signal_preview(frame: Rect2) -> void:
 		if distance < nearest:
 			nearest = distance
 			source_point = _screen(lab.level.to_local(source))
-	var connected := nearest <= limit
+	if role == "relay":
+		var city_edge: Vector2 = lab.build_manager.get_city_connection_point(position)
+		if city_edge.distance_to(position) < nearest:
+			nearest = city_edge.distance_to(position)
+			source_point = _screen(lab.level.to_local(city_edge))
+	var connected: bool = lab.build_manager.can_connect_at(position, role)
 	var color := Color("3a916b") if connected else Color("b26843")
-	var radius: float = (128.0 * (1.0 if connected else 0.5) if lab.build_kind == "arrow" \
+	var base_range: float = DefenseRules.TIGER_RANGE if lab.build_kind == "tiger" else 128.0
+	var radius: float = (base_range * (1.0 if connected else 0.5) if role == "terminal" \
 		else BuildManager.RELAY_RANGE) * lab.camera.zoom.x
 	for step in range(64):
 		var a := center + Vector2.from_angle(TAU * step / 64.0) * radius
@@ -388,7 +420,7 @@ func _signal_preview(frame: Rect2) -> void:
 			draw_line(segment[0], segment[1], color, 1.4, true)
 	if not is_inf(nearest):
 		_dashed(source_point, center, color, frame)
-	if lab.build_kind == "outpost":
+	if lab.build_kind == "signal":
 		var scout_radius: float = lab.scout_intel.reconnaissance_radius * lab.camera.zoom.x
 		for step in range(32):
 			var a := center + Vector2.from_angle(TAU * step / 32.0) * scout_radius
@@ -400,13 +432,19 @@ func _signal_preview(frame: Rect2) -> void:
 		_caption(center + Vector2(10, -20), "可接通" if connected else "超出有效源范围", color, true)
 
 
+func _unit_marker(point: Vector2, radius: float, color: Color) -> void:
+	draw_circle(point, radius + 1.8, Color("17201c"))
+	draw_circle(point, radius + 0.8, Color("eee9dc"))
+	draw_circle(point, radius, color)
+
+
 func _player(frame: Rect2) -> void:
 	if not lab.player.visible or lab.player.is_dead:
 		return
 	var point: Vector2 = _screen(lab.level.to_local(lab.player.global_position))
 	if frame.has_point(point):
-		draw_circle(point, 5, Color("f0ddb0"))
-		draw_circle(point, 7, INK, false, 1.5, true)
+		if lab.camera.zoom.x < 0.55:
+			_unit_marker(point, 5.0, Color("f0ddb0"))
 		if lab.camera.zoom.x > 0.3:
 			_caption(point + Vector2(10, 25), "巡查", INK, true)
 
@@ -447,7 +485,7 @@ func _caption_box() -> StyleBoxFlat:
 
 
 func _behind_inspection(point: Vector2) -> bool:
-	return Rect2(get_viewport_rect().size.x - 340, 90, 330, 138).has_point(point)
+	return not lab._is_map_input_point(point)
 
 
 func _dashed(a: Vector2, b: Vector2, color: Color, frame: Rect2) -> void:
@@ -470,10 +508,12 @@ func _clip_line(a: Vector2, b: Vector2, frame: Rect2) -> PackedVector2Array:
 	var qs := [a.x - frame.position.x, frame.end.x - a.x, a.y - frame.position.y, frame.end.y - a.y]
 	for i in range(4):
 		if is_zero_approx(ps[i]):
-			if qs[i] < 0: return PackedVector2Array()
+			if qs[i] < 0:
+				return PackedVector2Array()
 		elif ps[i] < 0:
 			low = maxf(low, qs[i] / ps[i])
 		else:
 			high = minf(high, qs[i] / ps[i])
-		if low > high: return PackedVector2Array()
+		if low > high:
+			return PackedVector2Array()
 	return PackedVector2Array([a + delta * low, a + delta * high])

@@ -11,9 +11,55 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _check_panel_rebinding() -> void:
+	var holder := Node.new()
+	root.add_child(holder)
+	var first := GameSession.new()
+	var second := GameSession.new()
+	holder.add_child(first)
+	holder.add_child(second)
+	var panel := load("res://scenes/dev/session_debug_panel.tscn").instantiate() as SessionDebugPanel
+	holder.add_child(panel)
+	panel.bind_session(first)
+	panel.bind_session(second)
+	var phase_before := panel.phase_label.text
+	var materials_before := panel.materials_label.text
+	first.try_spend_materials(3)
+	first.start_night()
+	first.set_unlimited_materials(true)
+	_check(panel.phase_label.text == phase_before and panel.materials_label.text == materials_before,
+		"rebinding the panel isolates its display from the previous session's events")
+	second.try_spend_materials(3)
+	second.start_night()
+	second.set_unlimited_materials(true)
+	_check(panel.phase_label.text.contains("夜间守备") and panel.materials_label.text.contains("∞")
+		and panel.materials_label.text.contains(str(second.materials))
+		and panel.next_button.disabled and not panel.clear_button.disabled,
+		"the newly bound session still updates phase, materials and development mode")
+	panel.bind_session(null)
+	phase_before = panel.phase_label.text
+	materials_before = panel.materials_label.text
+	second.report_night_cleared()
+	second.advance_day()
+	second.set_unlimited_materials(false)
+	second.try_spend_materials(1)
+	_check(panel.session == null and panel.next_button.disabled and panel.clear_button.disabled
+		and panel.phase_label.text == phase_before and panel.materials_label.text == materials_before,
+		"binding no session disables transitions and stops responses to the old session")
+	panel.bind_session(second)
+	panel.free()
+	var detached := true
+	for external_session in [first, second]:
+		for signal_name in ["phase_changed", "materials_changed", "materials_mode_changed"]:
+			detached = detached and external_session.get_signal_connection_list(signal_name).is_empty()
+	_check(detached, "freeing the panel leaves no subscriptions on either external session")
+	holder.free()
+
+
 func _run() -> void:
-	_check(ProjectSettings.get_setting("application/run/main_scene", "") == MAP_SCENE_PATH,
-		"the map lab is the default entry")
+	_check_panel_rebinding()
+	_check(ProjectSettings.get_setting("application/run/main_scene", "") == "res://scenes/ui/main_menu.tscn",
+		"the main menu is the default entry before starting the playable map")
 	var lab: Node2D = MapScene.instantiate()
 	root.add_child(lab)
 	current_scene = lab
@@ -34,12 +80,12 @@ func _run() -> void:
 	var material_events: Array[int] = []
 	session.materials_changed.connect(func(amount: int): material_events.append(amount))
 
-	_check(session.phase == GameSession.Phase.PREPARATION and session.day == 1 and session.materials == 12,
+	_check(session.phase == GameSession.Phase.PREPARATION and session.day == 1 and session.materials == 24,
 		"map session starts at day one with initial materials")
 	_check(panel.session == session, "the controls bind the map's existing session")
 	_check(panel.phase_label.text.contains("第 1 /") and panel.phase_label.text.contains("白天部署"),
 		"the panel immediately displays the initial day and phase")
-	_check(panel.materials_label.text.contains("工料 12"), "the panel immediately displays initial materials")
+	_check(panel.materials_label.text.contains("工料 24"), "the panel immediately displays initial materials")
 	_check(not panel.next_button.disabled and panel.clear_button.disabled,
 		"only the preparation transition is initially enabled")
 	_check(preview.selected == 0 and lab.preview_night == 1,
@@ -62,7 +108,7 @@ func _run() -> void:
 	_check(not preview.disabled, "enabling route inspection makes its night selector available")
 	_select_preview(preview, 5)
 	_check(lab.preview_night == 5, "a fixed fifth-night preview selects fifth-night routes")
-	_check(session.day == 1 and session.phase == GameSession.Phase.PREPARATION and session.materials == 12,
+	_check(session.day == 1 and session.phase == GameSession.Phase.PREPARATION and session.materials == 24,
 		"fixed route inspection cannot change the real day, phase or materials")
 
 	panel.next_button.pressed.emit()
@@ -70,7 +116,11 @@ func _run() -> void:
 		"the start button enters the real session's night")
 	_check(panel.phase_label.text.contains("夜间守备") and panel.next_button.disabled and not panel.clear_button.disabled,
 		"the panel updates its phase and enabled transitions from the real session")
-	_check(not world_tint.color.is_equal_approx(Color.WHITE), "night changes the world tint")
+	_check(lab.day_night_lighting.get_ambient_target().is_equal_approx(DayNightLighting.NIGHT_COLOR),
+		"night requests the dark world tint")
+	lab.day_night_lighting._process(lab.day_night_lighting.transition_seconds)
+	_check(world_tint.color.is_equal_approx(DayNightLighting.NIGHT_COLOR),
+		"night finishes the world tint transition")
 	_check(panel.modulate == initial_panel_modulate and overlay.modulate == initial_overlay_modulate
 		and world_tint.get_canvas() != panel.get_canvas(), "night tint stays outside the interface canvas")
 	_check(lab.preview_night == 5 and preview.selected == 5,
@@ -78,7 +128,7 @@ func _run() -> void:
 	lab.reference_check.button_pressed = true
 	_check(lab.level.layout_kind == "historical" and panel.session == session
 		and session.phase == GameSession.Phase.NIGHT and session.day == 1
-		and session.materials == 12 and lab.preview_night == 5,
+		and session.materials == 24 and lab.preview_night == 5,
 		"reference comparison during night preserves the same session and fixed preview")
 	lab.reference_check.button_pressed = false
 	_check(lab.level.layout_kind == "compact" and session.phase == GameSession.Phase.NIGHT
@@ -89,22 +139,25 @@ func _run() -> void:
 	_check(not panel.next_button.disabled and panel.clear_button.disabled,
 		"dawn enables settlement and disables a second clear report")
 	panel.next_button.pressed.emit()
-	_check(session.phase == GameSession.Phase.PREPARATION and session.day == 2 and session.materials == 18,
+	_check(session.phase == GameSession.Phase.PREPARATION and session.day == 2 and session.materials == 36,
 		"the settlement button starts day two and grants its income")
-	_check(material_events == [18], "day-two income is emitted once")
+	_check(material_events == [36], "day-two income is emitted once")
 	panel.clear_button.pressed.emit()
-	_check(not session.advance_day() and session.materials == 18 and material_events == [18],
+	_check(not session.advance_day() and session.materials == 36 and material_events == [36],
 		"repeated clear or settlement cannot grant duplicate income")
 	_check(panel.phase_label.text.contains("第 2 /") and panel.phase_label.text.contains("白天部署")
-		and panel.materials_label.text.contains("工料 18"), "the panel follows the real second-day state")
+		and panel.materials_label.text.contains("工料 36"), "the panel follows the real second-day state")
 	_check(preview.selected == 5 and lab.preview_night == 5,
 		"advancing the real day preserves a fixed fifth-night preview")
 	_check(preview.get_item_text(0).contains("第 2 夜"), "the follow option names the current real night")
 	_select_preview(preview, 0)
-	_check(lab.preview_night == 2 and session.day == 2 and session.materials == 18,
+	_check(lab.preview_night == 2 and session.day == 2 and session.materials == 36,
 		"switching back to follow immediately restores the real second-night preview")
+	_check(lab.day_night_lighting.get_ambient_target().is_equal_approx(Color.WHITE),
+		"settlement requests preparation world colors")
+	lab.day_night_lighting._process(lab.day_night_lighting.transition_seconds)
 	_check(world_tint.color.is_equal_approx(Color.WHITE), "settlement restores preparation world colors")
-	_check(session.try_spend_materials(3) and panel.materials_label.text.contains("工料 15"),
+	_check(session.try_spend_materials(3) and panel.materials_label.text.contains("工料 33"),
 		"material changes outside the panel still update its display")
 
 	# Change all review-only state before clicking the same reset control as the user.
@@ -140,14 +193,14 @@ func _run() -> void:
 	var restored_player: CharacterBody2D = restored.get_node("Player")
 	var restored_camera: Camera2D = restored.get_node("MapCamera")
 	_check(restored_session.phase == GameSession.Phase.PREPARATION and restored_session.day == 1
-		and restored_session.materials == 12, "restart restores the initial phase, day and materials")
+		and restored_session.materials == 24, "restart restores the initial phase, day and materials")
 	var restored_core := restored.get("refuge_core") as RefugeCore
 	_check(restored_core != null and restored_core.health == restored_core.max_health
 		and restored_core.is_operational and not restored_core.is_destroyed
 		and restored_session.failure_reason.is_empty(),
 		"restart replaces the destroyed refuge and clears the previous loss")
 	_check(restored_panel.session == restored_session and restored_panel.phase_label.text.contains("第 1 /")
-		and restored_panel.materials_label.text.contains("工料 12"), "the restarted controls bind the fresh session")
+		and restored_panel.materials_label.text.contains("工料 24"), "the restarted controls bind the fresh session")
 	_check(restored_player.position.is_equal_approx(initial_player_position) and restored_player.velocity.is_zero_approx(),
 		"restart restores the player's spawn and motion state")
 	_check(restored.current_view == 0 and not restored.follow_player,
@@ -155,10 +208,10 @@ func _run() -> void:
 	_check(restored_camera.position.is_equal_approx(initial_camera_position)
 		and restored_camera.zoom.is_equal_approx(initial_camera_zoom), "restart restores the initial camera position and zoom")
 	_check(restored.selected_cell == Vector2i(-999, -999), "restart clears the selected cell")
-	_check(not restored.show_routes and not restored.show_grid and restored.show_inference,
-		"restart restores route, grid and inference visibility")
+	_check(not restored.show_routes and not restored.show_grid and not restored.show_inference,
+		"restart restores a clean map without route, grid or research overlays")
 	_check(not restored.route_check.button_pressed and not restored.grid_check.button_pressed
-		and restored.inference_check.button_pressed, "restart restores the visibility controls")
+		and not restored.inference_check.button_pressed, "restart restores the visibility controls")
 	_check(not restored.get_node("Level/TerrainMask").visible, "restart also hides the actual terrain mask")
 	_check(restored.level.layout_kind == "compact" and not restored.reference_check.button_pressed,
 		"restart leaves historical comparison and restores compact geometry")
@@ -167,6 +220,8 @@ func _run() -> void:
 	_check(not restored.art_check.button_pressed and restored.art_check.disabled
 		and not restored.get_node("Level/EastArt").visible,
 		"restart keeps historical art hidden on the compact geometry")
+	_check(restored.level.has_node("ConfirmedMapArt"),
+		"restart restores the confirmed art on the compact battlefield")
 	_check(restored.preview_night == 1 and restored.night_preview.selected == 0 and restored.night_preview.disabled,
 		"restart restores the first-night follow preview and its disabled control")
 	_check(restored.get_node("WorldTint").color.is_equal_approx(Color.WHITE), "restart removes the previous night's world tint")
@@ -240,6 +295,16 @@ func _check_refuge_failure(lab: Node2D) -> void:
 
 
 func _check_east_art(lab: Node2D) -> void:
+	var compact_art := lab.level.get_node_or_null("ConfirmedMapArt") as Node2D
+	_check(is_instance_valid(compact_art) and compact_art.visible
+		and compact_art.has_node("Terrain") and compact_art.has_node("RoadsAndBridges")
+		and compact_art.has_node("Fortifications") and compact_art.has_node("Buildings")
+		and compact_art.has_node("SuppliedFields") and compact_art.position == lab.level.map_bounds.position,
+		"the compact battlefield starts with aligned terrain, road, fort and building art")
+	var compact_ground := lab.level.get_node("Ground") as TileMapLayer
+	_check(compact_ground.collision_enabled and compact_ground.self_modulate.a == 0.0
+		and not compact_ground.get_used_cells().is_empty(),
+		"confirmed art replaces graybox drawing while Ground supplies tiles and collisions")
 	var east_art := lab.level.get_node_or_null("EastArt") as Node2D
 	_check(is_instance_valid(east_art), "the map loads its east-gate art scene")
 	if not is_instance_valid(east_art):
@@ -261,6 +326,8 @@ func _check_east_art(lab: Node2D) -> void:
 	_check(level.layout_kind == "historical" and not art_check.disabled
 		and art_check.button_pressed and east_art.visible,
 		"reference comparison enables the existing east-gate material sample")
+	_check(not level.has_node("ConfirmedMapArt"),
+		"the compact art does not render on the historical reference geometry")
 	_check(lab.east_art.get_instance_id() == art_instance_id
 		and east_art.get_parent() == level,
 		"layout comparison preserves the original material scene instance")
@@ -289,6 +356,8 @@ func _check_east_art(lab: Node2D) -> void:
 	_check(lab.level.layout_kind == "compact" and art_check.disabled
 		and not art_check.button_pressed and not east_art.visible,
 		"returning to gameplay hides the unscaled historical material sample")
+	_check(lab.level.has_node("ConfirmedMapArt"),
+		"returning to gameplay restores the painted compact battlefield")
 	_check(lab.east_art.get_instance_id() == art_instance_id
 		and east_art.get_parent() == lab.level,
 		"returning to gameplay retains the reusable material instance")
@@ -302,6 +371,10 @@ func _check_east_art(lab: Node2D) -> void:
 
 
 func _check_interface_visibility(lab: Node2D) -> void:
+	# An interior close view can keep its centre for both HUD and full-map modes.
+	# Boundary clipping and minimum zoom are covered by the camera integration checks.
+	lab.camera.zoom = Vector2.ONE
+	lab._center_on(lab.level.to_global(lab.level.map_bounds.get_center()))
 	var interface: CanvasLayer = lab.get_node("Interface")
 	var original_rect: Rect2 = lab.map_rect()
 	var original_zoom: Vector2 = lab.camera.zoom

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="烽火相望"
-run/main_scene="res://scenes/dev/yongchang_map_lab.tscn"
+run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

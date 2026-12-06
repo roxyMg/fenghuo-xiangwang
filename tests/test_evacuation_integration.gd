@@ -121,7 +121,7 @@ func _run() -> void:
 		"the actual south bridge route rescues its survivors with the loss ledger unchanged")
 	var northeast_village: Node2D = lab.level.get_node("Villages/NorthEast")
 	var assembly: Vector2 = lab.level.to_global(northeast_village.get_meta("assembly"))
-	var relay_cells := _relay_chain(lab.level, lab.refuge_core.grid_cell, assembly)
+	var relay_cells := _relay_chain(lab.build_manager, assembly)
 	lab.session.set_unlimited_materials(true)
 	var connected_chain := not relay_cells.is_empty()
 	for cell in relay_cells:
@@ -251,15 +251,22 @@ func _park_army(lab: Node2D) -> void:
 		follower.global_position = lab.player.global_position
 
 
-func _relay_chain(level: YongchangGraybox, origin: Vector2i, target: Vector2) -> Array[Vector2i]:
-	var queue: Array[Vector2i] = [origin]
-	var previous: Dictionary = {origin: origin}
+func _relay_chain(manager: BuildManager, target: Vector2) -> Array[Vector2i]:
+	var level := manager.level
+	var queue: Array[Vector2i] = []
+	var previous: Dictionary = {}
+	for cell: Vector2i in level.get_node("TerrainMask").get_used_cells():
+		var position := level.cell_to_world(cell)
+		if level.is_buildable(cell) and not manager.is_in_city(position) \
+				and manager.can_connect_at(position, "relay"):
+			queue.append(cell)
+			previous[cell] = cell
 	var cursor := 0
-	var goal := origin
+	var goal := Vector2i(-999, -999)
 	while cursor < queue.size():
 		var cell := queue[cursor]
 		cursor += 1
-		if cell != origin and level.cell_to_world(cell).distance_to(target) <= 128.0:
+		if level.cell_to_world(cell).distance_to(target) <= 128.0:
 			goal = cell
 			break
 		for dx in range(-8, 9):
@@ -267,12 +274,17 @@ func _relay_chain(level: YongchangGraybox, origin: Vector2i, target: Vector2) ->
 				if dx * dx + dy * dy > 64 or dx * dx + dy * dy == 0:
 					continue
 				var candidate := cell + Vector2i(dx, dy)
-				if not previous.has(candidate) and level.is_buildable(candidate):
+				if not previous.has(candidate) and level.is_buildable(candidate) \
+						and not manager.is_in_city(level.cell_to_world(candidate)):
 					previous[candidate] = cell
 					queue.append(candidate)
 	var result: Array[Vector2i] = []
-	while goal != origin:
+	if not previous.has(goal):
+		return result
+	while true:
 		result.push_front(goal)
+		if previous[goal] == goal:
+			break
 		goal = previous[goal]
 	return result
 

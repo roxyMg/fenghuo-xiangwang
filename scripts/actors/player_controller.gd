@@ -6,6 +6,7 @@ signal health_changed(current: int, maximum: int)
 signal died
 
 const COMBATANT_SCRIPT = preload("res://scripts/actors/combatant.gd")
+const UNIT_VISUAL_SCRIPT = preload("res://scripts/actors/unit_visual.gd")
 const HIT_FLASH_DURATION: float = 0.15
 
 @export var speed: float = 180.0
@@ -13,21 +14,28 @@ const HIT_FLASH_DURATION: float = 0.15
 @export_range(1, 10000, 1) var max_health: int = 100
 
 var health: int:
-	get: return _health
+	get:
+		return _health
 var is_dead: bool:
-	get: return _health == 0
+	get:
+		return _health == 0
 
 var _combat: Combatant
 var _health: int = 100
 var _simulation_enabled: bool = true
 var _facing := Vector2.DOWN
 var _hit_flash: float = 0.0
+var _unit_visual: UnitVisual
 
 
 func _ready() -> void:
 	_combat = COMBATANT_SCRIPT.new()
 	_combat.name = "Weapon"
 	add_child(_combat)
+	_combat.shot_fired.connect(_on_weapon_shot_fired)
+	_unit_visual = UNIT_VISUAL_SCRIPT.new()
+	_unit_visual.configure(_get_visual_kind(), global_position)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	max_health = clampi(max_health, 1, 10000)
 	_health = max_health
 	_sync_weapon_activity()
@@ -53,9 +61,10 @@ func _physics_process(_delta: float) -> void:
 
 ## Follower overrides physics movement but inherits this visual-only timer.
 func _process(delta: float) -> void:
-	if not _simulation_enabled or _hit_flash <= 0.0:
+	if not _simulation_enabled:
 		return
 	_hit_flash = maxf(0.0, _hit_flash - maxf(0.0, delta))
+	_unit_visual.advance(delta, global_position, _facing, _get_visual_attack_stage())
 	queue_redraw()
 
 
@@ -101,6 +110,17 @@ func take_damage(amount: int) -> bool:
 	return true
 
 
+## Dawn repairs living actors without cancelling a fallen actor's recovery journey.
+func restore_health() -> bool:
+	if is_dead or is_queued_for_deletion() or _health >= max_health:
+		return false
+	_health = max_health
+	_hit_flash = 0.0
+	health_changed.emit(_health, max_health)
+	queue_redraw()
+	return true
+
+
 ## Change only this actor's runtime maximum; optional refill revives for developer tests.
 ## Without refill, existing damage remains and current health is clamped to the new cap.
 func set_max_health(value: int, refill: bool = true) -> bool:
@@ -124,17 +144,21 @@ func _sync_weapon_activity() -> void:
 		_combat.set_simulation_enabled(_simulation_enabled and not is_dead)
 
 
+func _get_visual_kind() -> String:
+	return "commander"
+
+
+func _get_visual_attack_stage() -> int:
+	return 0
+
+
+func _on_weapon_shot_fired(world_position: Vector2) -> void:
+	_facing = global_position.direction_to(world_position)
+	_unit_visual.begin_shot()
+
+
 func _draw() -> void:
-	var body_color := Color("4b9fc0")
-	if is_dead:
-		body_color = Color("69736f")
-	elif _hit_flash > 0.0:
-		body_color = Color("fff0c8")
-	var outline := Color("f28a72") if _hit_flash > 0.0 else Color("c4e7ee")
-	draw_circle(Vector2(0, 5), 14.0, Color(0, 0, 0, 0.3))
-	draw_circle(Vector2.ZERO, 13.0, body_color)
-	draw_circle(Vector2.ZERO, 14.5, outline, false, 2.0)
-	draw_line(_facing * 14.0, _facing * 22.0, Color("d6f5fb"), 3.0)
-	draw_circle(Vector2(0, -19), 3.0, Color("f0d18a"))
-	draw_rect(Rect2(-16, 26, 32, 4), Color("273b35"))
-	draw_rect(Rect2(-16, 26, 32.0 * float(_health) / max_health, 4), Color("8bd3aa"))
+	if _unit_visual != null:
+		_unit_visual.draw_on(self, _hit_flash > 0.0, is_dead)
+	draw_rect(Rect2(-9, 12, 18, 2), Color("273b35"))
+	draw_rect(Rect2(-9, 12, 18.0 * float(_health) / max_health, 2), Color("8bd3aa"))

@@ -34,6 +34,7 @@ func _check_build_transactions_and_network() -> void:
 	fixture.add_child(session)
 	var level := BuildTestMap.new()
 	level.layout_kind = "compact"
+	level.fortress_bounds = Rect2(0, 0, 160, 320)
 	fixture.add_child(level)
 	var core := RefugeCore.new()
 	core.grid_cell = Vector2i(4, 8)
@@ -54,7 +55,7 @@ func _check_build_transactions_and_network() -> void:
 		"a signal relay charges its cost exactly once")
 	var relay: DefenseBuilding = manager.get_buildings()[0]
 	_check(relay.is_connected,
-		"a relay exactly eight cells from the flag connects despite the core node at origin")
+		"an exterior relay receives from the actual city edge despite the core node at origin")
 	_check(not manager.try_place(Vector2i(12, 8), "arrow") and session.materials == 97,
 		"an occupied cell rejects another purchase without charging")
 	_check(manager.try_place(Vector2i(20, 8), "signal"), "a second relay can be placed")
@@ -286,10 +287,9 @@ func _check_entry_integration() -> void:
 	current_scene = lab
 	await process_frame
 	await process_frame
-	lab.tutorial_panel.hide()
 	var session: GameSession = lab.session
 	var wave: WaveManager = lab.wave
-	_check(lab.build_manager.get_platform_batteries().size() == 12 and session.materials == 12,
+	_check(lab.build_manager.get_platform_batteries().size() == 12 and session.materials == 24,
 		"all twelve existing wall platforms have garrisons without charging construction")
 	_check(lab.build_manager.get_source_positions().size() == 1,
 		"the refuge signal source is registered before the first tower is built")
@@ -303,13 +303,13 @@ func _check_entry_integration() -> void:
 	lab._center_on(site)
 	lab._select_build("arrow")
 	var click := InputEventMouseButton.new()
-	click.position = lab.level.get_global_transform_with_canvas() * site
+	click.position = lab.get_canvas_transform() * site
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	lab._unhandled_input(click)
 	_check(lab.build_manager.get_buildings().size() == 1
 		and lab.build_manager.get_buildings()[0].grid_cell == build_cell
-		and session.materials == 7,
+		and session.materials == 19,
 		"map construction uses the click event coordinates after camera movement")
 	lab._select_build("")
 	var preview: OptionButton = lab.night_preview
@@ -349,7 +349,7 @@ func _check_entry_integration() -> void:
 	await process_frame
 	var fresh: Node2D = current_scene
 	_check(fresh != lab and fresh.session.phase == GameSession.Phase.PREPARATION
-		and fresh.session.day == 1 and fresh.session.materials == 12,
+		and fresh.session.day == 1 and fresh.session.materials == 24,
 		"restart constructs a new preparation session with the initial resources")
 	_check(fresh.wave.get_instance_id() != old_wave_id
 		and fresh.followers[0].get_instance_id() != old_follower_id

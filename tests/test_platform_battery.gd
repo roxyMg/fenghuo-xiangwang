@@ -196,7 +196,7 @@ func _check_full_wall_registration() -> void:
 	var manager := BuildManager.new()
 	fixture.add_child(manager)
 	manager.bind(session, map, map.get_refuge_core(), wave, fixture)
-	_check(manager.get_platform_batteries().size() == 12 and session.materials == 12,
+	_check(manager.get_platform_batteries().size() == 12 and session.materials == 24,
 		"normal BuildManager binding deploys all twelve batteries without buying new ground towers")
 	session.start_night()
 	var battery_ids: Array[int] = []

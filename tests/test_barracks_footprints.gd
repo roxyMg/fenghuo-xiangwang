@@ -72,25 +72,46 @@ func _check_footprints_and_release() -> void:
 	var session: GameSession = f.session
 	var anchor := Vector2i(4, 4)
 	var singles := true
-	for kind: String in ["arrow", "signal", "outpost", "barricade"]:
+	for kind: String in ["arrow", "signal", "barricade"]:
 		singles = singles and manager.get_footprint_size(kind) == Vector2i.ONE \
 			and manager.get_footprint_cells(anchor, kind) == [anchor]
-	_check(singles and manager.get_footprint_size("barracks") == Vector2i(3, 3),
-		"existing purchases keep one cell while the barracks declares a three-by-three footprint")
+	_check(singles and manager.get_footprint_size("barracks") == Vector2i(3, 3)
+		and manager.get_footprint_size("tiger") == Vector2i(1, 2)
+		and manager.get_footprint_size("outpost") == Vector2i.ZERO,
+		"single-cell purchases remain compact, tiger declares one-by-two, barracks three-by-three and outpost is removed")
 	_check(manager.get_footprint_cells(anchor, "barracks").size() == 9
 		and manager.get_footprint_rect(anchor, "barracks") == Rect2(128, 128, 96, 96)
 		and manager.get_footprint_cells(anchor, "unknown").is_empty(),
 		"preview cells and world bounds cover the entire anchored purchase without inventing unknown kinds")
+	var cannon_anchor := Vector2i(-2, 1)
+	var cannon_cells := manager.get_footprint_cells(cannon_anchor, "tiger")
+	level.occupied[cannon_anchor + Vector2i.RIGHT] = true
+	level.terrain_overrides[cannon_anchor + Vector2i.DOWN] = "water"
+	_check(not manager.can_place(cannon_anchor, "tiger"), "water in the southern cannon cell blocks placement")
+	level.terrain_overrides.clear()
+	_check(cannon_cells == [cannon_anchor, cannon_anchor + Vector2i.DOWN]
+		and manager.get_footprint_rect(cannon_anchor, "tiger") == Rect2(-64, 32, 32, 64)
+		and manager.try_place(cannon_anchor, "tiger"),
+		"the narrow cannon fits beside an occupied eastern cell at its preview footprint")
+	var cannon := manager.get_building_at(cannon_anchor) as TigerEmplacement
+	_check(cannon != null and cannon.global_position == Vector2(-48, 64)
+		and manager.get_building_at(cannon_anchor + Vector2i.DOWN) == cannon
+		and manager.get_building_at(cannon_anchor + Vector2i.RIGHT) == null,
+		"both preview cells identify the centred cannon and the eastern column remains free")
+	if cannon != null:
+		cannon.take_damage(10000)
+	await process_frame
+	level.occupied.clear()
 	level.terrain_overrides[anchor + Vector2i(2, 2)] = "water"
-	_check(not manager.try_place(anchor, "barracks") and session.materials == 100
+	_check(not manager.try_place(anchor, "barracks") and session.materials == 92
 		and manager.get_buildings().is_empty(),
 		"water in the far corner rejects the whole purchase without payment or a partial building")
 	level.terrain_overrides.clear()
 	level.occupied[anchor + Vector2i(1, 1)] = true
-	_check(not manager.try_place(anchor, "barracks") and session.materials == 100,
+	_check(not manager.try_place(anchor, "barracks") and session.materials == 92,
 		"a non-anchor fixed facility cell prevents a large purchase")
 	level.occupied.clear()
-	_check(not manager.try_place(Vector2i(23, 23), "barracks") and session.materials == 100,
+	_check(not manager.try_place(Vector2i(23, 23), "barracks") and session.materials == 92,
 		"a footprint crossing the world boundary fails before spending")
 	manager.try_place(anchor + Vector2i(2, 2), "arrow")
 	var previous := session.materials
@@ -111,8 +132,8 @@ func _check_footprints_and_release() -> void:
 		"all nine reserved cells identify the same centred building and reject later one-cell purchases")
 	_check(barracks.health == 100 and barracks.network_role == "none"
 		and manager.get_defenses().is_empty() and manager.get_barricades().is_empty()
-		and manager.get_barracks().size() == 1 and not manager.can_remove(anchor),
-		"the passive barracks is neither signal relay nor turret nor demolishable wooden roadblock")
+		and manager.get_barracks().size() == 1 and manager.can_remove(anchor),
+		"the passive barracks is neither relay nor turret and permits deliberate daylight demolition")
 	await physics_frame
 	await physics_frame
 	var actor := CharacterBody2D.new()
@@ -197,7 +218,7 @@ func _check_production_and_exit() -> void:
 	await physics_frame
 	barracks._physics_process(0.81)
 	_check(spawned.size() == 3 and spawned[2].get("unit_kind") == "spear"
-		and barracks.pending_count == 0 and session.materials == 89,
+		and barracks.pending_count == 0 and session.materials == 91,
 		"dawn completes exactly one shield and two spears without extra purchase charges")
 	barracks.bind_garrison_context(f.player, f.wave, session, f.level, null,
 		manager, f.fixture, 2)

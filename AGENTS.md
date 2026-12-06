@@ -12,7 +12,7 @@
 ## 实现要求
 
 - Godot 4.7.2、GDScript、Compatibility；不在无关任务中升级版本、添加必需插件或新建 Autoload。
-- F5 当前入口为 `scenes/dev/yongchang_map_lab.tscn`。`scenes/dev/session_debug_panel.tscn` 为子控件；不要恢复已移除的 foundation_lab 或另建同用途入口。
+- F5 当前入口为 `scenes/ui/main_menu.tscn`，开始游戏进入现有 `scenes/dev/yongchang_map_lab.tscn`；操作教程只在主菜单查看。`scenes/dev/session_debug_panel.tscn` 为战局子控件；不要恢复已移除的 foundation_lab 或另建同用途玩法入口。
 - 复用现有场景、接口与检查；新建场景需有独立编辑、复用或验证理由。独立规则优先使用 `tests/`，不要每个功能都新增 lab 场景。
 - 文件使用英文 snake_case，节点/类用 PascalCase，变量/函数/信号用 snake_case。UTF-8、LF、GDScript Tab 缩进；不做无关整库重命名或格式化。
 - GameSession 独占阶段、日数、工料写入；通过方法和信号协作。配置资源不存本局状态，公开接口变化同步文档和调用方。

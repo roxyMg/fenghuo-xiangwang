@@ -31,7 +31,7 @@ func _run() -> void:
 	var totals: Array[int] = []
 	for night in range(1,6):
 		totals.append(wave.get_night_enemy_composition(night).total)
-	_check(totals == [3,6,4,8,12], "formal five-night headcounts retain the previous approved configuration")
+	_check(totals == [11,14,30,60,80], "formal five-night headcounts use the saved submission configuration")
 	var ordinary_crew: Array[String] = ["sword_raider","sword_raider","sword_raider","sword_raider","elite_swordsman","spearman"]
 	_check(WaveManager.BOAT_DEFINITION.passenger_kinds == ordinary_crew
 		and WaveManager.LADDER_DEFINITION.passenger_kinds == ordinary_crew,

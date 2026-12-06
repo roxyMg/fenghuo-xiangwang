@@ -13,19 +13,25 @@ signal destroyed(gate: GateController)
 var gate_id: String = ""
 var display_name: String = "城门"
 var health: int:
-	get: return _health
+	get:
+		return _health
 var is_open: bool:
-	get: return _is_open
+	get:
+		return _is_open
 var is_destroyed: bool:
-	get: return _health <= 0
+	get:
+		return _health <= 0
 var is_operational: bool:
-	get: return not is_destroyed
+	get:
+		return not is_destroyed
 var is_blocking: bool:
-	get: return _simulation_enabled and not _is_open and not is_destroyed
+	get:
+		return _simulation_enabled and not _is_open and not is_destroyed
 
 var _health: int = 120
 var _is_open: bool = true
 var _simulation_enabled: bool = true
+var _uses_painted_gatehouse: bool = false
 var _local_bounds := Rect2(-8, -32, 16, 64)
 var _collision: CollisionShape2D
 
@@ -46,10 +52,11 @@ func _ready() -> void:
 
 
 ## Copy a static marker, keeping no references to a map replaced during H review.
-func configure(marker: Marker2D, _map: YongchangGraybox) -> void:
+func configure(marker: Marker2D, map: YongchangGraybox) -> void:
 	gate_id = str(marker.name)
 	display_name = str(marker.get_meta("label", gate_id))
 	global_transform = marker.global_transform
+	_uses_painted_gatehouse = map.has_node("ConfirmedMapArt")
 	var vertical := gate_id in ["GateEast", "GateWest"]
 	var size := Vector2(gate_thickness, opening_width) if vertical \
 		else Vector2(opening_width, gate_thickness)
@@ -82,6 +89,15 @@ func take_damage(amount: int) -> bool:
 	if is_destroyed:
 		destroyed.emit(self)
 	state_changed.emit()
+	queue_redraw()
+	return true
+
+
+func restore_health() -> bool:
+	if is_destroyed or is_queued_for_deletion() or _health >= max_health:
+		return false
+	_health = max_health
+	health_changed.emit(_health, max_health)
 	queue_redraw()
 	return true
 
@@ -126,14 +142,22 @@ func _sync_collision() -> void:
 func _draw() -> void:
 	var vertical := _local_bounds.size.y > _local_bounds.size.x
 	var colour := Color("9b6543") if not is_destroyed else Color("685c4b")
-	if _is_open:
-		var leaf := _local_bounds.size
-		if vertical:
-			leaf.y = 12.0
-		else:
-			leaf.x = 12.0
-		draw_rect(Rect2(_local_bounds.position, leaf), colour)
-		draw_rect(Rect2(_local_bounds.end - leaf, leaf), colour)
+	var painted_outer_gate := _uses_painted_gatehouse and gate_id == "GateEastOuter"
+	# The confirmed gatehouse already includes the sides of an open passage.
+	if _uses_painted_gatehouse and _is_open and _health == max_health:
+		return
+	if painted_outer_gate:
+		if not _is_open:
+			_draw_outer_gate_leaves()
+	elif _is_open:
+		if not _uses_painted_gatehouse or is_destroyed:
+			var leaf := _local_bounds.size
+			if vertical:
+				leaf.y = 12.0
+			else:
+				leaf.x = 12.0
+			draw_rect(Rect2(_local_bounds.position, leaf), colour)
+			draw_rect(Rect2(_local_bounds.end - leaf, leaf), colour)
 	else:
 		draw_rect(_local_bounds, colour)
 		draw_rect(_local_bounds, Color("e1b76a"), false, 2.0)
@@ -145,6 +169,26 @@ func _draw() -> void:
 				Vector2(opening_width * 0.5, 0), Color("3f342b"), 2.0)
 	var bar := Vector2(-24, -opening_width * 0.5 - 12) if vertical \
 		else Vector2(-24, -gate_thickness * 0.5 - 12)
+	if painted_outer_gate:
+		bar.y = -66.0
 	draw_rect(Rect2(bar, Vector2(48, 4)), Color("403d30"))
 	draw_rect(Rect2(bar, Vector2(48.0 * _health / maxi(1, max_health), 4)),
 		Color("c8d289") if _is_open else Color("e0b570"))
+
+
+func _draw_outer_gate_leaves() -> void:
+	# Close the visible arch between the painted timber posts.
+	var opening_top := PackedVector2Array([
+		Vector2(-23, 8), Vector2(-17, 4), Vector2(-11, 2), Vector2(0, 1),
+		Vector2(11, 2), Vector2(17, 4), Vector2(23, 8),
+	])
+	var leaves := opening_top.duplicate()
+	leaves.append(Vector2(23, 26))
+	leaves.append(Vector2(-23, 26))
+	draw_colored_polygon(leaves, Color("71543d"))
+	for x: float in [-18.0, -12.0, -6.0, 6.0, 12.0, 18.0]:
+		var top := 2.0 + 7.0 * pow(absf(x) / 23.0, 3.0)
+		draw_line(Vector2(x, top), Vector2(x, 26), Color("504030"), 1.0)
+	draw_polyline(opening_top, Color("443a31"), 1.5, true)
+	draw_line(Vector2(-22, 19), Vector2(22, 19), Color("957252"), 1.25)
+	draw_line(Vector2(0, 2), Vector2(0, 26), Color("40352a"), 1.5)

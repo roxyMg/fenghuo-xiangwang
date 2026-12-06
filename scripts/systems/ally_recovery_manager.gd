@@ -17,7 +17,8 @@ const RETURN_SPACING: float = 28.0
 @export var respawn_retry_interval: float = 0.4
 
 var pending_count: int:
-	get: return _recoveries.size()
+	get:
+		return _recoveries.size()
 
 var _session: GameSession
 var _level: YongchangGraybox
@@ -140,9 +141,12 @@ func get_status(actor: PlayerController) -> String:
 		return ""
 	var record: Dictionary = _recoveries[actor.get_instance_id()]
 	match str(record["stage"]):
-		"retreat": return "负伤退场"
-		"blocked": return "归队点受阻 · 等待空位"
-		"returning": return "正在归队"
+		"retreat":
+			return "负伤退场"
+		"blocked":
+			return "归队点受阻 · 等待空位"
+		"returning":
+			return "正在归队"
 	return "休整 · %d秒后归队" % ceili(float(record["remaining"]))
 
 

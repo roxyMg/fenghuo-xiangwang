@@ -3,6 +3,7 @@ extends PanelContainer
 ## Optional current-run tuning controls. This panel owns no game or economy state.
 
 signal route_preview_toggled(enabled: bool)
+signal wave_editor_requested
 
 var enemy_health_spin: SpinBox
 var player_health_spin: SpinBox
@@ -17,6 +18,7 @@ var boat_group_button: Button
 var ladder_group_button: Button
 var archer_button: Button
 var matchlock_button: Button
+var wave_editor_button: Button
 
 var _session: GameSession
 var _wave: WaveManager
@@ -122,6 +124,12 @@ func _build_controls() -> void:
 	close.pressed.connect(hide)
 	heading.add_child(close)
 	content.add_child(_label("仅当前局；重开恢复默认参数。"))
+	wave_editor_button = Button.new()
+	wave_editor_button.name = "WaveEditor"
+	wave_editor_button.text = "波次编辑器  [F4]"
+	wave_editor_button.focus_mode = Control.FOCUS_NONE
+	wave_editor_button.pressed.connect(func(): wave_editor_requested.emit())
+	content.add_child(wave_editor_button)
 	var grid := GridContainer.new()
 	grid.name = "HealthSettings"
 	grid.columns = 2
@@ -168,7 +176,7 @@ func _build_controls() -> void:
 	content.add_child(unlimited_check)
 	route_preview_check = CheckBox.new()
 	route_preview_check.name = "DeveloperRoutePreview"
-	route_preview_check.text = "开发路线预演（忽略哨站情报）"
+	route_preview_check.text = "开发路线预演（忽略信号塔情报）"
 	route_preview_check.focus_mode = Control.FOCUS_NONE
 	route_preview_check.toggled.connect(func(value: bool): route_preview_toggled.emit(value))
 	content.add_child(route_preview_check)
@@ -243,6 +251,7 @@ func _set_controls_enabled(enabled: bool) -> void:
 	damage_button.disabled = not enabled
 	refill_button.disabled = not enabled
 	unlimited_check.disabled = not enabled
+	wave_editor_button.disabled = not enabled
 	boat_group_button.disabled = not enabled
 	ladder_group_button.disabled = not enabled
 	archer_button.disabled = not enabled

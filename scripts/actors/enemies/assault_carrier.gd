@@ -11,6 +11,9 @@ const ART_SIZES := {"boat": Vector2(80, 44), "ladder": Vector2(78, 38)}
 const ART_CONTENT_REGIONS := {"boat": Rect2(200, 107, 1346, 757),
 	"ladder": Rect2(91, 243, 1689, 383)}
 const BOAT_ART_FORWARD_DEGREES: float = -25.0
+const PAINTED_ART_ROOT := "res://assets/art/enemies/yongchang_assault_01/"
+const PAINTED_ART_KEYS: Array[String] = ["boat_right", "boat_left", "boat_deploy_right",
+	"boat_deploy_left", "ladder_right", "ladder_left", "ladder_down", "ladder_up", "deployed_ladder"]
 const LAND_CLEARANCE: float = 10.0
 const OBSTACLE_DAMAGE: int = 8
 const OBSTACLE_REACH: float = 32.0
@@ -19,19 +22,26 @@ const OBSTACLE_INTERVAL: float = 1.0
 const RELEASE_RETRY_INTERVAL: float = 0.25
 
 var carrier_kind: String:
-	get: return _carrier_kind
+	get:
+		return _carrier_kind
 var enemy_kind: String:
-	get: return "boat_transport" if _carrier_kind == "boat" else "ladder_transport"
+	get:
+		return "boat_transport" if _carrier_kind == "boat" else "ladder_transport"
 var display_name: String:
-	get: return "舟载登陆队" if _carrier_kind == "boat" else "携梯小组"
+	get:
+		return "舟载登陆队" if _carrier_kind == "boat" else "携梯小组"
 var body_color: Color:
-	get: return Color("9a8055") if _carrier_kind == "boat" else Color("a18a60")
+	get:
+		return Color("9a8055") if _carrier_kind == "boat" else Color("a18a60")
 var attack_phase: String:
-	get: return _phase
+	get:
+		return _phase
 var has_released: bool:
-	get: return _release_emitted
+	get:
+		return _release_emitted
 var passenger_count: int:
-	get: return _passenger_kinds.size()
+	get:
+		return _passenger_kinds.size()
 var deployment_progress: float:
 	get:
 		return 0.0 if _phase == "moving" else \
@@ -55,6 +65,7 @@ var _obstacle_cooldown: float = 0.0
 var _deployment_blocked: bool = false
 var _release_retry_remaining: float = 0.0
 var _deployment_span := PackedVector2Array()
+var _painted_art: Dictionary = {}
 
 
 func _init() -> void:
@@ -166,6 +177,22 @@ func get_carrier_kind() -> String:
 	return _carrier_kind
 
 
+## Directional group art is presentation only; it does not create passenger actors.
+func get_visual_direction() -> String:
+	if _carrier_kind == "ladder" and absf(_facing.y) > absf(_facing.x):
+		return "up" if _facing.y < 0.0 else "down"
+	return "left" if _facing.x < 0.0 else "right"
+
+
+## Non-six-person future presets retain the equipment/individual-dot fallback.
+func get_visual_art_key() -> String:
+	if passenger_count != 6:
+		return ""
+	var prefix := "boat_deploy" if _carrier_kind == "boat" and _phase == "deploying" else _carrier_kind
+	var key := prefix + "_" + get_visual_direction()
+	return key if _painted_art.has(key) else ""
+
+
 func get_target_radius() -> float:
 	return 24.0 if _carrier_kind == "boat" else 22.0
 
@@ -196,14 +223,19 @@ func get_deployment_span() -> PackedVector2Array:
 
 ## Wave owns this temporary visual until all six exposed soldiers have crossed.
 func make_deployed_ladder(points: PackedVector2Array) -> Sprite2D:
-	if _carrier_kind != "ladder" or points.size() != 2 or _texture == null:
+	if _carrier_kind != "ladder" or points.size() != 2:
 		return null
+	var texture: Texture2D = _painted_art.get("deployed_ladder", _texture)
+	if texture == null:
+		return null
+	var region := Rect2(Vector2.ZERO, texture.get_size()) \
+		if _painted_art.has("deployed_ladder") else _texture_region
 	var sprite := Sprite2D.new()
-	sprite.texture = _texture
+	sprite.texture = texture
 	sprite.region_enabled = true
-	sprite.region_rect = _texture_region
-	sprite.scale = Vector2(points[0].distance_to(points[1]) / _texture_region.size.x,
-		28.0 / _texture_region.size.y)
+	sprite.region_rect = region
+	sprite.scale = Vector2(points[0].distance_to(points[1]) / region.size.x,
+		28.0 / region.size.y)
 	sprite.rotation = (points[1] - points[0]).angle()
 	sprite.z_index = 11
 	return sprite
@@ -410,6 +442,13 @@ func _obstacle_line_clear(target: Node2D, point: Vector2) -> bool:
 
 
 func _load_art() -> void:
+	_painted_art.clear()
+	for key in PAINTED_ART_KEYS:
+		var painted_path := PAINTED_ART_ROOT + key + ".png"
+		if ResourceLoader.exists(painted_path):
+			var painted_texture := load(painted_path) as Texture2D
+			if painted_texture != null:
+				_painted_art[key] = painted_texture
 	_texture = null
 	_texture_region = Rect2()
 	var path: String = ART_PATHS[_carrier_kind]
@@ -432,7 +471,8 @@ func _load_art() -> void:
 
 func _draw() -> void:
 	var facing_angle := _facing.angle()
-	if _texture != null and _texture_region.has_area():
+	var painted_group := _draw_painted_group()
+	if not painted_group and _texture != null and _texture_region.has_area():
 		var maximum: Vector2 = ART_SIZES[_carrier_kind]
 		var ratio := minf(maximum.x / _texture_region.size.x,
 			maximum.y / _texture_region.size.y)
@@ -446,11 +486,12 @@ func _draw() -> void:
 				(_deployment_span[1] - _deployment_span[0]).angle())
 		var tint := Color("ffe8d0") if _hit_flash > 0.0 else Color.WHITE
 		draw_texture_rect_region(_texture, Rect2(-size * 0.5, size), _texture_region, tint)
-	else:
+	elif not painted_group:
 		draw_set_transform(Vector2.ZERO, facing_angle)
 		_draw_equipment_placeholder()
-	draw_set_transform(Vector2.ZERO, facing_angle)
-	_draw_passengers()
+	if not painted_group:
+		draw_set_transform(Vector2.ZERO, facing_angle)
+		_draw_passengers()
 	draw_set_transform(Vector2.ZERO)
 	var width := 56.0
 	draw_rect(Rect2(-width * 0.5, -32, width, 4), Color("463c2e"))
@@ -464,6 +505,38 @@ func _draw() -> void:
 	if _obstacle_windup > 0.0:
 		draw_arc(Vector2.ZERO, 26, facing_angle - 0.7, facing_angle + 0.7, 20,
 			Color("e5c381"), 2.0)
+
+
+func _draw_painted_group() -> bool:
+	var key := get_visual_art_key()
+	if key.is_empty():
+		return false
+	var texture: Texture2D = _painted_art[key]
+	var upright := get_visual_direction() in ["up", "down"]
+	var maximum := Vector2(40, 84) if _carrier_kind == "ladder" and upright else Vector2(84, 38)
+	if _carrier_kind == "boat":
+		maximum = ART_SIZES["boat"]
+	var texture_size := texture.get_size()
+	var ratio := minf(maximum.x / texture_size.x, maximum.y / texture_size.y)
+	var size := texture_size * ratio
+	var tint := Color("ffe8d0") if _hit_flash > 0.0 else Color.WHITE
+	var art_angle := 0.0
+	var bob := sin(_progress * 0.12) * 0.35 if _phase == "moving" else 0.0
+	if _carrier_kind == "boat":
+		art_angle = _facing.angle() - (PI if get_visual_direction() == "left" else 0.0)
+	elif _phase == "deploying":
+		tint.a = 1.0 - deployment_progress
+	draw_set_transform(Vector2(0, bob), art_angle)
+	draw_texture_rect(texture, Rect2(-size * 0.5, size), false, tint)
+	if _carrier_kind == "ladder" and _phase == "deploying" \
+			and _deployment_span.size() == 2 and _painted_art.has("deployed_ladder"):
+		var wood: Texture2D = _painted_art["deployed_ladder"]
+		var span_size := Vector2(_deployment_span[0].distance_to(_deployment_span[1]), 28)
+		draw_set_transform(to_local((_deployment_span[0] + _deployment_span[1]) * 0.5),
+			(_deployment_span[1] - _deployment_span[0]).angle())
+		tint.a = deployment_progress
+		draw_texture_rect(wood, Rect2(-span_size * 0.5, span_size), false, tint)
+	return true
 
 
 func _draw_passengers() -> void:

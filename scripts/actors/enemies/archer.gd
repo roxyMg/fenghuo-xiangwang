@@ -29,4 +29,4 @@ func _get_display_name() -> String:
 
 
 func get_attack_description() -> String:
-	return "黄绿球持弓；张弓时锁定射线，箭矢直飞可横移躲开。贴身牵制后改用短刀。"
+	return "持弓敌军；张弓时锁定射线，箭矢直飞可横移躲开。贴身牵制后改用短刀。"

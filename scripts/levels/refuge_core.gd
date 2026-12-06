@@ -4,6 +4,7 @@ extends Node2D
 
 signal health_changed(current: int, maximum: int)
 signal destroyed
+signal upgrade_changed(level: int)
 
 @export_range(1, 100000, 1) var max_health: int = 100
 @export var network_role: String = "source"
@@ -11,6 +12,13 @@ signal destroyed
 
 var _health: int = 0
 var _is_destroyed: bool = false
+var _upgrade_level: int = 1
+var upgrade_level: int:
+	get:
+		return _upgrade_level
+var focus_unlocked: bool:
+	get:
+		return _upgrade_level >= 2 and is_operational
 var health: int:
 	get:
 		return _health
@@ -25,6 +33,24 @@ var is_operational: bool:
 func _ready() -> void:
 	max_health = maxi(1, max_health)
 	_health = max_health
+
+
+## The command system owns payment. Upgrading never heals or revives the refuge.
+func apply_upgrade() -> bool:
+	if not is_operational or is_queued_for_deletion() or _upgrade_level >= 2:
+		return false
+	_upgrade_level = 2
+	upgrade_changed.emit(_upgrade_level)
+	return true
+
+
+func restore_health() -> bool:
+	if not is_operational or is_queued_for_deletion() or _health >= max_health:
+		return false
+	_health = max_health
+	health_changed.emit(_health, max_health)
+	queue_redraw()
+	return true
 
 
 ## Apply positive damage once; invalid or post-destruction requests change nothing.

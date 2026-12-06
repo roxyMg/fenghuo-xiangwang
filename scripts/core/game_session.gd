@@ -18,15 +18,18 @@ var day: int = 1
 var materials: int = 0
 var failure_reason: String = ""
 var unlimited_materials: bool:
-	get: return _unlimited_materials
+	get:
+		return _unlimited_materials
 var _unlimited_materials: bool = false
 var _lumber_last_paid_day: Dictionary = {}
 var _lumber_income_today: int = 0
 var _lumber_total_income: int = 0
 var lumber_income_today: int:
-	get: return _lumber_income_today
+	get:
+		return _lumber_income_today
 var lumber_total_income: int:
-	get: return _lumber_total_income
+	get:
+		return _lumber_total_income
 
 
 func _ready() -> void:
@@ -86,6 +89,17 @@ func try_spend_materials(amount: int) -> bool:
 		return true
 	materials -= amount
 	materials_changed.emit(materials)
+	return true
+
+
+## The build registry verifies one live purchase before requesting its refund.
+## Zero is valid for a building placed without payment in developer mode.
+func try_refund_demolition(amount: int) -> bool:
+	if phase != Phase.PREPARATION or amount < 0:
+		return false
+	if amount > 0:
+		materials += amount
+		materials_changed.emit(materials)
 	return true
 
 

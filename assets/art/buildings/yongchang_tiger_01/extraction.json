@@ -1,0 +1,66 @@
+{
+	"date": "2026-12-06",
+	"operation": "Alpha-bound crop only; original supplied images preserved; no generated repaint.",
+	"pieces": [
+		{
+			"destination": "res://assets/art/buildings/yongchang_tiger_01/up.png",
+			"destination_sha256": "8f7db0aa21baa91458ec91c0b778afcc6f97a34077eb2bddfbb359656bf3d18a",
+			"source": "res://art/建筑/虎蹲炮.png",
+			"source_rect": [
+				152,
+				27,
+				466,
+				713
+			],
+			"source_sha256": "badbb44994fbcd3538bd38c423e6e53c31e3281f0a5282967b75959c40f9002b"
+		},
+		{
+			"destination": "res://assets/art/buildings/yongchang_tiger_01/right.png",
+			"destination_sha256": "db5ed982e323f2a88dc5074da82133bf9f8a66e8dc53e5c30683f33978b39c55",
+			"source": "res://art/建筑/虎蹲炮.png",
+			"source_rect": [
+				825,
+				209,
+				653,
+				348
+			],
+			"source_sha256": "badbb44994fbcd3538bd38c423e6e53c31e3281f0a5282967b75959c40f9002b"
+		},
+		{
+			"destination": "res://assets/art/buildings/yongchang_tiger_01/down.png",
+			"destination_sha256": "823f1f841474b5ce8d9e06099f08ae3df359efcb331e290ba9293b90d3e11938",
+			"source": "res://art/建筑/虎蹲炮.png",
+			"source_rect": [
+				150,
+				861,
+				468,
+				580
+			],
+			"source_sha256": "badbb44994fbcd3538bd38c423e6e53c31e3281f0a5282967b75959c40f9002b"
+		},
+		{
+			"destination": "res://assets/art/buildings/yongchang_tiger_01/left.png",
+			"destination_sha256": "8abbb8d0433406723e9611735f6b009e94a858494e427c217f2342c466620317",
+			"source": "res://art/建筑/虎蹲炮.png",
+			"source_rect": [
+				826,
+				977,
+				652,
+				349
+			],
+			"source_sha256": "badbb44994fbcd3538bd38c423e6e53c31e3281f0a5282967b75959c40f9002b"
+		},
+		{
+			"destination": "res://assets/art/scenery/yongchang_docks_01/dock_long_horizontal.png",
+			"destination_sha256": "73e679b495712fdde77ae10a8e63e53a4c26c75818a7a4adb300ebf4730353a0",
+			"source": "res://art/景致/木质码头素材图集.png",
+			"source_rect": [
+				90,
+				112,
+				632,
+				175
+			],
+			"source_sha256": "69798d40e382d0fb4785b9338456802165ddc1a39c7a82e71f2cc14788f74642"
+		}
+	]
+}

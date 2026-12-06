@@ -162,7 +162,7 @@ func _check_real_map() -> void:
 		"the actual north village can emerge from houses to its legal assembly point")
 	lab.player.global_position += Vector2(0, 80)
 	north[0]._physics_process(0.6)
-	_check(north[0].global_position.y > assembly.y and not north[0].is_rescued,
+	_check(north[0].global_position.y > lab.level.to_global(assembly).y and not north[0].is_rescued,
 		"a real-map escort moves behind the commander without passing houses or counting early")
 	var saved := north[0].global_position
 	var identity := north[0].get_instance_id()
@@ -259,9 +259,10 @@ func _check_salt_work_return(lab: Node2D, manager: EvacuationManager) -> void:
 			worker._physics_process(0.2)
 			safe = safe and TacticalNavigation.segment_clear(lab.level, before,
 				worker.global_position, 6.0, lab.gate_manager, lab.build_manager)
-			if worker.global_position.x >= 1696.0:
+			var local_point: Vector2 = lab.level.to_local(worker.global_position)
+			if local_point.x >= 1696.0:
 				reached[worker.get_instance_id()] = true
-			if reached.has(worker.get_instance_id()) and worker.global_position.x < 1260.0:
+			if reached.has(worker.get_instance_id()) and local_point.x < 1260.0:
 				returned[worker.get_instance_id()] = true
 	_check(salt_workers.size() == 3 and reached.size() == 3 and returned.size() == 3 and safe,
 		"all three salt workers actually cross upstream, reach the pans and return along the same safe path")

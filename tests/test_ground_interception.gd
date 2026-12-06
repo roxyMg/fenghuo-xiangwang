@@ -10,6 +10,8 @@ func _run() -> void:
 	await _check_charge_contacts()
 	await _check_target_and_suspend_boundaries()
 	await _check_infantry_combat()
+	await _check_three_person_support()
+	await _check_rear_spear_cover()
 	print("Ground interception checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)
 
@@ -233,7 +235,7 @@ func _check_infantry_combat() -> void:
 	f.wave.bind_combat_targets(f.player, [shield, spear], null)
 	var old_health := enemy.health
 	_infantry_step(spear, 0.5)
-	_check(spear.max_health == 44 and spear.melee_range == 60.0
+	_check(spear.max_health == 44 and spear.melee_range == 96.0
 		and enemy.health == old_health - 6 and spear.current_intercept_count == 0,
 		"a real spear infantryman attacks behind the front line with longer reach and no shield capacity")
 	var civilian := Villager.new()
@@ -243,5 +245,67 @@ func _check_infantry_combat() -> void:
 	_check((shield.collision_mask & shield.collision_layer) == 0
 		and civilian.find_children("*", "CollisionObject2D", true, false).is_empty(),
 		"infantry route holds use enemy assignments while civilians and friendly bodies remain passable")
+	f.fixture.free()
+	await process_frame
+
+
+func _rear_spear(f: Dictionary, point: Vector2, slot: int) -> GroundSoldier:
+	var soldier := INFANTRY_SCENE.instantiate() as GroundSoldier
+	soldier.unit_kind = "spear"
+	f.fixture.add_child(soldier)
+	soldier.set_physics_process(false)
+	soldier.bind(f.player, f.wave, f.session, slot)
+	soldier.bind_navigation(f.map)
+	soldier.global_position = point
+	soldier.command_guard(point)
+	return soldier
+
+
+func _check_three_person_support() -> void:
+	for rear in [Vector2(-36, 18), Vector2(-51, 33)]:
+		var f := _ground_fixture("spearman", Vector2.ZERO)
+		var enemy: SwordRaider = f.enemy
+		var shield: GroundSoldier = f.shield
+		enemy.global_position = Vector2(34, 0)
+		var upper := _rear_spear(f, Vector2(rear.x, -rear.y), 1)
+		var lower := _rear_spear(f, rear, 2)
+		f.wave.bind_combat_targets(f.player, [shield, upper, lower], null)
+		_infantry_step(shield, 0.01)
+		_check(enemy.get_interceptor() == shield and shield.current_intercept_count == 1
+			and upper.current_intercept_count == 0 and lower.current_intercept_count == 0,
+			"the live front shield retains its enemy while both rear spears keep independent slots: "
+				+ str(rear))
+		var health := enemy.health
+		_infantry_step(upper, 0.5)
+		var first_hit := enemy.health
+		_infantry_step(lower, 0.5)
+		_check(first_hit == health - 6 and enemy.health == health - 12
+			and upper.global_position == Vector2(rear.x, -rear.y)
+			and lower.global_position == rear and shield.global_position == Vector2.ZERO
+			and enemy.get_interceptor() == shield,
+			"both real rear spears complete a thrust without leaving their guarded formation: " + str(rear))
+		f.fixture.free()
+		await process_frame
+
+
+func _check_rear_spear_cover() -> void:
+	var f := _ground_fixture("spearman", Vector2.ZERO)
+	var enemy: SwordRaider = f.enemy
+	var shield: GroundSoldier = f.shield
+	enemy.global_position = Vector2(34, 0)
+	var spear := _rear_spear(f, Vector2(-51, -33), 1)
+	f.wave.bind_combat_targets(f.player, [shield, spear], null)
+	var wall := _wall(f.map, Rect2(-20, -26, 4, 12))
+	await physics_frame
+	_infantry_step(shield, 0.01)
+	var health := enemy.health
+	_infantry_step(spear, 0.5)
+	var held_behind_cover := enemy.health == health and not spear.is_winding_up
+	wall.free()
+	await physics_frame
+	_infantry_step(spear, 0.5)
+	_check(held_behind_cover and enemy.health == health - 6
+		and enemy.get_interceptor() == shield and shield.current_intercept_count == 1,
+		"real cover blocks a thrust inside the extended reach and clearing it restores rear support")
 	f.fixture.free()
 	await process_frame

@@ -137,17 +137,17 @@ func _check_round_trip_and_daily_budget() -> void:
 		"return opacity fades in progressively at the same mountain exit")
 	_step(manager,40.0)
 	_check(manager.get_workers().is_empty() and f.source.visible
-		and session.materials == starting_materials + 2,
-		"only a complete return to the refuge grants the default two materials and restores its resident")
-	_check(manager.get_counts().delivered_today == 1 and manager.get_counts().earned_today == 2,
+		and session.materials == starting_materials + 4,
+		"only a complete return to the refuge grants the default four materials and restores its resident")
+	_check(manager.get_counts().delivered_today == 1 and manager.get_counts().earned_today == 4,
 		"the work HUD counts one actual delivered load rather than dispatches")
 	_step(manager,100.0)
-	_check(manager.get_workers().is_empty() and session.materials == starting_materials + 2,
+	_check(manager.get_workers().is_empty() and session.materials == starting_materials + 4,
 		"the same civilian cannot loop for unlimited income within one day")
 	_next_day(session)
 	var third_day_materials := session.materials
 	_step(manager,70.0)
-	_check(session.materials == third_day_materials + 2 and manager.get_counts().delivered_today == 1,
+	_check(session.materials == third_day_materials + 4 and manager.get_counts().delivered_today == 1,
 		"a later day permits one fresh trip for the same rescued identity")
 	f.fixture.free()
 	await process_frame
@@ -181,10 +181,10 @@ func _check_overnight_and_suspension() -> void:
 	session.advance_day()
 	before = session.materials
 	_step(manager,70.0)
-	_check(session.materials == before + 2 and manager.get_counts().delivered_today == 1,
+	_check(session.materials == before + 4 and manager.get_counts().delivered_today == 1,
 		"the following preparation completes the interrupted walk and work before one delivery")
 	_step(manager,100.0)
-	_check(session.materials == before + 2 and manager.get_workers().is_empty(),
+	_check(session.materials == before + 4 and manager.get_workers().is_empty(),
 		"a delayed former-day load consumes today's allowance instead of enabling a second trip")
 	_next_day(session)
 	manager._physics_process(0.05)
@@ -222,7 +222,7 @@ func _check_blockers_and_cleanup() -> void:
 	await physics_frame
 	await physics_frame
 	_step(manager,70.0)
-	_check(manager.get_workers().is_empty() and f.session.materials == before + 2,
+	_check(manager.get_workers().is_empty() and f.session.materials == before + 4,
 		"clearing the road lets the same worker finish and deliver once")
 	_next_day(f.session)
 	manager._physics_process(0.05)

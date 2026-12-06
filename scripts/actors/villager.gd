@@ -15,6 +15,7 @@ const IDENTITY_GROUP := "villagers"
 const DAMAGEABLE_GROUP := "damageable_villagers"
 const NAVIGATION = preload("res://scripts/systems/tactical_navigation.gd")
 const HIT_FLASH_DURATION: float = 0.15
+const UNIT_VISUAL_SCRIPT = preload("res://scripts/actors/unit_visual.gd")
 
 @export var speed: float = 72.0
 @export var labor_speed: float = 28.0
@@ -24,40 +25,57 @@ const HIT_FLASH_DURATION: float = 0.15
 var village_id: String = ""
 var village_label: String = ""
 var faction: String:
-	get: return "civilian"
+	get:
+		return "civilian"
 var target_tag: String:
-	get: return "villager"
+	get:
+		return "villager"
 var health: int:
-	get: return _health
+	get:
+		return _health
 var state: State:
-	get: return _state
+	get:
+		return _state
 var is_dead: bool:
-	get: return _state == State.DEAD
+	get:
+		return _state == State.DEAD
 var is_rescued: bool:
-	get: return _state == State.RESCUED
+	get:
+		return _state == State.RESCUED
 var is_waiting_at_gate: bool:
-	get: return _state == State.GATE_WAITING
+	get:
+		return _state == State.GATE_WAITING
 var is_waiting_at_roadblock: bool:
-	get: return _state == State.ROAD_WAITING
+	get:
+		return _state == State.ROAD_WAITING
 var is_hidden: bool:
-	get: return _state == State.HIDDEN
+	get:
+		return _state == State.HIDDEN
 var is_escorting: bool:
-	get: return _escort_mode
+	get:
+		return _escort_mode
 var is_working: bool:
-	get: return _state == State.WAITING and not _night_shelter and _labor_route.size() >= 2
+	get:
+		return _state == State.WAITING and not _night_shelter and _labor_route.size() >= 2
 var escort_leader: Node2D:
-	get: return _escort_leader.get_ref() as Node2D if _escort_leader != null else null
+	get:
+		return _escort_leader.get_ref() as Node2D if _escort_leader != null else null
 var is_ready_for_escort: bool:
-	get: return _escort_mode and _state == State.ESCORTING and _departure_delay <= 0.0
+	get:
+		return _escort_mode and _state == State.ESCORTING and _departure_delay <= 0.0
 var refuge_arrival: Vector2:
-	get: return _refuge_arrival
+	get:
+		return _refuge_arrival
 var has_departed: bool:
-	get: return _state in [State.EVACUATING, State.GATE_WAITING, State.ROAD_WAITING,
-		State.RESCUED, State.ESCORTING, State.ESCORT_WAITING]
+	get:
+		return _state in [State.EVACUATING, State.GATE_WAITING, State.ROAD_WAITING,
+			State.RESCUED, State.ESCORTING, State.ESCORT_WAITING]
 var progress: float:
-	get: return _progress
+	get:
+		return _progress
 var route_length: float:
-	get: return _route_length
+	get:
+		return _route_length
 
 var _state: State = State.WAITING
 var _health: int = 20
@@ -88,6 +106,9 @@ var _labor_pause: float = 0.0
 var _labor_clock: float = 0.0
 var _labor_kind: String = "labor"
 var _hit_flash: float = 0.0
+var _unit_visual: UnitVisual
+var _visual_position := Vector2.ZERO
+var _visual_facing := Vector2.DOWN
 
 
 func _ready() -> void:
@@ -96,11 +117,30 @@ func _ready() -> void:
 	_health = max_health
 	add_to_group(IDENTITY_GROUP)
 	add_to_group(DAMAGEABLE_GROUP)
+	_unit_visual = UNIT_VISUAL_SCRIPT.new()
+	_unit_visual.configure("villager", global_position)
+	_visual_position = global_position
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	queue_redraw()
 
 
 func _exit_tree() -> void:
 	_release_gate_passage()
+
+
+## Actual displacement drives the supplied walk cycle; no movement rule lives here.
+func _process(delta: float) -> void:
+	if not _simulation_enabled or _unit_visual == null:
+		return
+	var movement := global_position - _visual_position
+	_visual_position = global_position
+	if movement.length_squared() > 0.0025 and movement.length_squared() < 4096.0:
+		_visual_facing = movement.normalized()
+	var work_stage := 0
+	if is_working and _labor_pause > 0.0:
+		work_stage = 1 + int(_labor_clock * 3.0) % 2
+	_unit_visual.advance(delta, global_position, _visual_facing, work_stage)
+	queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
@@ -528,12 +568,14 @@ func _draw() -> void:
 		colour = Color("fff0c8")
 	elif is_waiting_at_gate or is_waiting_at_roadblock:
 		colour = Color("e7a95d")
-	draw_circle(Vector2(0, 3), 7.0, Color(0, 0, 0, 0.18))
-	draw_circle(Vector2.ZERO, 5.5, colour)
-	var outline := Color("dc725c") if _hit_flash > 0.0 else Color("4c5141")
-	draw_circle(Vector2.ZERO, 5.5, outline, false, 1.1)
-	draw_line(Vector2(-4, 6), Vector2(4, 6), colour, 2.0)
-	if is_working:
+	var has_art := _unit_visual != null and _unit_visual.draw_on(self, _hit_flash > 0.0, is_dead)
+	if not has_art:
+		draw_circle(Vector2(0, 3), 7.0, Color(0, 0, 0, 0.18))
+		draw_circle(Vector2.ZERO, 5.5, colour)
+		var outline := Color("dc725c") if _hit_flash > 0.0 else Color("4c5141")
+		draw_circle(Vector2.ZERO, 5.5, outline, false, 1.1)
+		draw_line(Vector2(-4, 6), Vector2(4, 6), colour, 2.0)
+	if is_working and not has_art:
 		var stroke := sin(_labor_clock * 4.0) * 3.0 if _labor_pause > 0.0 else 0.0
 		var tool := Vector2(9, 2 + stroke)
 		draw_line(Vector2(3, 1), tool, Color("886442"), 1.5)

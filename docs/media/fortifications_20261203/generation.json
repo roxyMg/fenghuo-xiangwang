@@ -1,0 +1,192 @@
+{
+  "date": "2026-12-03",
+  "scope": "永昌堡手绘第三层。城墙保留可见的铺石墙顶平台，制作城门和固定炮台石台。",
+  "provider": "OpenAI 内置 ImageGen",
+  "model": "工具未返回具体模型",
+  "references": {
+    "style": "docs/media/art_direction_20261203/yongchang_wartime_map_preview.png",
+    "style_sha256": "cbca153c46b3936c6c7bad938af0c6565d967aafa1d8cde7ce87c2dab1f5b93c",
+    "surface_preview": "docs/media/terrain_surface_20261203/yongchang_surface_preview_02.png",
+    "surface_preview_sha256": "ad523fd810bf38be7d91beebe1da43f21a1f8a06b62b72f207d06bb1b779a47c",
+    "role": "两张图用于统一画风和色彩。结构位置与占地由项目地图数据决定。"
+  },
+  "generation": {
+    "common_prompt": "One isolated transparent PNG sprite for the original 烽火相望 Chinese historical 2D game map. The supplied pictures are ART STYLE and palette references only. Draw a new individual asset following the specification below. Match hand-painted opaque gouache with fine slightly uneven charcoal edges, tweaked natural grey/slate stones, lightly brushed tile strokes, muted olive-adjacent greys, pale gray top planes and mid-dark gray sides. Restrained details for readability at a small gameplay scale. Near-top-down orthographic fixed map camera, long edges axis-aligned to the screen, upper left light, the slight relief is subordinate to visibility of the upper surface. Avoid diagonal perspective, 3D rendering, dramatic contrast, yellow stone and chibi ornament. The individual subject is centered at a reasonable scale inside the canvas. Entire exterior must be true RGBA transparent including all four corners. Keep the complete silhouette inside the canvas. No surrounding grass, walls not requested in the asset spec, river, ground shadow, road, text, label, UI, players, humans or foliage.",
+    "transparent_background": true,
+    "assets": {
+      "city_wall_horizontal": {
+        "path": "assets/art/buildings/yongchang_fortifications_01/city_wall_horizontal.png",
+        "pixels": [
+          2172,
+          724
+        ],
+        "sha256": "0fcc720443e445cc4c32a008b4b624bf1e500ae35f574f444250dc6889e71e6b",
+        "prompt_suffix": "Draw one straight EAST–WEST wall module. This is a broad defensive rampart deck that soldiers could visibly stand on. Draw from ABOVE, as a rectangular elevated walkway running left-to-right, with an extensive open paved gray stone top that is at least 65–75% of the whole visible front-to-back thickness. The top should look like a wide 2D floor in plan, with two or three sparse courses of large pale grey paving blocks, with realistic slight hand-painted color variation. A LOW crenellated stone parapet line at the top/north edge, and a low thin coping and very short darker exposed masonry face along the bottom/south edge. Any raised crenels should be tiny, subtle spaced blocks along the far edge, never occlude the ample middle paving. Both left and right ends straight vertical cuts, no end caps, same cross-section to meet next identical segment. Visible module aspect about 6:1, framed in a broad landscape canvas. Flat gray stone top in plan is the most important part. Match the reference's restrained aged grey palette. No towers, figures or stairs. Do not show a front-on masonry facade occupying most of the width."
+      },
+      "city_wall_vertical": {
+        "path": "assets/art/buildings/yongchang_fortifications_01/city_wall_vertical.png",
+        "pixels": [
+          724,
+          2172
+        ],
+        "sha256": "91d8262970d31a7202113150dd37e960097ed03e09b88cadf65a236680bd6b21",
+        "prompt_suffix": "Draw one straight NORTH–SOUTH wall module in the same 2D series. This is a broad defensive rampart deck that soldiers could visibly stand on. Looking down from above, the central open slate gray paved stone walkway runs perfectly vertically and occupies 65–75% of the whole visible left-to-right thickness. Draw multiple pale large rectangular paving blocks across its visible upper floor with subtle irregular hand-painted joints. Add a very narrow low stone crenellated parapet line along the LEFT edge, thin flat coping and very short darker masonry side band on the right edge. Tiny spaced short merlons must never hide the generous flat middle deck. At the top and bottom, straight horizontal cuts, identical cross-sections, no caps, easy to tile. Long narrow rectangular visible silhouette about 6:1 tall with a clear wide top. Matching cold grey stone as the old map reference. No gate, corner, tower, figures or steps, no forced dramatic perspective. Tall portrait canvas."
+      },
+      "city_gate_horizontal": {
+        "path": "assets/art/buildings/yongchang_fortifications_01/city_gate_horizontal.png",
+        "pixels": [
+          1312,
+          1199
+        ],
+        "sha256": "a8c10c092de51ca6777f2872bb2d1184fff630e8b7d8379f51aef13b8dbe5a02",
+        "prompt_suffix": "Draw one compact, OPEN south-facing historic Chinese gatehouse across an east-west wall. Near-top-down from the project's southern camera, a small charcoal blue gently curved single tiled roof with two simple upturned ends. Sturdy low warm-brown weathered timber fascia and small gray masonry piers with pale caps. To align with the north-south pale road already in the map, leave the arch passage open and genuinely cut out at the bottom edge between two clearly defined stone pier feet. The portal sides are vertical, with a simple arch or shallow wood lintel. No closed door, bars, forecourt, floor or path attached, no rest of the city wall. Broad dark slate roof is legible but shallow and modest. Roughly square in sprite proportions, slightly wider roof than lower footprint, no tall portal body. Hand-painted muted value, small natural asymmetry in brushwork. Broad simple shapes suitable for a small sprite."
+      },
+      "city_gate_north": {
+        "path": "assets/art/buildings/yongchang_fortifications_01/city_gate_north.png",
+        "pixels": [
+          1536,
+          1024
+        ],
+        "sha256": "98c8fb92ed021b4582b76da7aa06572411520a3e13901234b2a89522990fcbd6",
+        "prompt_suffix": "Draw one compact north-facing OPEN Chinese gatehouse, viewed by a near-top-down camera from the SOUTH. Show its quieter rear face and its main slate blue single upturned tile roof, recognizable as the rear view of a single-roof military city gate. Ridge runs horizontally east-west. Include two low gray stone piers capped with light stone and a simple warm worn timber/rear lintel. Allow the north-south road to continue between the piers: below the center lintel, leave a real open transparent gap, and no floor, approach road, step or border stretching across the gap. Simple unadorned compact defensive structure, restrained colors, pale grey on the pier caps, slate blue roof. No solid door. Modest visual width slightly more than height, no tall facade or tower, no red paint, tiles visible from overhead."
+      },
+      "city_gate_side": {
+        "path": "assets/art/buildings/yongchang_fortifications_01/city_gate_side.png",
+        "pixels": [
+          1536,
+          1024
+        ],
+        "sha256": "3b91ea1929bf677ea193df67bae0584600693a6eb996ec1271642b9002f499e1",
+        "prompt_suffix": "Draw one OPEN side/east gatehouse for a north-south wall. Traversal goes LEFT to RIGHT across the vertical map wall. Seen in the same near top-down camera as the reference, roof ridge runs NORTH–SOUTH on screen and low slate-gray-blue hip roof has slight upturned ends. Draw a right-facing open arch/portal at its right side, appearing with warm worn smoked-brown timber and two gray masonry piers wide apart along the vertical screen axis. Keep visible entry gap as transparent negative space so pale road can enter right/left through the portal. Match seam-able vertical wall ends with low gray stone bases, no surrounding wall strips. Handsome miniature silhouette but quite squat and simple, one low roof, no elaborate decoration or cast shadow. The same sprite can be mirrored for west. Do not show a normal south-facing gate rotated on the page. Use real three-quarter overhead with the right face dominant and map lines straight."
+      },
+      "city_gate_outer": {
+        "path": "assets/art/buildings/yongchang_fortifications_01/city_gate_outer.png",
+        "pixels": [
+          1536,
+          1024
+        ],
+        "sha256": "2f57021c27801762bd1c7aae45a80bc3c730df58a7291fc6ef6a1bf4aacf08b9",
+        "prompt_suffix": "Draw one simple OPEN south-facing outer opening for a Chinese barbican enclosure. This is a low masonry gateway only, with no roof building, as the lesser outer gate. Two squat cool grey stone abutments with pale square coping, a low grey stone lintel at the back or exposed top wall walk, and subtle worn warm-brown wooden posts on the INNER sides. A wide centered open passage CUT OUT in the center front, genuine transparent negative space between the two feet so the north-south road underneath is visible. No closed door, courtyard, attached road, walls beyond the immediate piers, or steps. Both ends of its narrow top connect to an east-west wall. Asset square-ish and low-profile at small scale, style and stone texture match regular ramparts, no tall tower, arch much lower than standard gatehouses."
+      },
+      "fixed_bastion": {
+        "path": "assets/art/buildings/yongchang_fortifications_01/fixed_bastion.png",
+        "pixels": [
+          1312,
+          1199
+        ],
+        "sha256": "5b84b7559e2a1357df8325dfdf1a09c4752d83d231ef7aaeea0a6cd6256b6a93",
+        "prompt_suffix": "Draw one isolated roofless square blocky stone defence platform for a projecting fixed bastion in the fort. It has a prominent broad OPEN flat inset top paved in cool grey flagstones where a tiny game figure could later stand. The square deck, axis aligned and visibly broad in plan, reads as a larger extension of the wall-top walkway, with low simple light stone parapets on top/left/right and a small front lip, plus a short dark grey exposed masonry skirt at the bottom. Use restrained bevels and minimal integrated square corner coping blocks. No tower roof or high bulky outline. Do not include a cannon, weapon, people, flame, signs, or external wall pieces; this is the stone mounting platform itself like the grey square defence positions in the style reference. Make it recognizably a small ancient rampart platform rather than a mobile weapon."
+      }
+    },
+    "processing": "七张独立采用稿保持生成原像素。初版薄墙草稿未采用。试铺另外取样、裁切和缩放。"
+  },
+  "trial_placement": {
+    "layout": "data/maps/yongchang_compact_layout.json",
+    "underlay": "assets/art/terrain/yongchang_base_landscape_02.png",
+    "surface_layer": "docs/media/terrain_surface_20261203/yongchang_surface_overlay_02.png",
+    "bounds": [
+      -768,
+      -640,
+      3840,
+      2688
+    ],
+    "grid": [
+      120,
+      84
+    ],
+    "wall_count": 40,
+    "continuous_wall_runs": 18,
+    "visual_wall_width": 40,
+    "wall_note": "两向墙段的中部铺石平台占可见墙身厚度约三分之二。相邻共线墙段连续铺设，转角与瓮城交接留有完整墙顶。视觉宽度用于试铺，原墙体厚度和通行数据保持在现有地图中。",
+    "gates": [
+      {
+        "id": "GateNorth",
+        "point": [
+          384,
+          0
+        ],
+        "sprite": "city_gate_north",
+        "sample_clear_width": 48
+      },
+      {
+        "id": "GateSouth",
+        "point": [
+          384,
+          1280
+        ],
+        "sprite": "city_gate_horizontal",
+        "sample_clear_width": 47
+      },
+      {
+        "id": "GateWest",
+        "point": [
+          0,
+          640
+        ],
+        "sprite": "city_gate_side",
+        "mirrored": true,
+        "sample_clear_width": 42
+      },
+      {
+        "id": "GateEast",
+        "point": [
+          768,
+          640
+        ],
+        "sprite": "city_gate_side",
+        "sample_clear_width": 42
+      },
+      {
+        "id": "GateEastOuter",
+        "point": [
+          896,
+          800
+        ],
+        "sprite": "city_gate_outer",
+        "sample_clear_width": 47
+      }
+    ],
+    "gate_note": "五座陆门沿用 64 单位地图门洞。可见开门视线宽度为美术预览抽样，东西门在入口一侧抽样以避开屋瓦遮挡。保留四个水闸与两个出耕口。",
+    "bastions": {
+      "count": 12,
+      "footprints": [
+        [
+          48,
+          48
+        ],
+        [
+          64,
+          64
+        ]
+      ],
+      "note": "复用方形露顶石台，台面留空。"
+    }
+  },
+  "artifacts": {
+    "overlay": {
+      "path": "docs/media/fortifications_20261203/yongchang_fortifications_overlay.png",
+      "pixels": [
+        3840,
+        2688
+      ],
+      "sha256": "9f6642611d887aa8cf9ba73c9357332264651c65f67e2785fcce29eb01d01014"
+    },
+    "preview": {
+      "path": "docs/media/fortifications_20261203/yongchang_fortifications_preview.png",
+      "pixels": [
+        1536,
+        1075
+      ],
+      "sha256": "6c7787aafa8149fa36d3d0601f41055067b6636a6d2b9bec4dab6a084b7b6d9a"
+    },
+    "detail": {
+      "path": "docs/media/fortifications_20261203/yongchang_fortifications_detail.png",
+      "pixels": [
+        1088,
+        1248
+      ],
+      "sha256": "5c61883e78dd0bbe5bc2c75a4df962b317b09f1dcb71d463fbdc19bc2b37dd9c"
+    }
+  },
+  "verification": "Godot 4.7.2 Compatibility 独立工程验证七张源素材均保留透明通道、多级贴图与可加载性。叠层、预览和局部图均已导入。抽查五座陆门的可见门洞及六处水闸/出耕口中心的叠层透明度。城防第三层暂未接入玩法关卡。"
+}

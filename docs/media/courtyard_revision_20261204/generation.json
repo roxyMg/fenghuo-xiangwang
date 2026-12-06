@@ -1,0 +1,363 @@
+{
+  "date": "2026-12-04",
+  "scope": "根据用户圈注重做宗祠院落的地面、五段矮墙及旗台，统一 15 栋民居可见尺寸。",
+  "provider": "OpenAI Codex 内置 ImageGen，具体模型标识未返回。",
+  "previous_trial": "docs/media/building_facing_variants_20261204/generation.json",
+  "assets": [
+    {
+      "path": "assets/art/buildings/yongchang_buildings_04/ancestral_courtyard_paving.png",
+      "canvas_px": [
+        992,
+        1586
+      ],
+      "imagegen_output_filename": "exec-b3ae7f85-9f91-4e02-84bc-1fc12515e279.png",
+      "transparent": false,
+      "reference_paths": [
+        "assets/art/buildings/yongchang_buildings_04/ancestral_hall_front.png"
+      ],
+      "prompt": "Create one opaque top-down ground texture for the rectangular ancestral hall courtyard in the user's original hand-painted Godot fortress map 烽火相望. Reference image 1 is the main hall; adopt the warm gray and beige stone color and broad, slightly irregular hand-painted gouache shape language of its foundation sill. THE ENTIRE canvas is one continuous plane of individually laid rectangular WARM GRAY limestone flagstones, staggered running bond with straight rows and narrow softly drawn seams. The courtyard is 160 pixels wide and 256 tall on the full-resolution map, so choose a portrait-oriented texture around 5:8 aspect with about 5 or 6 long blocks across and 16 courses from top to bottom; rectangular slabs roughly twice as wide as deep. Flat orthographic directly overhead, page-aligned edges and joints, full bleed through every edge. Subtle muted charcoal-gray joint lines, quiet slight color variations within closely related warm-grays and some softly worn edges, mostly mid-light value so dark-roofed buildings remain readable placed on top. Preserve the light direction of the hall by using muted edges and very small tonal shifts. Broad hand painted color areas. No front edge or thickness, isolated tiles, path silhouette, framing, border, cast shadows, wall, rails, stairs, object, mosaics, symmetry motif, overly dense bricks, text, plants, grass, soil, highly grungy or photorealistic texture. Output is a single usable stone paving swatch for layering, not an illustration of an entire yard.",
+      "source_rect": [
+        1,
+        0,
+        991,
+        1586
+      ],
+      "sha256": "799160eecb2bf0e0e4f89c2cd2f2be1ea8edfba2f6f400fd411233a31a623454"
+    },
+    {
+      "path": "assets/art/buildings/yongchang_buildings_04/ancestral_courtyard_low_wall.png",
+      "canvas_px": [
+        2172,
+        724
+      ],
+      "imagegen_output_filename": "exec-da85c874-94c7-4057-be52-b0a7beafd0c6.png",
+      "transparent": true,
+      "reference_paths": [
+        "assets/art/buildings/yongchang_buildings_04/ancestral_hall_front.png"
+      ],
+      "prompt": "Generate one independent reusable straight horizontal low courtyard wall sprite for the user's original hand-painted Godot fortress map 烽火相望. Reference image 1 is the ancestral hall: reproduce the warm charcoal-brown outlined hand-painted matte shapes, quiet stone color and irregular rounded stroke from its stone doorstep. This is a small, restrained historic yard boundary, viewed nearly directly overhead (camera elevation roughly 75–80 degrees). Its clean, wide, horizontal level top is made from about 9 long rectangular muted warm gray-beige stone top caps with very few irregular seams, one slightly darker narrow band of stone just below on the near side. The top face accounts for 85–90 percent of silhouette depth, so this thin modular segment works along both map axes. Low edge, extremely long and slim, width at least 10 times visible height; flat square-cut ends at exactly the same height and depth, no end posts. Simple calm colors, warm stone slightly darker than courtyard paving, no roof, no stepping stones, gaps, rails, planter, grass, barbs, motifs, architecture ornament, objects, text, diagonal geometry, ground or cast shadow. Actual transparent RGBA surrounding the entire single strip; center with safe margins.",
+      "source_rect": [
+        78,
+        312,
+        2016,
+        98
+      ],
+      "sha256": "1f731863ad4a1c4fd21c7b512253823d8b01e3dfb82332030a078c4469f4aadd"
+    },
+    {
+      "path": "assets/art/buildings/yongchang_buildings_04/ancestral_courtyard_flag.png",
+      "canvas_px": [
+        1024,
+        1536
+      ],
+      "imagegen_output_filename": "exec-1b5554be-9119-4b38-a3ea-917e0c79c562.png",
+      "transparent": true,
+      "reference_paths": [
+        "assets/art/buildings/yongchang_buildings_04/ancestral_hall_front.png",
+        "assets/art/buildings/flag_platform.png"
+      ],
+      "prompt": "Generate ONE independent 2D game map prop for the user's original hand-painted Godot fortress map 烽火相望: a small ancestral courtyard flag on a low stone pedestal. Reference image 1 (ancestral hall) is the precise authority for hand-painted matte textures, rounded dark warm charcoal contours, warm stained walnut timber and quiet warm-gray limestone stone color. Reference image 2 (old flag) is ONLY the spatial reference for a single tall wooden upright with a short horizontal arm at the top and one hanging small muted terracotta cloth to its right; and a stone pedestal anchoring it. Create original art matching the hall, with much softer variegated edge brushwork than reference 2. Same elevated straight-on orthographic map camera as the hall: timber pole vertical, main face straight toward viewer, top face of squat two-piece flagstone base slightly visible, nearly symmetrical stone plinth, clean front baseline horizontal. Flag hangs fairly close to pole, restrained dull brick-red cloth, folds suggested by one or two soft strokes, small cloth simple silhouette and completely blank, tiny understated pole finial. Short cloth and substantial plinth readable even when sprite displayed at 25 pixels width. Entire single flag and base, fully surrounded by real RGBA alpha. No metallic gold, no bright red, no text, no emblems, no brushy fog around edges, no ground patch, surroundings, other objects or independent shadows.",
+      "source_rect": [
+        219,
+        71,
+        582,
+        1387
+      ],
+      "sha256": "6564881ddf7224327e3b8f41433792164e1f965d05632a4500b4cb9eedb28dd5"
+    }
+  ],
+  "map": {
+    "layout": "data/maps/yongchang_compact_layout.json",
+    "world_bounds_xywh": [
+      -768,
+      -640,
+      3840,
+      2688
+    ],
+    "underlay_order": [
+      "assets/art/terrain/yongchang_base_landscape_03.png",
+      "docs/media/bridge_gate_revision_20261204/yongchang_surface_overlay_04.png",
+      "docs/media/bridge_gate_revision_20261204/yongchang_fortifications_overlay_03.png"
+    ],
+    "rect_note": "布置坐标以 3840×2688 叠层左上像素为原点，矩形字段顺序为 x、y、宽、高。",
+    "village_note": "15 栋民居按 78×60 像素绘制。两种贴图依据同一可见范围轻微归一，保持前版左右朝向，东南村四栋避让田渠。",
+    "courtyard_note": "暖灰石板铺在整块宗祠院内，配同材质笔触的石矮墙和暗红布旗。旗台沿用院路边的试铺位置，南院门净宽 64 像素。",
+    "outputs": [
+      {
+        "path": "docs/media/courtyard_revision_20261204/yongchang_buildings_overlay.png",
+        "size": [
+          3840,
+          2688
+        ],
+        "transparent": true,
+        "sha256": "344fb3e8532fb590dca13ca28b2e0409bc1f673edd4a50ab1cd6a066bccc5326"
+      },
+      {
+        "path": "docs/media/courtyard_revision_20261204/yongchang_buildings_preview.png",
+        "size": [
+          1536,
+          1075
+        ],
+        "transparent": false,
+        "sha256": "94e18d4524e41c38723040ea0a392c8968ef9e3c8481087fdd4841999280fc3a"
+      },
+      {
+        "path": "docs/media/courtyard_revision_20261204/yongchang_buildings_detail.png",
+        "size": [
+          1088,
+          1248
+        ],
+        "transparent": false,
+        "sha256": "be1f6eafd0e8c1a836aef1791878a9670091dfc7fdf6959cab2f09925a670497"
+      },
+      {
+        "path": "docs/media/courtyard_revision_20261204/yongchang_courtyard_detail.png",
+        "size": [
+          492,
+          632
+        ],
+        "transparent": false,
+        "sha256": "9d5a553fecd41c41c7201e1cd76b4d6669a549a683a51d38e799b0d65ee89548"
+      }
+    ],
+    "placements": [
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "NorthHouse01",
+        "rect": [
+          937,
+          80,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "NorthHouse02",
+        "rect": [
+          1225,
+          80,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "NorthHouse03",
+        "rect": [
+          873,
+          224,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "NorthHouse04",
+        "rect": [
+          1289,
+          224,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "NorthEastHouse02",
+        "rect": [
+          1921,
+          288,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "NorthEastHouse01",
+        "rect": [
+          1697,
+          288,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "NorthEastHouse03",
+        "rect": [
+          1681,
+          544,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_03/salt_work_shed.png",
+        "name": "NorthEastHouse04",
+        "rect": [
+          1861,
+          593,
+          70,
+          43
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/ancestral_hall_front.png",
+        "name": "AncestralHall",
+        "rect": [
+          821,
+          721,
+          118,
+          63
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/ancestral_wing_front.png",
+        "name": "WestShelterWing",
+        "rect": [
+          807,
+          825,
+          40,
+          22
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/ancestral_side_room_front.png",
+        "name": "EastShelterWing",
+        "rect": [
+          916,
+          819,
+          34,
+          28
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/ancestral_courtyard_flag.png",
+        "name": "RefugeFlag",
+        "rect": [
+          901,
+          874,
+          23,
+          54
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "SouthEastHouse02",
+        "rect": [
+          2060,
+          1664,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "SouthEastHouse03",
+        "rect": [
+          2146,
+          1665,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "SouthEastHouse01",
+        "rect": [
+          1871,
+          1792,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "SouthEastHouse04",
+        "rect": [
+          1871,
+          1920,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "SouthHouse02",
+        "rect": [
+          1609,
+          2336,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "SouthHouse01",
+        "rect": [
+          1289,
+          2336,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "SouthHouse04",
+        "rect": [
+          1609,
+          2496,
+          78,
+          60
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "SouthHouse03",
+        "rect": [
+          1289,
+          2496,
+          78,
+          60
+        ]
+      }
+    ],
+    "common_house_size_px": [
+      78,
+      60
+    ],
+    "courtyard_paving_rect": [
+      800,
+      704,
+      160,
+      256
+    ],
+    "courtyard_source_rect": [
+      756,
+      674,
+      246,
+      316
+    ],
+    "detail_source_rect": [
+      630,
+      500,
+      1360,
+      1560
+    ],
+    "gate_clear_px": 64,
+    "mask_overlap_pixels": {
+      "bridge": 0,
+      "field": 0,
+      "flag_road_pixels": 630,
+      "fort": 0,
+      "road": 0,
+      "water": 0
+    }
+  },
+  "verification": [
+    "Godot 4.7.2 Compatibility 隔离导入并读取三张新素材和四张试铺图，核对尺寸、透明度、三张素材的 mipmap 及南院门内外铺装边界。",
+    "19 栋建筑及接地阴影的地图检查中，水面格、道路格、桥面格、田块格和城防像素重合数均为零。单独统计临路旗台所在道路格的像素。",
+    "目视检查整图、宗祠近景和东南临渠屋檐。"
+  ],
+  "status": "美术试铺，待正式关卡接入。"
+}

@@ -12,7 +12,7 @@ const ROUTE_POINTS := [Vector2(112,320), Vector2(112,352), Vector2(96,352),
 	Vector2(0,352), Vector2(-144,352), Vector2(-144,640),
 	Vector2(-400,640), Vector2(-448,640)]
 
-@export_range(1, 100, 1) var materials_per_worker: int = 2
+@export_range(1, 100, 1) var materials_per_worker: int = 4
 @export var worker_speed: float = 84.0
 @export var away_duration: float = 12.0
 @export var fade_duration: float = 0.8

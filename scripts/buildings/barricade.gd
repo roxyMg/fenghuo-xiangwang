@@ -5,10 +5,14 @@ extends DefenseBuilding
 const HALF_SIZE: float = 14.0
 
 var is_blocking: bool:
-	get: return is_operational and _simulation_enabled and not is_queued_for_deletion()
+	get:
+		return is_operational and _simulation_enabled and not is_queued_for_deletion()
 
 var _body: StaticBody2D
 var _collision: CollisionShape2D
+var _road_art_offset := Vector2.ZERO
+var _road_art_angle := 0.0
+var _art_width := 0.0
 
 
 func _init() -> void:
@@ -79,16 +83,49 @@ func _sync_collision() -> void:
 		_collision.set_deferred("disabled", not is_blocking)
 
 
-func _draw() -> void:
-	draw_rect(Rect2(-16, -12, 32, 28), Color(0.04, 0.03, 0.02, 0.35))
-	var wood := Color("bc9261")
-	var edge := Color("463a2c")
-	for x in [-9.0, 9.0]:
-		draw_line(Vector2(x - 6, -13), Vector2(x + 6, 13), edge, 6.0)
-		draw_line(Vector2(x - 6, -13), Vector2(x + 6, 13), wood, 3.0)
-		draw_line(Vector2(x + 6, -13), Vector2(x - 6, 13), edge, 6.0)
-		draw_line(Vector2(x + 6, -13), Vector2(x - 6, 13), wood, 3.0)
-	draw_line(Vector2(-15, 0), Vector2(15, 0), Color("785435"), 4.0)
-	draw_rect(Rect2(-15, -21, 30, 4), Color("403d30"))
-	draw_rect(Rect2(-15, -21, 30.0 * health / maxi(1, max_health), 4),
+## Align only the painted barrier to a straight road's cross-section.
+func align_art_to_road(map: YongchangGraybox) -> void:
+	if map.terrain_at(grid_cell) != "road":
+		return
+	var across_x := _road_span(map, Vector2i.RIGHT)
+	var across_y := _road_span(map, Vector2i.DOWN)
+	var horizontal_width := across_x.x + across_x.y
+	var vertical_width := across_y.x + across_y.y
+	if horizontal_width == vertical_width:
+		return
+	var is_east_west_road := horizontal_width > vertical_width
+	var cross_section := across_y if is_east_west_road else across_x
+	var direction := Vector2.DOWN if is_east_west_road else Vector2.RIGHT
+	_road_art_angle = PI * 0.5 if is_east_west_road else 0.0
+	_road_art_offset = direction * (cross_section.y - cross_section.x) * YongchangGraybox.CELL_SIZE * 0.5
+	_art_width = (1 + cross_section.x + cross_section.y) * YongchangGraybox.CELL_SIZE + 4.0
+	queue_redraw()
+
+
+func _road_span(map: YongchangGraybox, direction: Vector2i) -> Vector2i:
+	var span := Vector2i.ZERO
+	while map.terrain_at(grid_cell - direction * (span.x + 1)) == "road":
+		span.x += 1
+	while map.terrain_at(grid_cell + direction * (span.y + 1)) == "road":
+		span.y += 1
+	return span
+
+
+func _draw_deployable_art(art: Array) -> void:
+	if _art_width <= 0.0:
+		super._draw_deployable_art(art)
+		return
+	var base: Rect2 = art[2]
+	var size := base.size * (_art_width / base.size.x)
+	draw_set_transform(_road_art_offset, _road_art_angle)
+	draw_texture_rect_region(art[0], Rect2(-size * 0.5, size), art[1])
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_deployable_status() -> void:
+	var origin := Vector2(-15, -21) + _road_art_offset
+	if _road_art_angle != 0.0:
+		origin.y = _road_art_offset.y - _art_width * 0.5 - 8.0
+	draw_rect(Rect2(origin, Vector2(30, 4)), Color("403d30"))
+	draw_rect(Rect2(origin, Vector2(30.0 * health / maxi(1, max_health), 4)),
 		Color("d9b46e"))

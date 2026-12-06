@@ -29,6 +29,7 @@ func _check_signal_and_fixed_terminals() -> void:
 	fixture.add_child(session)
 	var level := SignalTestMap.new()
 	level.layout_kind = "compact"
+	level.fortress_bounds = Rect2(0, 0, 160, 320)
 	fixture.add_child(level)
 	var core := RefugeCore.new()
 	core.grid_cell = Vector2i(4, 8)
@@ -44,10 +45,10 @@ func _check_signal_and_fixed_terminals() -> void:
 	var manager := BuildManager.new()
 	fixture.add_child(manager)
 	manager.bind(session, level, core, wave, fixture)
-	var batteries := manager.get_platform_batteries()
-	for battery in batteries:
+	var fixed_batteries := manager.get_platform_batteries()
+	for battery in fixed_batteries:
 		battery.set_physics_process(false)
-	_check(batteries.size() == 2 and manager.get_buildings().is_empty()
+	_check(fixed_batteries.size() == 2 and manager.get_buildings().is_empty()
 		and session.materials == 100,
 		"fixed emplacements register without charging money or occupying ground towers")
 	_check(manager.get_source_positions() == [Vector2(144, 272)],
@@ -56,32 +57,48 @@ func _check_signal_and_fixed_terminals() -> void:
 	sources.clear()
 	_check(manager.get_source_positions().size() == 1,
 		"source queries cannot mutate the manager's network state")
+	_check(manager.can_connect_at(Vector2(80, 100), "terminal")
+		and not manager.can_connect_at(Vector2(161, 100), "terminal")
+		and not manager.can_connect_at(Vector2(80, 100), "none")
+		and manager.can_connect_at(Vector2(416, 100), "relay")
+		and not manager.can_connect_at(Vector2(416.1, 100), "relay"),
+		"placement previews share the live city rule and exact eight-cell exterior relay boundary")
+	_check(fixed_batteries[0].is_connected and fixed_batteries[1].is_connected,
+		"fixed city garrisons receive the enclosure's default signal without relay purchases")
+	_check(not manager.try_place(Vector2i(2, 2), "signal") and session.materials == 100,
+		"an indoor signal relay is rejected without spending because the city is supplied already")
+	manager.try_place(Vector2i(18, 8), "arrow")
+	manager.try_place(Vector2i(24, 8), "arrow")
+	var batteries: Array[DefenseBuilding] = [manager.get_building_at(Vector2i(18, 8)),
+		manager.get_building_at(Vector2i(24, 8))]
+	for terminal in batteries:
+		terminal.set_physics_process(false)
 	_check(not batteries[0].is_connected and not batteries[1].is_connected,
-		"fixed terminals beyond six cells start in explicit fallback defense")
+		"outdoor arrow terminals start disconnected even when their city garrisons are supplied")
 	_check(manager.try_place(Vector2i(12, 8), "signal"),
-		"a first relay can be placed exactly eight cells from the source")
-	var relay := manager.get_buildings()[0]
+		"a first relay can be placed within eight cells of the city boundary")
+	var relay := manager.get_building_at(Vector2i(12, 8))
 	relay.set_physics_process(false)
 	_check(relay.is_connected and batteries[0].is_connected and not batteries[1].is_connected,
-		"a real relay extends signal six cells to a fixed gun without terminal forwarding")
+		"a real relay extends signal six cells to a outdoor tower without terminal forwarding")
 	_check(manager.get_source_positions().size() == 2 and manager.get_network_links().size() == 2,
-		"network feedback includes both the live relay source and its fixed-terminal link")
+		"network feedback includes both the live relay source and its outdoor-terminal link")
 	manager.set_simulation_enabled(false)
 	_check(not batteries[0]._simulation_enabled and not relay._simulation_enabled,
 		"comparison freeze suspends both purchased relays and fixed batteries")
 	manager.set_simulation_enabled(true)
 	_check(manager.try_place(Vector2i(20, 8), "signal") and batteries[1].is_connected,
-		"a second real relay reconnects the distant fixed terminal")
+		"a second real relay reconnects the distant outdoor terminal")
 	var enemy := RouteEnemy.new()
 	enemy.max_health = 100
 	fixture.add_child(enemy)
 	enemy.set_physics_process(false)
-	enemy.global_position = Vector2(740, 272)
+	enemy.global_position = batteries[0].global_position + Vector2(160, 0)
 	wave._enemies.append(enemy)
 	session.start_night()
 	batteries[0]._physics_process(0.01)
 	_check(enemy.health == 96,
-		"signal connection permits a fixed gun to shoot a target beyond fallback range")
+		"signal connection permits a outdoor tower to shoot a target beyond fallback range")
 	var shot_health := enemy.health
 	relay._physics_process(10.0)
 	_check(enemy.health == shot_health,
@@ -91,7 +108,7 @@ func _check_signal_and_fixed_terminals() -> void:
 	relay.take_damage(1000)
 	_check(not batteries[0].is_connected and not batteries[1].is_connected
 		and manager.get_source_positions().size() == 1,
-		"breaking the upstream relay removes downstream fixed terminals and relay sources")
+		"breaking the upstream relay removes downstream outdoor terminals and relay sources")
 	_check(is_equal_approx(batteries[0]._cooldown,
 		initial_cooldown * batteries[0].effective_interval / full_interval),
 		"a signal-speed change preserves fractional progress through the current shot")
@@ -102,14 +119,16 @@ func _check_signal_and_fixed_terminals() -> void:
 	session.advance_day()
 	_check(manager.try_place(Vector2i(12, 8), "signal") and batteries[0].is_connected
 		and batteries[1].is_connected,
-		"replacing the upstream relay restores both fixed terminals")
+		"replacing the upstream relay restores both outdoor terminals")
 	session.start_night()
 	batteries[0]._physics_process(0.01)
 	_check(enemy.health == shot_health - 4,
-		"the restored fixed terminal actually resumes full-range fire")
+		"the restored outdoor terminal actually resumes full-range fire")
 	core.take_damage(1000)
 	_check(manager.get_source_positions().is_empty()
-		and not batteries[0].is_connected and not batteries[1].is_connected,
+		and not batteries[0].is_connected and not batteries[1].is_connected
+		and not fixed_batteries[0].is_connected and not fixed_batteries[1].is_connected
+		and not manager.can_connect_at(Vector2(80, 100), "terminal"),
 		"core destruction removes the effective source and disconnects every terminal")
 	manager.bind(session, level, core, wave, fixture)
 	_check(manager.get_platform_batteries().size() == 2
@@ -133,8 +152,8 @@ func _check_real_map_registration() -> void:
 	manager.bind(session, level, level.get_refuge_core(), wave, fixture)
 	_check(manager.get_platform_batteries().size() == 12
 		and manager.get_defenses().size() == 12 and manager.get_buildings().is_empty()
-		and session.materials == 12,
-		"the real compact map assembles all twelve fixed guns and retains initial resources")
+		and session.materials == 24,
+		"the real compact map assembles all twelve outdoor towers and retains initial resources")
 	var are_positions_exact := true
 	for battery in manager.get_platform_batteries():
 		var marker := level.get_node("Platforms/" + battery.platform_id) as Marker2D
@@ -142,6 +161,33 @@ func _check_real_map_registration() -> void:
 			and battery.global_position.is_equal_approx(marker.global_position)
 	_check(are_positions_exact,
 		"each live gun uses the baked platform's world position")
+	var all_connected := true
+	for battery in manager.get_platform_batteries():
+		all_connected = all_connected and battery.is_connected
+	_check(all_connected, "all twelve city and projecting barbican batteries start fully signalled")
+	_check(manager.get_city_signal_regions() == [Rect2(0, 0, 768, 1280), Rect2(768, 480, 256, 320)]
+		and manager.is_in_city(Vector2(1000, 640))
+		and not manager.is_in_city(Vector2(900, 900))
+		and not manager.is_in_city(Vector2(900, 300)),
+		"city signal covers the actual barbican without filling the exterior north or south corners")
+	_check(manager.is_in_city(Vector2(768, 1280))
+		and manager.is_in_city(Vector2(1024, 800)),
+		"city boundary points remain part of the supplied enclosure")
+	var reserve := session.materials
+	_check(not manager.try_place(Vector2i(9, 8), "signal")
+		and not manager.try_place(Vector2i(29, 19), "signal")
+		and not manager.try_place(Vector2i(36, 28), "outpost")
+		and session.materials == reserve,
+		"both main-city and barbican signal purchases and the removed outpost are rejected atomically")
+	_check(manager.try_place(Vector2i(36, 28), "signal")
+		and manager.get_building_at(Vector2i(36, 28)).is_connected,
+		"a real exterior signal relay receives from the nearby barbican boundary")
+	level.position = Vector2(90, -40)
+	level.rotation = 0.3
+	level.scale = Vector2.ONE * 1.25
+	_check(manager.is_in_city(level.to_global(Vector2(1000, 640)))
+		and not manager.is_in_city(level.to_global(Vector2(900, 900))),
+		"transformed maps preserve the union of city regions rather than expanding its world bounding box")
 	fixture.free()
 
 
