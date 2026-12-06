@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-03",
+  "scope": "顺接全图桥头、城墙转角与炮台铺石，同时去除用户框选的一段内河短支渠。",
+  "layout": "data/maps/yongchang_compact_layout.json",
+  "bounds": [
+    -768,
+    -640,
+    3840,
+    2688
+  ],
+  "grid": [
+    120,
+    84
+  ],
+  "references": {
+    "previous_base": "assets/art/terrain/yongchang_base_landscape_02.png",
+    "previous_surface": "docs/media/terrain_surface_20261203/yongchang_surface_overlay_02.png",
+    "previous_fortifications": "docs/media/fortifications_20261203/yongchang_fortifications_overlay.png",
+    "annotated_detail_source": "docs/media/fortifications_20261203/yongchang_fortifications_detail.png"
+  },
+  "base_revision": {
+    "asset": "assets/art/terrain/yongchang_base_landscape_03.png",
+    "pixels": [
+      3840,
+      2688
+    ],
+    "sha256": "26e670c08bb9dcaf440d8930b5bca3b564431369f12bb65a03acc254e42bab6f",
+    "map_feature": "UpperBranch_2",
+    "provider": "OpenAI 内置 ImageGen，工具未返回具体模型",
+    "source_crop_xywh": [
+      820,
+      1320,
+      280,
+      220
+    ],
+    "source_crop_enlargement": 4,
+    "prompt": "对所附游戏底图裁图做一次严格的局部修订。裁图 1120×880，横竖比例 14:11。贯穿上下的主渠位于图像偏右，水面在宽度约53%至71%之间；其左岸在画面约52%处。画面中部有唯一一段横向向左伸出的短死端支渠，大致从 x=200 到590、y=320 到490。只移除左伸的短支渠，用参考裁图周围相同的低饱和灰橄榄绿色草皮补齐，在原分支开口处延续主渠原有的左岸线。主渠左岸连接编辑处上下两端，呈基本竖直、略微手绘起伏的窄土褐边与深灰细墨线。河流自身的宽度、深蓝灰色、浅淡横水纹和原右岸在原位，两侧地表用相同的低对比轻微手绘质感。锁定同一画布比例、位置、缩放和对称性。编辑后画面应只有从整幅图上边贯通到下边的原蓝色竖渠与两侧草地。不要增加草丛、物体、支渠、波纹数量、铺面、明暗渐变或边框。没有标记、文字和红色框线。",
+    "postprocess": "生成局部补画等尺寸回采样，匹配草地、主渠和岸缘色，局部羽化合成。复核后降低补画岸缘的偏暖亮度。",
+    "pixel_difference_box_xyxy_exclusive": [
+      856,
+      1390,
+      987,
+      1457
+    ],
+    "changed_pixels": 7464,
+    "checks": "像素差分界外完全一致。原支渠范围无蓝色水面，主纵渠保持连贯。"
+  },
+  "surface_revision": {
+    "asset": "docs/media/map_junctions_20261203/yongchang_surface_overlay_03.png",
+    "pixels": [
+      3840,
+      2688
+    ],
+    "sha256": "2a0851eb5881d6121d4aec57d6d92108e2881f071e48ea4d20e0ef7ee179f42d",
+    "bridge_count": 29,
+    "approach_count": 58,
+    "changes": "逐桥复核方向与踏面，按桥头和道路本地宽度制作弧形过渡，匹配相邻石板色，并保留桥栏。",
+    "field_repair": "补回短支渠原先遮掉的 InnerField_02，涉及 1241 个稻田像素。",
+    "checks": "放大逐桥检查 29 座桥和整图既有道路交汇处。与第二版地表做差分，桥头与稻田修补区以外无可见改动。"
+  },
+  "fortification_revision": {
+    "asset": "docs/media/map_junctions_20261203/yongchang_fortifications_overlay_02.png",
+    "pixels": [
+      3840,
+      2688
+    ],
+    "sha256": "a282f4197a155d92da0cf5c7ca41d2808c0055e5c652a10198ae34498fa8a1ed",
+    "wall_corners": 6,
+    "wall_t_joins": 2,
+    "open_gap_end_caps": 12,
+    "open_gaps": 6,
+    "bastion_wall_joins": 12,
+    "changes": "圆顺外墙转角、瓮城墙交接及水口/出耕口末端。炮台靠墙的双重压边改为连续铺石，保留其外侧三边垛墙。",
+    "checks": "逐座对照 12 座炮台。四处水闸和两处出耕口中心透明，城门屋瓦与门柱的原遮挡顺序保留。"
+  },
+  "views": {
+    "overview": {
+      "asset": "docs/media/map_junctions_20261203/yongchang_junctions_preview.png",
+      "pixels": [
+        1536,
+        1075
+      ],
+      "sha256": "3782b90c024df718d752930aca98309f648d281c9543130bd721048525c4487f"
+    },
+    "detail": {
+      "asset": "docs/media/map_junctions_20261203/yongchang_junctions_detail.png",
+      "pixels": [
+        1088,
+        1248
+      ],
+      "sha256": "6b8bc885183148d5c74a8d5008238cb7bb8e2768a813dfa2e2cc3a64178529dc"
+    }
+  },
+  "verification": "Godot 4.7.2 Compatibility 在独立工程导入并加载三层修订 PNG 和两张合成预览。三层尺寸一致，两个叠层保留真实透明度。当前为美术试铺，尚未接入实机关卡。"
+}

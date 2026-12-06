@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-03",
+  "scope": "用户标图的短支渠去除，以及全图道路交汇与弯道的手绘铺面修订。",
+  "layout": "data/maps/yongchang_compact_layout.json",
+  "project_bounds": [
+    -768,
+    -640,
+    3840,
+    2688
+  ],
+  "grid": [
+    120,
+    84
+  ],
+  "earlier_surface_record": "docs/media/terrain_surface_20261203/generation.json",
+  "canal_edit": {
+    "provider": "OpenAI 内置 ImageGen",
+    "model": "工具未返回具体模型",
+    "original": "assets/art/terrain/yongchang_base_landscape_01.png",
+    "output": "assets/art/terrain/yongchang_base_landscape_02.png",
+    "source_crop_xywh": [
+      1200,
+      960,
+      280,
+      220
+    ],
+    "source_crop_enlargement": 4,
+    "map_feature": "LowerBranch_1",
+    "prompt": "做一次精确的局部修图。图像是手绘游戏地图 4 倍放大的裁图，画布 1120×880 比例14:11。附图中蓝色竖直河流贯穿上下，在中部向右伸出一段短水平水渠。只删除向右伸出的这一个水平死端支渠（大致位于裁图 x=550–848、y=403–568）。在被移除的地方填上周围完全相同的低饱和灰橄榄绿草皮和无明显草簇的柔和细纹，并在原接通短渠的缺口处补齐主渠右岸，使右岸从上到下是连续近竖直的河岸，沿用正上方和正下方原来的岸线位置、深色细勾边、薄土褐边和轻微手绘起伏。主河的右岸岸线核心在画面宽度约49.0%处，左岸约28.8%，宽度照旧。河流依然从整幅图的上边缘贯穿到下边缘，水色与参考一致，水面保留原有淡淡的横纹。左岸、其他水面和草地按原样保留。满幅输出保持原图构图、裁切范围、相对位置、纵横比例与亮度。不要画任何新物体、草丛、桥、石头、文字、标记、路、天空、山、田，不要增加或转向任何水渠。画面只剩平视俯视的原本竖直水渠和两侧草地。",
+    "composite": "生成稿按原局部尺寸回采样，匹配邻近草地及主渠颜色，通过羽化边缘合成。底图整体不重新生成。",
+    "changed_pixel_count": 5733,
+    "diff_box_xyxy_exclusive": [
+      1321,
+      1048,
+      1426,
+      1113
+    ],
+    "check": "全图逐像素比对确认修改局限在标注支渠周边；原支渠范围未检出水色，主渠保留连续水面。",
+    "sha256": "b7cf86399ac0caa0bd1d36bf4fc334e348ab2f761b3415e6c1bd620b83010557"
+  },
+  "road_edit": {
+    "source": "assets/art/terrain/yongchang_surface_01/road_horizontal.png",
+    "technique": "复用手绘石板路纹理，按各处路宽、走向和相邻路段合并铺面；圆顺十字、丁字内角及路端，10 处单独弯道按连接几何设不同曲率。复用原农田、盐池和石桥素材。",
+    "trial_placement": {
+      "road_segments": 52,
+      "rounded_turns": 10,
+      "bridge_count": 29,
+      "field_count": 32,
+      "salt_pan_count": 8
+    },
+    "visual_check": "放大复核城内十字、瓮城 L 形转角、东侧错开的丁字路口和南岸 S 弯。校验 29 座桥的桥面均覆盖中心线抽样水段。"
+  },
+  "outputs": {
+    "overlay": {
+      "path": "docs/media/terrain_surface_20261203/yongchang_surface_overlay_02.png",
+      "pixels": [
+        3840,
+        2688
+      ],
+      "sha256": "7b26a7389341069f94fb401440ccdeeba848c359735edb23ba21f8fcd5267a98"
+    },
+    "preview": {
+      "path": "docs/media/terrain_surface_20261203/yongchang_surface_preview_02.png",
+      "pixels": [
+        1536,
+        1075
+      ],
+      "sha256": "ad523fd810bf38be7d91beebe1da43f21a1f8a06b62b72f207d06bb1b779a47c"
+    }
+  },
+  "verification": "Godot 4.7.2 Compatibility 在独立工程导入并加载三张新 PNG。底图尺寸与 mipmap、叠层尺寸与透明背景，以及合成预览尺寸与不透明背景均通过。无场景或玩法数据改动，未接入主关卡。"
+}

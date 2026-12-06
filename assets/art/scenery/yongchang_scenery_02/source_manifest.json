@@ -1,0 +1,270 @@
+{
+  "date": "2026-12-06",
+  "provider": "User supplied; author/tool unconfirmed",
+  "preparation": "Original pixels retained; byte-identical PNG copies and atlas crops only",
+  "sources": {
+    "tree": {
+      "source": "art/景致/树1.png",
+      "production": "assets/art/scenery/yongchang_scenery_02/broadleaf_tree.png",
+      "sha256": "7d6f9eb160951500981ad0dc6f14ffd2a393e559c58bf84c63e0d2471ad06b88",
+      "canvas_size": [
+        1312,
+        1199
+      ]
+    },
+    "forest": {
+      "source": "art/景致/树林.png",
+      "production": "assets/art/scenery/yongchang_scenery_02/forest_clusters.png",
+      "sha256": "6835094c3586df9d7eadda5655030d952af74fa92f44a2efcf0acac61909a730",
+      "canvas_size": [
+        1499,
+        1049
+      ]
+    },
+    "hay": {
+      "source": "art/景致/金色草垛素材.png",
+      "production": "assets/art/scenery/yongchang_scenery_02/golden_haystack.png",
+      "sha256": "7f908482569c4617003a3cb90bc2055aba019baafa3c4a399ad1813cdc2fe586",
+      "canvas_size": [
+        1312,
+        1199
+      ]
+    },
+    "salt": {
+      "source": "art/景致/粗盐堆与卷边草席.png",
+      "production": "assets/art/scenery/yongchang_scenery_02/salt_stack_mat.png",
+      "sha256": "12c927baeac2523501ce0bf61eaca70180590d9524422d4d1528130bc438a74c",
+      "canvas_size": [
+        1535,
+        1024
+      ]
+    },
+    "wood": {
+      "source": "art/景致/竹篮与捆扎木柴插画.png",
+      "production": "assets/art/scenery/yongchang_scenery_02/basket_firewood.png",
+      "sha256": "cb34fab5b1b664abbabf2d352fcdec5b2cf6ce71e73e84925a57f64fee8ecccf",
+      "canvas_size": [
+        1536,
+        1024
+      ]
+    },
+    "drying": {
+      "source": "art/景致/木架晾谷与三束金色稻穗.png",
+      "production": "assets/art/scenery/yongchang_scenery_02/grain_drying_rack.png",
+      "sha256": "b0d5381ea3989cd9277a44196e978c407a5f74c47021067d5a8a9ddd616917ef",
+      "canvas_size": [
+        1536,
+        1024
+      ]
+    },
+    "rice": {
+      "source": "art/景致/四格金穗水稻田ಾಳಿ.png",
+      "production": "assets/art/terrain/yongchang_fields_01/golden_rice_plots.png",
+      "sha256": "ab035c018f898f57bfab8eaa7a636752314137150e4e2348868b92e34306fd48",
+      "canvas_size": [
+        1774,
+        887
+      ]
+    },
+    "salt_field": {
+      "source": "art/景致/四格盐田水彩插画.png",
+      "production": "assets/art/terrain/yongchang_fields_01/salt_pan_plots.png",
+      "sha256": "82dcbd980df5e8b5d401d2580f762fa4f29114521a679897460da8a09a74038a",
+      "canvas_size": [
+        1774,
+        887
+      ]
+    },
+    "boats": {
+      "source": "art/景致/四向木船.png",
+      "production": "assets/art/scenery/yongchang_scenery_02/wooden_boats_four_directions.png",
+      "sha256": "22e22d7c02bc137d80a5a7f50c158f61ac32d2c1d4e700fd3dc35f12dffd2e1b",
+      "canvas_size": [
+        1774,
+        887
+      ]
+    },
+    "docks": {
+      "source": "art/景致/木质码头素材图集.png",
+      "production": "assets/art/scenery/yongchang_scenery_02/wooden_dock_parts.png",
+      "sha256": "69798d40e382d0fb4785b9338456802165ddc1a39c7a82e71f2cc14788f74642",
+      "canvas_size": [
+        1774,
+        887
+      ]
+    }
+  },
+  "frames": {
+    "tree": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/broadleaf_tree.png",
+      "region": [
+        80,
+        136,
+        1151,
+        927
+      ]
+    },
+    "forest_patch": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/forest_clusters.png",
+      "region": [
+        580,
+        820,
+        258,
+        116
+      ]
+    },
+    "haystack": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/golden_haystack.png",
+      "region": [
+        297,
+        185,
+        698,
+        813
+      ]
+    },
+    "salt_stack": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/salt_stack_mat.png",
+      "region": [
+        248,
+        256,
+        1012,
+        566
+      ]
+    },
+    "basket_firewood": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/basket_firewood.png",
+      "region": [
+        83,
+        216,
+        1390,
+        632
+      ]
+    },
+    "grain_drying_rack": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/grain_drying_rack.png",
+      "region": [
+        330,
+        247,
+        880,
+        570
+      ]
+    },
+    "rice_plots": {
+      "texture": "res://assets/art/terrain/yongchang_fields_01/golden_rice_plots.png",
+      "region": [
+        55,
+        138,
+        1665,
+        706
+      ]
+    },
+    "salt_pan_plots": {
+      "texture": "res://assets/art/terrain/yongchang_fields_01/salt_pan_plots.png",
+      "region": [
+        57,
+        139,
+        1662,
+        704
+      ]
+    },
+    "boat_down": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/wooden_boats_four_directions.png",
+      "region": [
+        39,
+        167,
+        203,
+        575
+      ]
+    },
+    "boat_up": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/wooden_boats_four_directions.png",
+      "region": [
+        326,
+        164,
+        200,
+        578
+      ]
+    },
+    "boat_left": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/wooden_boats_four_directions.png",
+      "region": [
+        573,
+        350,
+        557,
+        191
+      ]
+    },
+    "boat_right": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/wooden_boats_four_directions.png",
+      "region": [
+        1194,
+        352,
+        556,
+        190
+      ]
+    },
+    "dock_long_horizontal": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/wooden_dock_parts.png",
+      "region": [
+        88,
+        110,
+        635,
+        179
+      ]
+    },
+    "dock_long_vertical": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/wooden_dock_parts.png",
+      "region": [
+        797,
+        29,
+        176,
+        582
+      ]
+    },
+    "dock_short_horizontal": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/wooden_dock_parts.png",
+      "region": [
+        1064,
+        122,
+        316,
+        162
+      ]
+    },
+    "dock_corner_left": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/wooden_dock_parts.png",
+      "region": [
+        156,
+        363,
+        226,
+        253
+      ]
+    },
+    "dock_corner_right": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/wooden_dock_parts.png",
+      "region": [
+        458,
+        367,
+        222,
+        248
+      ]
+    },
+    "dock_tee": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/wooden_dock_parts.png",
+      "region": [
+        1041,
+        379,
+        311,
+        232
+      ]
+    },
+    "dock_cross": {
+      "texture": "res://assets/art/scenery/yongchang_scenery_02/wooden_dock_parts.png",
+      "region": [
+        1412,
+        330,
+        304,
+        282
+      ]
+    }
+  }
+}

@@ -1,0 +1,390 @@
+{
+  "date": "2026-12-04",
+  "tool": "OpenAI Codex 内置 ImageGen",
+  "model": "未返回具体模型标识",
+  "reference": {
+    "file": "exec-6ff4e225-e971-4e53-bd9c-b33e911c3c8d.png",
+    "source": "用户随本轮请求提供的永昌堡地图参考图",
+    "use": "参考手绘轮廓、材质配色和地图镜头"
+  },
+  "background": "transparent",
+  "shared_prompt": "Generate ONE isolated 2D illustrated building sprite for the original Godot tower-defense game 烽火相望. The supplied map image is a style and map-camera reference only. Match its tiny village buildings and small ancestral hall inside the left fortress: visibly hand-drawn dark brown-gray rounded contour, softly irregular shapes, restrained low saturation, slate blue-gray roof with a few understated broad tile strokes, aged warm light beige plaster, muted walnut framing, a narrow warm-gray stone base. Use simple filled color masses with gentle occlusion under the eave and a clean, strong silhouette that stays legible at 50–75 screen pixels wide. Crisp edges, understated storybook map art, daylight. Orthographic elevated map camera looking down at about 35 degrees, parallel lines and visible roof surface. True transparent background (alpha), building centered with breathing room on all sides, include the entire silhouette. Tight stone sill/steps attached to the building are okay. Do not include any cast shadow beyond its footprint, land patch, courtyard, detached prop, foliage, walls, road, stream, flag, other building, surroundings, lettering, border, checkerboard, white matte, 3D render, gradients, or detailed tile-by-tile rendering.",
+  "assets": [
+    {
+      "path": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+      "canvas_px": [
+        1536,
+        1024
+      ],
+      "facing": "左下斜向，露右侧山墙",
+      "sprite_rect": [
+        375,
+        252,
+        790,
+        628
+      ],
+      "preview_width": 55,
+      "subject_prompt": "Subject: one modest Ming-era coastal Zhejiang farmhouse, as compact and humble as the small houses in the reference, one storey, shallow two-bay front, simple gable roof with nearly straight ridge, slightly lifted roof tips, one closed wood door and one simple shuttered window. Three-quarter front view. Rotate the building by about 25° in plan so that the front doorway faces diagonally toward the LOWER LEFT of the canvas. The right gable side wall is visible on the right of the image, around one quarter of the projected building width. Keep wall posts vertical and subtle depth; make the direction unmistakable. Use a simple readable roof, walls and door."
+    },
+    {
+      "path": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+      "canvas_px": [
+        1536,
+        1024
+      ],
+      "facing": "右下斜向，露左侧山墙",
+      "sprite_rect": [
+        350,
+        209,
+        834,
+        621
+      ],
+      "preview_width": 55,
+      "subject_prompt": "Subject: one modest Ming-era coastal Zhejiang farmhouse, as compact and humble as the small houses in the reference, one storey, shallow two-bay front, simple gable roof with nearly straight ridge, slightly lifted roof tips, one closed wood door and one simple shuttered window. Three-quarter front view. Rotate the building by about 25° in plan so that the front doorway faces diagonally toward the LOWER RIGHT of the canvas. The left gable side wall is visible on the left of the image, around one quarter of the projected building width. Keep wall posts vertical and subtle depth; make the direction unmistakable. Use a simple readable roof, walls and door."
+    },
+    {
+      "path": "assets/art/buildings/yongchang_buildings_04/ancestral_hall_front.png",
+      "canvas_px": [
+        1536,
+        1024
+      ],
+      "facing": "正面，入口居中，屋脊水平",
+      "sprite_rect": [
+        229,
+        252,
+        1074,
+        577
+      ],
+      "preview_width": 82,
+      "subject_prompt": "Subject: the single front main building of a modest historic Zhejiang village ancestral hall, inspired by the small front-facing hall in the left fortress on the map. Low and wide, three clearly readable bays, one broad slate gray roof with gently curled eave tips, central dark-brown wooden double doors beneath a small unlettered timber plaque, two quiet beige side bays, worn muted russet-brown timber posts, a single low stone platform and small central step. Ceremonial but modest, about one and a half ordinary farmhouses in width. Absolutely straight-on symmetry, 0-degree horizontal yaw, front doorway faces straight DOWN the canvas, roof ridge and front sill perfectly horizontal, neither side wall visible. Keep elevated view for roof readability. No extra courtyard, side wings or outbuildings. No bright red, gold, palace details, text or symbols."
+    }
+  ],
+  "sprite_rect_note": "按导入贴图 Alpha ≥ 32/255 的包围盒向外预留 8 像素，坐标顺序为 x、y、宽、高。用于预览或 Godot AtlasTexture 区域，源图保留透明画布。",
+  "changes": "生成原 PNG 按字节保存，添加 Godot 无损纹理导入描述，启用 mipmap。场景接入待美术确认。",
+  "verification": "Godot 4.7.2 独立工程导入后读取三张纹理，具有透明通道和 mipmap。目视检查两张民居在 55 px、宗祠在 82 px 下的门窗、朝向和贴图外缘。",
+  "courtyard_additions": {
+    "date": "2026-12-04",
+    "tool": "OpenAI Codex 内置 ImageGen",
+    "model": "未返回具体模型标识",
+    "references": [
+      {
+        "file": "assets/art/buildings/yongchang_buildings_04/ancestral_hall_front.png",
+        "use": "宗祠正殿的正面角度、手绘轮廓和材质配色"
+      },
+      {
+        "file": "exec-6ff4e225-e971-4e53-bd9c-b33e911c3c8d.png",
+        "use": "用户提供的地图风格和缩小后辨识度参考"
+      }
+    ],
+    "background": "transparent",
+    "shared_prompt": "Generate exactly ONE ORIGINAL 2D Godot map sprite for the ancestral hall yard of the Chinese coastal village game 烽火相望. Reference image 1 is the companion ancestral MAIN hall and is the exact material, camera, line and color style reference; reference image 2 is the top-down village map and is a scale and simplification reference. Draw a new and much plainer, smaller auxiliary building. Match the muted blue-gray slate roof, almost-black rounded warm-brown hand-inked outline, slightly aged warm ivory plaster, weathered medium brown timber, and narrow warm gray sill. Use clean contiguous color masses with only a few broad tile grooves and faint mottling. Keep the single-storey volume low and human; enough roof visible for the elevated game map, at the exact same orthographic down-tilt as the main hall. Strictly straight-on front facing (zero horizontal yaw): ridge, eaves and sill run horizontally with no visible left or right side wall. Modest straight ridgeline and only slightest traditional tip curves. Upper-left daylight. Strong readable silhouette at tiny map zoom. Center the complete sprite on actual RGBA transparent background, every pixel outside the antialiased outline fully transparent. No painted backdrop, ground, shadow, extra steps beyond the entrance, terrain, courtyard, yard wall, landscape, prop, people, plaque, words, other structure, multiple views or sprite sheet.",
+    "assets": [
+      {
+        "path": "assets/art/buildings/yongchang_buildings_04/ancestral_wing_front.png",
+        "canvas_px": [
+          1536,
+          1024
+        ],
+        "facing": "正面",
+        "sprite_rect": [
+          322,
+          337,
+          894,
+          492
+        ],
+        "preview_width": 54,
+        "subject_prompt": "Subject: a low two-bay side wing (厢房) that belongs near the main hall. One uninterrupted shallow roof, just two bays with a plain simple wooden door to the left and one horizontal wooden lattice window to the right, separated by a modest timber post. Exactly one connected structure. Modest facade with short wooden posts, walls and a low continuous stone sill. This is an unadorned service building; no ridge ornaments or carved brackets. The overall visible width-to-height ratio is about 1.5 to 1.65 and the real architectural silhouette is roughly 55–60 percent of the width of the main hall. Keep the roof wide and low enough to clearly read as a wing."
+      },
+      {
+        "path": "assets/art/buildings/yongchang_buildings_04/ancestral_side_room_front.png",
+        "canvas_px": [
+          1312,
+          1199
+        ],
+        "facing": "正面",
+        "sprite_rect": [
+          238,
+          289,
+          835,
+          687
+        ],
+        "preview_width": 36,
+        "subject_prompt": "Subject: one compact, single-bay small room (看院小屋), for the inside edge of a historic village ancestral hall yard. One squat, simple compact gabled slate roof with only three or four broad understated roof grooves, one centered tall solid muted dark brown plank door, a narrow ivory plaster panel on each side, slim timber edge posts and a low stone threshold attached to the building. No window. One entrance, one room building. The overall visible silhouette width is approximately equal to its height or slightly wider (about 1.1 to 1.25), and the room is about a third of the implied width of the main hall. Make the facade significantly simpler than any residential home or wing."
+      }
+    ],
+    "changes": "保留生成原 PNG。厢房为两开间一门一窗，小屋为单开间木门。两张为独立精灵，添加 Godot 无损纹理导入描述并启用 mipmap。",
+    "verification": "Godot 4.7.2 独立导入后读取 RGBA 纹理，验证透明角落、可见范围和 mipmap。搭配正殿目视检查 54 px 宽厢房和 36 px 宽小屋，源图保留透明留白。素材待接入关卡。"
+  },
+  "map_trial": {
+    "date": "2026-12-04",
+    "tool": "Godot 4.7.2 Compatibility，按现有贴图合成美术试铺",
+    "layout": "data/maps/yongchang_compact_layout.json",
+    "world_bounds_xywh": [
+      -768.0,
+      -640.0,
+      3840.0,
+      2688.0
+    ],
+    "references": [
+      "docs/media/bridge_gate_revision_20261204/yongchang_bridge_gate_detail.png",
+      "docs/media/art_direction_20261203/yongchang_wartime_map_preview.png"
+    ],
+    "underlay_order": [
+      "assets/art/terrain/yongchang_base_landscape_03.png",
+      "docs/media/bridge_gate_revision_20261204/yongchang_surface_overlay_04.png",
+      "docs/media/bridge_gate_revision_20261204/yongchang_fortifications_overlay_03.png"
+    ],
+    "counts": {
+      "houses": 15,
+      "salt_shed": 1,
+      "shrine_buildings": 3,
+      "reused_yard_walls": 5,
+      "reused_flag_platform": 1
+    },
+    "yard_wall_source": "docs/media/building_style_revision_20261204/yongchang_buildings_overlay.png",
+    "detail_source_rect_xywh": [
+      630,
+      500,
+      1360,
+      1560
+    ],
+    "output_rect_note": "placements 的 rect 为 3840×2688 叠层中的可见贴图矩形，顺序为 x、y、宽、高。民居朝向依据临近村路在左斜与右斜之间选择。两间配房分列中轴两侧。",
+    "placements": [
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "NorthHouse01",
+        "rect": [
+          932,
+          74,
+          89,
+          66
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "NorthHouse02",
+        "rect": [
+          1220,
+          69,
+          89,
+          71
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "NorthHouse03",
+        "rect": [
+          868,
+          218,
+          89,
+          66
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "NorthHouse04",
+        "rect": [
+          1284,
+          213,
+          89,
+          71
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "NorthEastHouse02",
+        "rect": [
+          1924,
+          290,
+          73,
+          58
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "NorthEastHouse01",
+        "rect": [
+          1700,
+          294,
+          73,
+          54
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "NorthEastHouse03",
+        "rect": [
+          1684,
+          550,
+          73,
+          54
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_03/salt_work_shed.png",
+        "name": "NorthEastHouse04",
+        "rect": [
+          1861,
+          593,
+          70,
+          43
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/ancestral_hall_front.png",
+        "name": "AncestralHall",
+        "rect": [
+          821,
+          721,
+          118,
+          63
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/ancestral_wing_front.png",
+        "name": "WestShelterWing",
+        "rect": [
+          807,
+          825,
+          40,
+          22
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/ancestral_side_room_front.png",
+        "name": "EastShelterWing",
+        "rect": [
+          916,
+          819,
+          34,
+          28
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/flag_platform.png",
+        "name": "RefugeFlag",
+        "rect": [
+          901,
+          871,
+          23,
+          57
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "SouthEastHouse02",
+        "rect": [
+          2100,
+          1666,
+          73,
+          58
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "SouthEastHouse03",
+        "rect": [
+          2171,
+          1747,
+          51,
+          41
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "SouthEastHouse01",
+        "rect": [
+          1892,
+          1798,
+          73,
+          54
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "SouthEastHouse04",
+        "rect": [
+          1892,
+          1926,
+          73,
+          54
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "SouthHouse02",
+        "rect": [
+          1604,
+          2325,
+          89,
+          71
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "SouthHouse01",
+        "rect": [
+          1284,
+          2330,
+          89,
+          66
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "name": "SouthHouse04",
+        "rect": [
+          1604,
+          2485,
+          89,
+          71
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "name": "SouthHouse03",
+        "rect": [
+          1284,
+          2490,
+          89,
+          66
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "path": "docs/media/building_facing_variants_20261204/yongchang_buildings_overlay.png",
+        "size": [
+          3840,
+          2688
+        ],
+        "transparent": true,
+        "sha256": "830efdf682f133207aac5e2a63d79a46b515db6b96c7a42210fbed6a09fda921"
+      },
+      {
+        "path": "docs/media/building_facing_variants_20261204/yongchang_buildings_preview.png",
+        "size": [
+          1536,
+          1075
+        ],
+        "transparent": false,
+        "sha256": "2f71f6314337d8bb4193b81a5bc87c3c0cf8191921f90e7ede2397403e02b8c1"
+      },
+      {
+        "path": "docs/media/building_facing_variants_20261204/yongchang_buildings_detail.png",
+        "size": [
+          1088,
+          1248
+        ],
+        "transparent": false,
+        "sha256": "5b29618c46e856d2eeeb0f78bd4bbbda890d547e02abb1ad8a7f4865a695dc15"
+      }
+    ],
+    "verification": [
+      "检查 19 栋建筑及接地阴影在道路格、水面格、桥面格和城防像素上的可见重合数，结果均为零。既有旗台台座位于院路边缘，在道路格上的像素单独统计。",
+      "验证南院门 64 像素宽的入口带透明，近景裁切与所附桥梁城防图画幅一致。",
+      "Godot 4.7.2 隔离导入三张输出，核对尺寸及 RGBA 透明层。整图和宗祠近景经目视检查。"
+    ],
+    "status": "美术试铺，待确认关卡接入"
+  }
+}

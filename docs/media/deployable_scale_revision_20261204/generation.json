@@ -1,0 +1,275 @@
+{
+  "date": "2026-12-04",
+  "scope": "按用户反馈增加信号塔的环境细节，放大箭塔和拒马的美术显示，重新试铺东门。",
+  "tool": "OpenAI Codex 内置 ImageGen 与 Godot 4.7.2 Compatibility；生成调用未返回具体模型标识。",
+  "previous_trial": "docs/media/deployable_trial_revision_20261204/generation.json",
+  "map_sources_record": "docs/media/deployable_trial_20261204/placement.json",
+  "asset": {
+    "name": "信号塔细化稿",
+    "path": "assets/art/buildings/yongchang_deployables_01/signal_tower_detailed.png",
+    "original_generated_file": "exec-6efd9d73-2e1d-4a84-8e5f-182348d8fce7.png",
+    "canvas_px": [
+      1086,
+      1448
+    ],
+    "reference_paths": [
+      "codex-clipboard-4921307c-69bc-4b7b-8f65-3ac9f181ef15.png",
+      "assets/art/buildings/yongchang_fortifications_01/fixed_bastion.png",
+      "docs/media/deployable_trial_revision_20261204/yongchang_deployables_east_gate_detail.png"
+    ],
+    "transparent": true,
+    "prompt": "Edit only the signal tower sprite in image 1, the user's own illustrated beacon tower for the Godot map game 烽火相望. This new sprite should be a little richer architecturally, avoiding the look of a flat empty pillar while preserving broad, simple painted color groups. Image 1 defines the frontal orthographic viewpoint, silhouette and position of the small flame. Image 2 is the reference for hand-painted weathered GRAY stone matching the game's fortress, and Image 3 is the east gate game-map context only. Keep nearly straight frontal symmetry, zero yaw, with the shallow oval of the dark fire bowl and the shallow top plane of the coping and front step visible from slightly above. No visible right or left return wall and no steep isometric lines. Repaint its main shaft in muted slightly warm weathered medium gray stone, coherent with the fortress blocks: 3 chunky courses of rectangular stone with only a few fine restrained horizontal joints and two staggered joints, softly mottled broad planes. Include one modest dark inset timber maintenance hatch centered low on the front, with a short heavy lintel and tiny unobtrusive grounding sill. Keep masonry dark enough to fit the wall palettes without losing the fire contrast. Add one restrained metal rim band and 2 small subdued rivet hints on the dark basin, lit from upper left. A small calm amber ochre flame, one simple lighter inner shape. The upper and lower volumes should remain easy to read when this sprite is just 30–34 map pixels wide. Preserve the same dark softened outlines, illustrated gouache variation and limited palette found in the terrain reference. Center exactly ONE complete object on a real transparent RGBA canvas with wide safe margins, no floor, ground, extra environmental shapes, smoke, glow, arbitrary wood platform, quotation, caption, border, symbols, text or realistic engineering details. No new props.",
+    "sha256": "be75eb3c2327d60a772a8152283a2d17f16da1bff53811d550361c957f109247",
+    "source_rect_px": [
+      264,
+      203,
+      554,
+      1026
+    ]
+  },
+  "outputs": [
+    {
+      "path": "docs/media/deployable_scale_revision_20261204/yongchang_deployables_overlay.png",
+      "size": [
+        3840,
+        2688
+      ],
+      "transparent": true,
+      "sha256": "92b663d49f33f4196ef487600fb825f413740d43a658e9d5f455881a18cf22ff"
+    },
+    {
+      "path": "docs/media/deployable_scale_revision_20261204/yongchang_deployables_map_preview.png",
+      "size": [
+        1536,
+        1075
+      ],
+      "transparent": false,
+      "sha256": "c568c5a79d74e74bcbdb5a9c8d9a13c0ec82a6d61d27f2603949856561c7b263"
+    },
+    {
+      "path": "docs/media/deployable_scale_revision_20261204/yongchang_deployables_east_gate_detail.png",
+      "size": [
+        1106,
+        770
+      ],
+      "transparent": false,
+      "sha256": "f8392e8d199f8c0dbf1e804635e11249fc89382364ab72e9a679f20007dc674b"
+    }
+  ],
+  "notes": [
+    "信号塔保留正向俯视与火盆，补较大灰石砌块、低木门和金属盆沿，石材色调参考固定敌台。",
+    "箭塔复用原手绘贴图，显示范围从 32×54 放大为 64×108 像素，维持脚底点。64 像素宽约为两个地图格。",
+    "拒马复用原手绘贴图，显示为 68×25 像素，横跨道路中心。东门近景沿用原裁区。",
+    "显示体量按美术试铺评估，逻辑占地信息沿用来源记录。"
+  ],
+  "verification": [
+    "东侧道路第 1517 像素行的 64 个可见铺面像素都被拒马横梁覆盖，隔离导入后重复检查。",
+    "三项修改避免城防、旧建筑、水面、桥面及相邻设施的有效像素。练兵场和前沿哨站附近像素与前版一致。",
+    "Godot 4.7.2 隔离导入新版 RGBA 信号塔及三张输出，检查尺寸、透明度与纹理 mipmap。"
+  ],
+  "status": "美术试铺，待接入建造流程。",
+  "trial": {
+    "arrow_visual_cells_approx": [
+      2,
+      2
+    ],
+    "barricade_road_row_check": {
+      "covered": 64,
+      "left_x": 1984,
+      "right_x": 2047,
+      "road": 64,
+      "y": 1517
+    },
+    "detail_source_rect": [
+      1456,
+      1064,
+      790,
+      550
+    ],
+    "map_bounds_xywh": [
+      -768.0,
+      -640.0,
+      3840.0,
+      2688.0
+    ],
+    "placements": [
+      {
+        "asset": "assets/art/buildings/yongchang_deployables_01/barracks_training_ground.png",
+        "footprint_cells": [
+          3.0,
+          3.0
+        ],
+        "ground_rect_px": [
+          1568.0,
+          1152.0,
+          96.0,
+          96.0
+        ],
+        "kind": "barracks",
+        "name": "兵营",
+        "northwest_cell": [
+          25.0,
+          16.0
+        ],
+        "source_rect_px": [
+          351.0,
+          253.0,
+          780.0,
+          506.0
+        ],
+        "source_size_px": [
+          1484.0,
+          1060.0
+        ],
+        "sprite_rect_px": [
+          1575.0,
+          1174.0,
+          82.0,
+          53.0
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_deployables_01/signal_tower_detailed.png",
+        "footprint_cells": [
+          1.0,
+          1.0
+        ],
+        "ground_rect_px": [
+          1696.0,
+          1344.0,
+          32.0,
+          32.0
+        ],
+        "kind": "signal",
+        "name": "信号塔",
+        "northwest_cell": [
+          29.0,
+          22.0
+        ],
+        "source_rect_px": [
+          264,
+          203,
+          554,
+          1026
+        ],
+        "source_size_px": [
+          1086,
+          1448
+        ],
+        "sprite_rect_px": [
+          1697,
+          1320,
+          31,
+          53
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_deployables_01/barricade.png",
+        "footprint_cells": [
+          1.0,
+          1.0
+        ],
+        "ground_rect_px": [
+          1984.0,
+          1504.0,
+          32.0,
+          32.0
+        ],
+        "kind": "barricade",
+        "name": "拒马",
+        "northwest_cell": [
+          38.0,
+          27.0
+        ],
+        "source_rect_px": [
+          266.0,
+          274.0,
+          1164.0,
+          425.0
+        ],
+        "source_size_px": [
+          1695.0,
+          928.0
+        ],
+        "sprite_rect_px": [
+          1982,
+          1508,
+          68,
+          25
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_deployables_01/frontier_outpost.png",
+        "footprint_cells": [
+          1.0,
+          1.0
+        ],
+        "ground_rect_px": [
+          2080.0,
+          1504.0,
+          32.0,
+          32.0
+        ],
+        "kind": "outpost",
+        "name": "前沿哨站",
+        "northwest_cell": [
+          41.0,
+          27.0
+        ],
+        "source_rect_px": [
+          433.0,
+          309.0,
+          666.0,
+          525.0
+        ],
+        "source_size_px": [
+          1536.0,
+          1024.0
+        ],
+        "sprite_rect_px": [
+          2079.0,
+          1505.0,
+          35.0,
+          28.0
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_deployables_01/arrow_tower.png",
+        "footprint_cells": [
+          1.0,
+          1.0
+        ],
+        "ground_rect_px": [
+          1920.0,
+          1536.0,
+          32.0,
+          32.0
+        ],
+        "kind": "arrow",
+        "name": "箭塔",
+        "northwest_cell": [
+          36.0,
+          28.0
+        ],
+        "source_rect_px": [
+          191.0,
+          221.0,
+          637.0,
+          1074.0
+        ],
+        "source_size_px": [
+          1024.0,
+          1536.0
+        ],
+        "sprite_rect_px": [
+          1904,
+          1457,
+          64,
+          108
+        ]
+      }
+    ],
+    "protected_pixel_overlaps": 0,
+    "unchanged_prop_neighborhoods": 2
+  }
+}

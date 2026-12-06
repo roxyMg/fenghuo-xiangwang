@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/terrain/terrain_starter_01/base_landscape.png" id="1_ev08i"]
+[ext_resource type="Texture2D" path="res://assets/art/terrain/terrain_starter_01/road_horizontal.png" id="2_fyfqs"]
+[ext_resource type="Texture2D" path="res://assets/art/terrain/terrain_starter_01/rice_field.png" id="3_btxor"]
+[ext_resource type="Texture2D" path="res://assets/art/terrain/terrain_starter_01/salt_pan.png" id="4_hv6yj"]
+[ext_resource type="Texture2D" path="res://assets/art/terrain/terrain_starter_01/stone_bridge_horizontal.png" id="5_02ojf"]
+
+[node name="TerrainStarterSample" type="Node2D" unique_id=130460003]
+metadata/purpose = "Hand-painted base with four independent transparent asset types."
+metadata/assembly_mode = "layered_base_with_independent_sprites"
+metadata/sample_bounds = Rect2(0, 0, 768, 512)
+metadata/base_pixels_per_world_unit = 2
+
+[node name="BaseLayer" type="Node2D" parent="." unique_id=1419372461]
+metadata/purpose = "Approved grass, river water and riverbanks base image."
+
+[node name="Landscape" type="Sprite2D" parent="BaseLayer" unique_id=1894997638]
+texture_filter = 4
+texture_repeat = 1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_ev08i")
+centered = false
+
+[node name="SurfaceLayer" type="Node2D" parent="." unique_id=483488499]
+z_index = 10
+metadata/purpose = "Two independent roads, one rice field and four salt pans."
+
+[node name="WestRoad" type="Sprite2D" parent="SurfaceLayer" unique_id=1524203189]
+texture_filter = 4
+texture_repeat = 1
+position = Vector2(0, 256)
+scale = Vector2(0.26229507, 0.26229507)
+texture = ExtResource("2_fyfqs")
+centered = false
+offset = Vector2(0, -359)
+region_enabled = true
+region_rect = Rect2(507, 0, 1159, 724)
+region_filter_clip_enabled = true
+metadata/source_content_rect = Rect2i(51, 237, 2071, 244)
+metadata/content_alpha_threshold = 128
+metadata/uniform_scale = 0.26229508196721313
+metadata/visible_road_height = 64.0
+metadata/world_span = Vector2(0, 304)
+
+[node name="EastRoad" type="Sprite2D" parent="SurfaceLayer" unique_id=236346263]
+texture_filter = 4
+texture_repeat = 1
+position = Vector2(464, 256)
+scale = Vector2(0.26229507, 0.26229507)
+texture = ExtResource("2_fyfqs")
+centered = false
+offset = Vector2(0, -359)
+region_enabled = true
+region_rect = Rect2(507, 0, 1159, 724)
+region_filter_clip_enabled = true
+metadata/source_content_rect = Rect2i(51, 237, 2071, 244)
+metadata/content_alpha_threshold = 128
+metadata/uniform_scale = 0.26229508196721313
+metadata/visible_road_height = 64.0
+metadata/world_span = Vector2(464, 768)
+
+[node name="RiceField" type="Sprite2D" parent="SurfaceLayer" unique_id=375450387]
+texture_filter = 4
+texture_repeat = 1
+position = Vector2(160, 112)
+scale = Vector2(0.18219462, 0.18219462)
+texture = ExtResource("3_btxor")
+centered = false
+offset = Vector2(-758, -509.5)
+metadata/source_content_rect = Rect2i(275, 165, 966, 689)
+metadata/content_alpha_threshold = 128
+metadata/source_anchor = Vector2(758, 509.5)
+metadata/uniform_scale = 0.18219461697722567
+metadata/visible_content_width = 176.0
+
+[node name="SaltPan1" type="Sprite2D" parent="SurfaceLayer" unique_id=1635242426]
+texture_filter = 4
+texture_repeat = 1
+position = Vector2(556, 374)
+scale = Vector2(0.07296849, 0.07296849)
+texture = ExtResource("4_hv6yj")
+centered = false
+offset = Vector2(-810, -481)
+metadata/source_content_rect = Rect2i(207, 187, 1206, 588)
+metadata/content_alpha_threshold = 128
+metadata/source_anchor = Vector2(810, 481)
+metadata/uniform_scale = 0.07296849087893864
+metadata/visible_content_width = 88.0
+
+[node name="SaltPan2" type="Sprite2D" parent="SurfaceLayer" unique_id=918561056]
+texture_filter = 4
+texture_repeat = 1
+position = Vector2(660, 374)
+scale = Vector2(0.07296849, 0.07296849)
+texture = ExtResource("4_hv6yj")
+centered = false
+offset = Vector2(-810, -481)
+metadata/source_content_rect = Rect2i(207, 187, 1206, 588)
+metadata/content_alpha_threshold = 128
+metadata/source_anchor = Vector2(810, 481)
+metadata/uniform_scale = 0.07296849087893864
+metadata/visible_content_width = 88.0
+
+[node name="SaltPan3" type="Sprite2D" parent="SurfaceLayer" unique_id=1544845944]
+texture_filter = 4
+texture_repeat = 1
+position = Vector2(556, 436)
+scale = Vector2(0.07296849, 0.07296849)
+texture = ExtResource("4_hv6yj")
+centered = false
+offset = Vector2(-810, -481)
+metadata/source_content_rect = Rect2i(207, 187, 1206, 588)
+metadata/content_alpha_threshold = 128
+metadata/source_anchor = Vector2(810, 481)
+metadata/uniform_scale = 0.07296849087893864
+metadata/visible_content_width = 88.0
+
+[node name="SaltPan4" type="Sprite2D" parent="SurfaceLayer" unique_id=330145151]
+texture_filter = 4
+texture_repeat = 1
+position = Vector2(660, 436)
+scale = Vector2(0.07296849, 0.07296849)
+texture = ExtResource("4_hv6yj")
+centered = false
+offset = Vector2(-810, -481)
+metadata/source_content_rect = Rect2i(207, 187, 1206, 588)
+metadata/content_alpha_threshold = 128
+metadata/source_anchor = Vector2(810, 481)
+metadata/uniform_scale = 0.07296849087893864
+metadata/visible_content_width = 88.0
+
+[node name="BuildingLayer" type="Node2D" parent="." unique_id=781284398]
+z_index = 20
+metadata/purpose = "Independently placed bridge and future buildings."
+
+[node name="StoneBridge" type="Sprite2D" parent="BuildingLayer" unique_id=796238618]
+texture_filter = 4
+texture_repeat = 1
+position = Vector2(384, 256)
+scale = Vector2(0.215311, 0.215311)
+texture = ExtResource("5_02ojf")
+centered = false
+offset = Vector2(-700, -490.2)
+metadata/source_content_rect = Rect2i(282, 239, 836, 628)
+metadata/content_alpha_threshold = 128
+metadata/source_anchor = Vector2(700, 490.2)
+metadata/uniform_scale = 0.215311004784689
+metadata/visible_content_width = 180.0
+
+[node name="DecorationLayer" type="Node2D" parent="." unique_id=79704092]
+z_index = 30
+metadata/purpose = "Optional independent trees, rocks and boats."
+
+[node name="SampleCamera" type="Camera2D" parent="." unique_id=323904054]
+position = Vector2(384, 256)
+zoom = Vector2(1.25, 1.25)
+metadata/purpose = "F6 preview camera; disable when reusing in a game scene."

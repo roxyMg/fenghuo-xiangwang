@@ -1,0 +1,196 @@
+{
+  "date": "2026-12-04",
+  "scope": "永昌堡固定建筑首批美术。用写实参考定形制，以既有地图的手绘笔触与配色重画。",
+  "references": {
+    "architecture": {
+      "path": "docs/media/art_direction_20261129/yongchang_east_2d.png",
+      "sha256": "8d84fe63b9ed8e0babb849e8ed70ec9dc19e0dd3975521dffe227ab90dcd08a8",
+      "use": "参考灰瓦坡屋顶、深檐、开间、内凹木门、高小窗和低石基。"
+    },
+    "treatment": {
+      "path": "docs/media/art_direction_20261203/yongchang_wartime_map_preview.png",
+      "sha256": "cbca153c46b3936c6c7bad938af0c6565d967aafa1d8cde7ce87c2dab1f5b93c",
+      "use": "参考低饱和暖墙和灰瓦色、手绘线条与归并后的材质笔触。"
+    },
+    "note": "两张附件与项目内对应图像逐字节一致。建筑试铺位置只取项目布局数据。"
+  },
+  "generation": {
+    "provider": "OpenAI 内置 ImageGen，具体模型未返回",
+    "alpha": true,
+    "common_prompt": "Make ONE independent hand-painted building sprite for the user's own 2D Chinese fortress game 烽火相望. Image 1, the more realistic Yongchang east view, is the authority for architectural forms and believable construction: simple Jiangnan and Zhejiang gray clay-tile pitched roof, modest end ridges, correctly scaled aged lime-plaster and tan earth wall with timber lintels/posts and believable stone plinth. Image 2, the simplified whole map, is the authority for graphic treatment: muted colors and diffuse lighting, slightly irregular but disciplined ink edges, matte opaque gouache washes, restrained detail, clear silhouette, legible when small. Retain real architectural proportions and characteristic structure of Image 1, and simplify the stone and tile strokes into the hand-painted finish of Image 2. No chibi squat exaggeration, wavy toy eaves, generic fantasy pavilion, photoreal micro-detail or CGI. Orthographic high near-top-down game-map camera looking from south toward north; front edge at bottom of screen, roof visible prominently and walls only a short visible base, no lens perspective or isometric skew/diagonal grid. Upper-left diffuse light. Use a quiet palette of soft charcoal slate blue, dusty gray tile, aged warm off-white plaster, dark tea-brown timber and subtle gray foundation. Modest slight roof overhang. Make the whole asset centered and fully enclosed by genuine transparent RGBA background including all corners. Clear antialiased contour only, no ground or projected shadow outside, no haze, no opaque or checkerboard backdrop, no attached road, courtyard, fence, trees, loose barrels, people, flags, lettering, signs or borders.",
+    "assets": {
+      "village_house_wide_front": {
+        "path": "assets/art/buildings/yongchang_buildings_01/village_house_wide_front.png",
+        "pixels": [
+          1536,
+          1024
+        ],
+        "sha256": "bbf273fd29656e74d3d32cd3b2255d2f757ee30b6d43ccf5ec94ded7a82e6b7c",
+        "footprints": [
+          [
+            96,
+            64
+          ]
+        ],
+        "prompt_suffix": "One broad single-storey three-bay village house with the south/front facade on the bottom edge. Realistic low wide gray-tile roof with east–west ridge, a sparse mix of muted cool charcoal tiles and a grounded slight rise at the end ridges, not dramatic curls. Bottom has two light old plaster bay walls, visible dark wood lintels and posts, single centered weathered double timber door and small rectangular shutter or grille on either side, over a very short thin stone foot. The roofing dominates the sprite height. Preserve the practical proportions of the house at the upper left or center left in Image 1, with broad wall bays and very small windows. A broad horizontal screen footprint, about 1.5 to 1.65 times as wide as tall. Architectural details readable after scaling to a 96×64 world-unit footprint."
+      },
+      "village_house_compact_front": {
+        "path": "assets/art/buildings/yongchang_buildings_01/village_house_compact_front.png",
+        "pixels": [
+          1345,
+          1169
+        ],
+        "sha256": "f532867e5afc498026210a0a7c44fd5047660431fb13a25aeba0a522500af268",
+        "footprints": [
+          [
+            80,
+            64
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "prompt_suffix": "One compact simple two-bay farm or fishing house, south-facing facade visible at the bottom. Square-looking but a little wider than deep, about 1.15–1.28:1, suitable for an 80×64 or 64×64 unit lot. Single main low charcoal gray pan-tile gabled roof, east–west ridge, quieter slender eaves and end caps, visibly shorter than its three-bay neighbors. Under the eave, a dark timber door very slightly toward left, one recessed small shutter toward right, and aged pale umber plaster with exposed understated timber above a slim gray base. Closed simple home, no detached annex, no decorative awning or scenery. Use believable scale and geometry from the first reference's smaller houses."
+      },
+      "village_house_rear": {
+        "path": "assets/art/buildings/yongchang_buildings_01/village_house_rear.png",
+        "pixels": [
+          1511,
+          1041
+        ],
+        "sha256": "16b5f8d679b79d741a867f41306aec86bd953164489f2c6e56a5e8f01154dfcf",
+        "footprints": [
+          [
+            96,
+            64
+          ],
+          [
+            80,
+            64
+          ]
+        ],
+        "prompt_suffix": "One wide grey-tiled southern Chinese village house seen from the back because its front door faces north, AWAY from the same fixed camera. Show a broad east–west ridge and expansive gray slate-tile roof from above, subtly distinct rows and a very short continuous muted ivory plaster rear wall at the bottom, one small dark wooden vent or high shutter in the rear wall. No large visible door on the bottom side, no porch or symmetrical ornate front fascia; sober and plausibly utilitarian rear elevation. Thin grey stone base and low believable single-story form. About 1.45 times wider than tall. This is the north-facing matching variant of the same village building series, not an upside-down front sprite."
+      },
+      "salt_work_shed": {
+        "path": "assets/art/buildings/yongchang_buildings_01/salt_work_shed.png",
+        "pixels": [
+          1402,
+          1122
+        ],
+        "sha256": "067fda7cb57a03a359528f7c8c8f4f732d850aa7902c3f7485705d65b799e421",
+        "footprints": [
+          [
+            80,
+            64
+          ]
+        ],
+        "prompt_suffix": "One modest rustic tile-roofed salt worker's production shed /煎盐棚, low single-storey building with a shallow east–west tile ridge and worn wood construction. A recognizable partly open recessed side work bay visible on the visible bottom-right portion under the broad dark-gray roof; slender timber posts with small stone footings, a closed weathered timber or dim aged ochre plaster rear wall across the rest. Under the eaves, indicate the fixed work hearth only as a very small stone or muted fired-clay masonry interior mass, no loose equipment, barrels, smoke or flame. Short practical roof, little end flare, same muted Chinese water-town masonry as nearby houses. A compact rectangle about 1.25 times wider than tall. Keep overall floor height and tile scale like the compact house."
+      },
+      "ancestral_hall": {
+        "path": "assets/art/buildings/yongchang_buildings_01/ancestral_hall.png",
+        "pixels": [
+          1774,
+          887
+        ],
+        "sha256": "f53247c649fd80e138880377af8754acc58973b07dfaba2cbaa8570b9ebb73ef",
+        "footprints": [
+          [
+            128,
+            64
+          ]
+        ],
+        "prompt_suffix": "One modest landmark ancestral hall in the same timber-and-masonry village building series, principal building only. South-facing axis; wide single-storey three-bay elegant eastern Zhejiang ancestral hall with a broad dark gray single tiled roof whose east–west ridge has two restrained raised end caps, a single eave and a shallow shaded timber portico. Plausible front visible at bottom, finely painted dark warm brown timber columns, pale aged white plaster flanking panels and central recessed double entrance, anchored by a low bright gray stone sill. Visually distinct from houses via symmetric bays and restrained higher ridge, not a lavish pagoda, double-eave ceremonial gate or palace. No gold or banners. Broad rectangular silhouette about 1.9–2.05 times wider than tall, for 128×64 world units. Keep tiled top prominently visible in the consistent orthographic camera."
+      },
+      "ancestral_wing_side": {
+        "path": "assets/art/buildings/yongchang_buildings_01/ancestral_wing_side.png",
+        "pixels": [
+          1055,
+          1491
+        ],
+        "sha256": "7bcb99a5aea3c5752bad5b69816935ab1ede197643e441a836aa4d86f09cc158",
+        "footprints": [
+          [
+            24,
+            64
+          ]
+        ],
+        "prompt_suffix": "One very narrow vertically aligned side shelter wing of a rural ancestral compound. The building is long from north to south on the SCREEN, with a straight vertical charcoal gray clay tile ridge, minimally splayed end ridge. A short visible pale plaster and dark timber side fascia faces RIGHT/east toward the compound. One subtle open recessed dark timber doorway along that right side toward its middle, thin stone plinth built into the structure, and a slightly warmer supporting wall. The upper roof remains the dominant surface, occupying most of the slim silhouette. No sideways rotated front elevation, no vertically tall dramatic building. Aim at a silhouette about 0.45 times as wide as tall, for a 24×64 footprint with discreet eaves. Palette and fine brushwork match the same ancestral hall and households."
+      }
+    },
+    "export": "六张独立采用稿保留生成原像素。试铺按有效轮廓取样、等比缩放并按朝向使用背面或镜像。"
+  },
+  "placement": {
+    "layout": "data/maps/yongchang_compact_layout.json",
+    "origin": [
+      -768,
+      -640
+    ],
+    "bounds": [
+      3840,
+      2688
+    ],
+    "grid": [
+      120,
+      84
+    ],
+    "prior_layers": [
+      {
+        "path": "assets/art/terrain/yongchang_base_landscape_03.png",
+        "sha256": "26e670c08bb9dcaf440d8930b5bca3b564431369f12bb65a03acc254e42bab6f"
+      },
+      {
+        "path": "docs/media/bridge_gate_revision_20261204/yongchang_surface_overlay_04.png",
+        "sha256": "2ee705ccefe4480f32bc82085c8c41b0b1b16295c7196e98b0054f9dce40023e"
+      },
+      {
+        "path": "docs/media/bridge_gate_revision_20261204/yongchang_fortifications_overlay_03.png",
+        "sha256": "e1bdff600bd3f30f9a0c7457cb7f1f5c8e73e375c379515b5f35cf0a54eb19c2"
+      }
+    ],
+    "village_houses": 15,
+    "production_sheds": 1,
+    "refuge_buildings": 3,
+    "refuge_wall_segments": 5,
+    "courtyard_note": "宗祠正殿与两翼厢房试铺按外墙位置及院门开口摆放。厢房门朝向院内，五段院墙使用已登记石墙纹理裁取的低墙。",
+    "sprite_anchor": "根据 alpha≥128 的主体范围并留细微抗锯齿余量，按原占地南侧落脚线锚定。少量屋檐属于可见超出。",
+    "inset": {
+      "name": "SouthEastHouse03",
+      "world_footprint": [
+        1408,
+        1088,
+        64,
+        64
+      ],
+      "reason": "东排水渠手绘岸边先于形式占地右边界，试铺将屋顶视觉右沿收至全图 x2233 以内，基底仍在原占地。"
+    },
+    "check": "核对 19 栋建筑的坐标、朝向和有效像素与水面、道路及城防的重叠，均通过。宗祠入口检测行 (x848–911,y957) 保持可见通道。"
+  },
+  "artifacts": [
+    {
+      "path": "docs/media/building_art_20261204/yongchang_buildings_overlay.png",
+      "pixels": [
+        3840,
+        2688
+      ],
+      "sha256": "4888fa8cabb71515e78dd690b55864632359b3b806449a2b54c33f58ae03442a"
+    },
+    {
+      "path": "docs/media/building_art_20261204/yongchang_buildings_preview.png",
+      "pixels": [
+        1536,
+        1075
+      ],
+      "sha256": "1869786ee4e012a167507df0dae549794a307a48dffb7c24f9629d24c0d84c4e"
+    },
+    {
+      "path": "docs/media/building_art_20261204/yongchang_buildings_detail.png",
+      "pixels": [
+        1180,
+        872
+      ],
+      "sha256": "08be26d2fcfd4b0220bc4e8c034b30d711e5cd685760321b48e7592e7f8df394"
+    }
+  ],
+  "validation": "Godot 4.7.2 Compatibility 中独立导入加载六张有真实透明度和 mipmap 的建筑图、透明建筑层和两张预览。未修改场景、地图或运行数据，建筑层为试铺。"
+}

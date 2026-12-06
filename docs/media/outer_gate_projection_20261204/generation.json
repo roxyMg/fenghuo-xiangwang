@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-04",
+  "tools": [
+    "OpenAI Codex",
+    "OpenAI 内置 ImageGen（具体模型未返回）",
+    "Godot 4.7.2"
+  ],
+  "scope": "按用户实机标注修正瓮城外门与城墙的俯视关系，并加入自然堆积的岸泥。",
+  "bounds": [
+    -768,
+    -640,
+    3840,
+    2688
+  ],
+  "outer_gate": {
+    "id": "GateEastOuter",
+    "world_anchor": [
+      896,
+      800
+    ],
+    "reference": "assets/art/buildings/yongchang_fortifications_01/fortifications_overlay.png",
+    "crop": [
+      1552,
+      1379,
+      224,
+      128
+    ],
+    "prompt": "以项目原门图裁片为编辑目标，参考旧版东门实机的画风。墙顶和两道压顶连续，与左右墙段同宽同高。只在朝桥的短立面露出扁拱，维持桥轴和门洞，去掉突出门柱，保存真实透明。",
+    "generated": {
+      "file": "exec-d324b641-8ad1-423a-bd18-51919401288a.png",
+      "sha256": "0ed38b579dd7c332beca48f2ac0a535a3069f305553512c6d49d30ed8746ad60"
+    },
+    "composition": "用相邻墙段的两道压顶、顶面石缝和立面高度对准生成稿。入口处增加轻微半透明阴影。",
+    "output": {
+      "path": "assets/art/buildings/yongchang_fortifications_01/fortifications_wall_deck.png",
+      "sha256": "abc260b5fab4eab1e4072da6b40664a8caff7a8f3189a7d2e30521418e1ec6d2"
+    },
+    "display": "墙顶中央以前景方式遮挡过门单位。木门扇绘制在朝桥的拱口，沿用原门的碰撞、耐久和关闭时机。"
+  },
+  "bank": {
+    "base": "assets/art/terrain/yongchang_surface_01/ground_painted.png",
+    "water_reference": "assets/art/terrain/yongchang_base_landscape_03.png",
+    "prompt": "以东门实机和民居贴图作颜色、视角与手绘风格参考。生成六组分开的透明湿泥团，使用低饱和土褐色，表现低矮主团、破碎小团和松散土屑。",
+    "generated": {
+      "file": "exec-4ca3463b-54c3-4eb2-b667-18fa81759410.png",
+      "sha256": "184dab1eebf61fb9f1b7fcc0a5bb7225cfa4f0be5ef6caafce6ea034662aca67"
+    },
+    "composition": "沿原水线在陆侧不等宽补湿泥斑。去除贴图彩色毛边，按岸线调整六组泥团的尺寸、方向和暖棕色，共放置 183 组。东门重点南岸与相邻东岸手工落位 8 组，逐像素核对 1786971 个原有水面像素、旧道路和城墙覆盖范围以及透明通道。",
+    "output": {
+      "path": "assets/art/terrain/yongchang_surface_01/ground_mud_banks.png",
+      "sha256": "91033ac965d4420890f5418dea5f55c841e92c371ecf36d27c92015c591088e3"
+    }
+  },
+  "verification": {
+    "completed": "2026-12-05",
+    "project_check": "42 组共 2105 项，0 失败",
+    "runtime": "从主菜单进入紧凑战局，截取开门、关门与毁门三态。通过实际移动输入验证关闭时阻挡角色，打开后角色可从桥上走入瓮城。"
+  }
+}

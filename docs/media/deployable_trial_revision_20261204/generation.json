@@ -1,0 +1,313 @@
+{
+  "date": "2026-12-04",
+  "scope": "根据东门试铺反馈，收缩兵营可见体量至露天练兵场，重绘信号塔角度与色块。",
+  "tool": "OpenAI Codex 内置 ImageGen 与 Godot 4.7.2 Compatibility；图像生成调用未返回具体模型标识。",
+  "earlier_trial": "docs/media/deployable_trial_20261204/placement.json",
+  "other_asset_sources": "docs/media/deployable_buildings_20261204/generation.json",
+  "assets": [
+    {
+      "name": "兵营（练兵场造型）",
+      "kind": "barracks",
+      "path": "assets/art/buildings/yongchang_deployables_01/barracks_training_ground.png",
+      "original_imagegen_output": "exec-f509b8cc-623a-4ca9-8c66-36c239ef3400.png",
+      "size": [
+        1484,
+        1060
+      ],
+      "footprint_cells": [
+        3,
+        3
+      ],
+      "reference_paths": [
+        "assets/art/buildings/yongchang_deployables_01/barracks.png",
+        "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "docs/media/deployable_trial_20261204/yongchang_deployables_east_gate_detail.png"
+      ],
+      "prompt": "Redesign the first attached sprite as a single low open practice yard (练兵场 visual for the existing 兵营) for the Chinese coastal village Godot game 烽火相望. The first attachment is the existing barracks asset to revise; it is visually too much building. Reference 2 is the approved hand-painted art style. Reference 3 is the existing East Gate map context and camera. Replace the entire roofed compound with a compact, simple, OPEN-AIR rectangular plot of packed warm beige earth, seen from elevated orthographic overhead with horizontal east-west edges, vertical north-south edges and very short frontage, aligned to the direction of the roads and map tiles. No permanent roof or roofed hall whatsoever. Keep a low irregular gray stone edging or low wooden rail across the back and part of the left edge ONLY, two small stylized weathered practice posts toward the rear edge as simple environmental props (no human likeness, blades, targets with marks or actionable detail), and one short blue cloth tab at the back-left for recognition. Most of the sprite is broad quiet muted compact soil with subtle worn patches; a couple of stone slabs at the entrance itself. The RIGHT/east side is visibly wide open across most of its length, with a short distinct small pale entrance at the middle of that edge. Keep the bottom mostly open or a simple stone sill so the yard reads human-scale. Frothy outline and hand painted matte soft gouache reduced to a few large gray-brown / warm buff shapes; subtle dark warm-gray contour, no harsh black strokes, color palette same subdued map colors. The actual painted ratio about 1.3–1.5 width to height. It will be placed at approximately 80 visible world pixels wide, so favor broad shapes and airy negative space. No separate scenery, figures, weapons, roof, thresholds beyond plot, banners taller than low rear posts, arch, text, repetitive lines, 3D rendering, photorealism or exterior shadow. Return one complete sprite centered with ample margins, actual RGBA transparent exterior beyond the yard silhouette.",
+      "source_rect_px": [
+        351,
+        253,
+        780,
+        506
+      ],
+      "trial_sprite_rect_px": [
+        1575,
+        1174,
+        82,
+        53
+      ],
+      "sha256": "4c3b9b960db7f2f3f9ed4d07c7f84bb701b2d0159d5b1ebdb4e74261da0873c1"
+    },
+    {
+      "name": "信号塔（正向大色块版）",
+      "kind": "signal",
+      "path": "assets/art/buildings/yongchang_deployables_01/signal_tower_simplified.png",
+      "original_imagegen_output": "exec-06f1adc6-5039-472e-9fa8-d173dff66793.png",
+      "size": [
+        1086,
+        1448
+      ],
+      "footprint_cells": [
+        1,
+        1
+      ],
+      "reference_paths": [
+        "assets/art/buildings/yongchang_deployables_01/signal_tower.png",
+        "assets/art/buildings/yongchang_deployables_01/arrow_tower.png",
+        "docs/media/deployable_trial_20261204/yongchang_deployables_east_gate_detail.png"
+      ],
+      "prompt": "Redraw the first attached small beacon signal tower game sprite for 烽火相望. This is a focused correction to its viewpoint and chunky painterly readability, so retain a single compact stone beacon with a small flame at the top. Image 2 is the approved art line weight and simple broad shading; image 3 is the actual map view for axis alignment. Exact straight-on elevated ORTHOGRAPHIC game viewpoint (zero horizontal yaw): the broad front face looks straight at the viewer, the pedestal edges are vertical and parallel, the sill and upper platform front edges are level and parallel with the map's horizontal roads. No visible left or right return wall. The dark fire bowl shows just enough of its shallow elliptical top opening from being above the object. No steep isometric diagonal or angular foreshortening. Make it slightly squat, inspired by a simple single square pale warm-gray masonry plinth with one tall clean main plane and one dark shadow tone below the cap. Use only one understated horizontal cap and one low base course with no individual masonry-block seams, no textured wall patches, wood rails or small components. One gray or muted charcoal fire basin with a broad clear silhouette and a short small muted amber flame above the center readable at 33 pixels wide, with no plume or glow. Match the reference's dark warm soft brush outline and hand-painted restrained flat gouache color masses, but no complex seams or noise. Width roughly 0.69–0.75 of height. In front, silhouette reads as stacked broad pale pedestal, dark basin, small amber flame. Return only the isolated full sprite on a real transparent RGBA canvas, neutral lighting, good margins. No scenery, labels, unrelated wooden deck or scaffolding, secondary props, shadows beyond the silhouette, text, gradients, bloom, 3D effects or borders.",
+      "source_rect_px": [
+        262,
+        204,
+        554,
+        1028
+      ],
+      "trial_sprite_rect_px": [
+        1698,
+        1324,
+        29,
+        49
+      ],
+      "sha256": "7c35b0090d90c1bd0a432faa623e6878f34f1ee8bc86172d619b816e3373dec2"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "docs/media/deployable_trial_revision_20261204/yongchang_deployables_overlay.png",
+      "size": [
+        3840,
+        2688
+      ],
+      "transparent": true,
+      "sha256": "7bce8ef8f9ff7ce6cfb4a682f44a5467bda93a4f934bb884b62cf67ee7fc6cf4"
+    },
+    {
+      "path": "docs/media/deployable_trial_revision_20261204/yongchang_deployables_map_preview.png",
+      "size": [
+        1536,
+        1075
+      ],
+      "transparent": false,
+      "sha256": "a84cc3637313bbf974c212e43bf95a20b2ca1e986798d5ebb3fdda4b12dce34e"
+    },
+    {
+      "path": "docs/media/deployable_trial_revision_20261204/yongchang_deployables_east_gate_detail.png",
+      "size": [
+        1106,
+        770
+      ],
+      "transparent": false,
+      "sha256": "f5f110ce174397410f1b332cc4d12326aca5db67906604a706bd83879e9d897e"
+    }
+  ],
+  "placement_notes": [
+    "兵营采用夯土地面、低围边、木桩与短旗，露天场地降低画面高度，东侧留有出口。",
+    "信号塔采用正向正交俯视，灰石塔座、深色火盆和暖色火焰使用大面积连续色块，减少木栏、石缝等小细节。",
+    "试铺沿用原五处建造格与东门近景裁区。全部像素矩形以 3840×2688 原幅左上为原点，按 x、y、宽、高记录。"
+  ],
+  "status": "修订美术试铺，待接入建造流程。",
+  "trial": {
+    "canvas_px": [
+      3840,
+      2688
+    ],
+    "detail_source_rect": [
+      1456,
+      1064,
+      790,
+      550
+    ],
+    "map_bounds_xywh": [
+      -768,
+      -640,
+      3840,
+      2688
+    ],
+    "new_sprites_overlap_existing_art_pixels": 0,
+    "occupied_ground_cells": 13,
+    "placements": [
+      {
+        "asset": "assets/art/buildings/yongchang_deployables_01/barracks_training_ground.png",
+        "footprint_cells": [
+          3.0,
+          3.0
+        ],
+        "ground_rect_px": [
+          1568,
+          1152,
+          96,
+          96
+        ],
+        "kind": "barracks",
+        "name": "兵营",
+        "northwest_cell": [
+          25.0,
+          16.0
+        ],
+        "source_rect_px": [
+          351,
+          253,
+          780,
+          506
+        ],
+        "source_size_px": [
+          1484,
+          1060
+        ],
+        "sprite_rect_px": [
+          1575,
+          1174,
+          82,
+          53
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_deployables_01/signal_tower_simplified.png",
+        "footprint_cells": [
+          1.0,
+          1.0
+        ],
+        "ground_rect_px": [
+          1696,
+          1344,
+          32,
+          32
+        ],
+        "kind": "signal",
+        "name": "信号塔",
+        "northwest_cell": [
+          29.0,
+          22.0
+        ],
+        "source_rect_px": [
+          262,
+          204,
+          554,
+          1028
+        ],
+        "source_size_px": [
+          1086,
+          1448
+        ],
+        "sprite_rect_px": [
+          1698,
+          1324,
+          29,
+          49
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_deployables_01/barricade.png",
+        "footprint_cells": [
+          1.0,
+          1.0
+        ],
+        "ground_rect_px": [
+          1984,
+          1504,
+          32,
+          32
+        ],
+        "kind": "barricade",
+        "name": "拒马",
+        "northwest_cell": [
+          38.0,
+          27.0
+        ],
+        "source_rect_px": [
+          266,
+          274,
+          1164,
+          425
+        ],
+        "source_size_px": [
+          1695,
+          928
+        ],
+        "sprite_rect_px": [
+          1985,
+          1515,
+          31,
+          11
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_deployables_01/frontier_outpost.png",
+        "footprint_cells": [
+          1.0,
+          1.0
+        ],
+        "ground_rect_px": [
+          2080,
+          1504,
+          32,
+          32
+        ],
+        "kind": "outpost",
+        "name": "前沿哨站",
+        "northwest_cell": [
+          41.0,
+          27.0
+        ],
+        "source_rect_px": [
+          433,
+          309,
+          666,
+          525
+        ],
+        "source_size_px": [
+          1536,
+          1024
+        ],
+        "sprite_rect_px": [
+          2079,
+          1505,
+          35,
+          28
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_deployables_01/arrow_tower.png",
+        "footprint_cells": [
+          1.0,
+          1.0
+        ],
+        "ground_rect_px": [
+          1920,
+          1536,
+          32,
+          32
+        ],
+        "kind": "arrow",
+        "name": "箭塔",
+        "northwest_cell": [
+          36.0,
+          28.0
+        ],
+        "source_rect_px": [
+          191,
+          221,
+          637,
+          1074
+        ],
+        "source_size_px": [
+          1024,
+          1536
+        ],
+        "sprite_rect_px": [
+          1920,
+          1511,
+          32,
+          54
+        ]
+      }
+    ],
+    "unchanged_sprite_neighborhoods_pixel_identical": 3
+  },
+  "verification": [
+    "按现有地形和占地核对五处共 13 格，检测新贴图与原地图建筑、水面和城防的可见像素重叠，结果为零。",
+    "比对原试铺的三个未重绘设施及其附近像素，结果一致。复用原东门近景裁区，目视检查信号塔和练兵场。",
+    "Godot 4.7.2 独立导入并读取两张新贴图和三张预览，核对尺寸、透明度与素材 mipmap。"
+  ]
+}

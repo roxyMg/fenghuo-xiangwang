@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-01",
+  "tool": "OpenAI built-in ImageGen",
+  "model_version": "not returned",
+  "status": "style sample; not installed in the running map",
+  "source_dimensions": [
+    1254,
+    1254
+  ],
+  "export_dimensions": [
+    512,
+    512
+  ],
+  "export_processing": "Deterministic bicubic downsample with clamped mirror edge sampling; no painted changes outside ImageGen. Repeat preview assembled from opaque thumbnails without resampling tile edges.",
+  "asset": "assets/art/terrain/grass_meadow_sample_02.png",
+  "tileset": "data/art/grass_meadow_sample_02.tres",
+  "source_images": [
+    "grass_meadow_source_01.png",
+    "grass_meadow_source_02.png"
+  ],
+  "prompts": {
+    "initial": "Use case: stylized-concept.\nAsset type: a single production game terrain texture sample for a 2D top-down hand-painted Ming-era coastal village and fortress strategy game, not a concept scene.\nPrimary request: Generate exactly one square, seamless, repeatable grass ground tile, fully opaque and full bleed. This should be a quiet background beneath game characters. True orthographic top-down view. Muted grayish olive and sage green short meadow grass, warm dry earth faintly visible between blades, a few restrained straw-yellow accents. Delicate hand-painted gouache/watercolor washes with very fine understated dark ink grass marks, subtle organic pigment texture, slightly weathered Chinese historical illustrated-map aesthetic. Warm natural daylight, evenly illuminated surface; at most very faint upper-left lighting. No broad light-to-dark gradients. Flat readable ground, low contrast and consistent texture density across the whole square. Use small irregular grass tufts and scattered tiny strokes rather than large hero clumps. Avoid strong high-contrast spots that would create a repeated stamp. Carefully match the top/bottom and left/right edges so this single tile repeats continuously in both directions. The ENTIRE image is the texture itself.\nConstraints: one square texture only; no panel divisions, no contact sheet, no grid, no frame, no margins, no label, no text, no watermark. No scenery or horizon, no perspective, no isometric projection, no grass cutout or floating island, no trees, flowers, rocks, buildings, roads, humans or objects. Not photorealistic, not 3D-rendered, not pixel art, not bright cartoon neon green. Do not draw a tile outline or a dark border. Make the four edge colors and densities consistent; no vignette. Square 1024x1024.",
+    "edge_refinement": "Edit the supplied game grass texture. This is a production seamless 2D ground tile, not a picture of terrain. Keep its muted olive/sage grass color family, delicate fine ink grass tufts, gouache/watercolor brush texture, low contrast and flat orthographic top-down view. Correct ONE concrete defect: the current square has a faint darker frame and mismatching opposite edges, so a repeated 3x3 grid exposes square seams. Remove ALL border lines, frames and edge darkening; no vignette. Rebuild the outer edge zones into a continuous uniform field whose left edge matches the right edge and whose top edge matches the bottom edge in exact colors, tiny strokes and density. There must be absolutely no vertical or horizontal rectangular line at ANY edge. Make all four corners consistent. Keep the interior texture broadly the same and reduce any large bright/dark patch that causes an obvious stamp repeat. Entire canvas remains opaque full-bleed grass ground texture, equal brightness from edge to center, no text, labels, panels, objects or grid. Generate a single square seamless repeating texture, not a tiled preview."
+  },
+  "limitations": [
+    "A single continuous swatch split into 16 pieces; do not randomly mix pieces as terrain variants.",
+    "No road, water, or field transition tiles yet.",
+    "Repeated grass features remain visible over large areas; no pixel-exact seamlessness guarantee."
+  ]
+}

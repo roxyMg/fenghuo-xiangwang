@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-05",
+  "scope": "按用户标注，把瓮城外门试换成与南门同样的青瓦门楼。",
+  "source": {
+    "name": "GateSouth",
+    "asset": "assets/art/buildings/yongchang_fortifications_01/fortifications_overlay.png",
+    "sha256": "e1bdff600bd3f30f9a0c7457cb7f1f5c8e73e375c379515b5f35cf0a54eb19c2",
+    "sprite_origin": "assets/art/buildings/yongchang_fortifications_01/city_gate_horizontal.png",
+    "atlas_anchor": [1152, 1920]
+  },
+  "target": {
+    "name": "GateEastOuter",
+    "atlas_anchor": [1664, 1440],
+    "world_anchor": [896, 800],
+    "source_offset": [512, -480],
+    "atlas_patch": [1568, 1360, 191, 140],
+    "scale": [1, 1],
+    "logical_opening_width": 64
+  },
+  "composition": "复用南门的原幅门楼像素与透明门洞，两侧墙顶局部过渡到原瓮城墙。沿用河岸和桥面图层。撤去旧扁拱的墙顶前景，关门时在新拱口内绘制木门扇。",
+  "output": {
+    "path": "assets/art/buildings/yongchang_fortifications_01/fortifications_roofed_outer.png",
+    "sha256": "c4574b6b9e3d0845b852de6bf42919a81f0afa28a76a3507df893c4ad0bdc0d7",
+    "pixels": [3840, 2688]
+  },
+  "verification": {
+    "project_check": "42 组共 2105 项，0 失败",
+    "runtime": "从主菜单进入战局，对照南门以及瓮城外门开、关、毁三态的原生画面。抽样验证瓦顶、石基与门洞均为同一幅门楼像素。实测角色关门受阻、开门后可沿桥进入瓮城。"
+  }
+}

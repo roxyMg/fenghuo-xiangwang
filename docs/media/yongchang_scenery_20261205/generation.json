@@ -1,0 +1,322 @@
+{
+  "date": "2026-12-05",
+  "scope": "第一批永昌堡手绘景致。两款阔叶树、竹丛、芦苇、木船和晾网架各一张独立素材。",
+  "provider": "OpenAI 内置 ImageGen，具体模型未返回",
+  "transparent_background": true,
+  "references": [
+    {
+      "asset": "默认战局 Godot 实机画面",
+      "role": "俯视角、饱和度与实际地图物件反差"
+    },
+    {
+      "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+      "role": "现有手绘轮廓与哑光笔触"
+    }
+  ],
+  "shared_prompt": "Draw a SINGLE original isolated 2D sprite for the existing historical Chinese riverside fortress map 烽火相望. Input image 1 is a live game frame, used only for the viewing angle, asset contrast and muted palette. Input image 2 is the approved hand-painted house sprite, used only for the matte brushwork and hand-inked contours. Match their steep near-top-down orthographic camera: rear is up, front is down, upper planes are plainly visible, little vertical face, no diagonal isometric scene or vanishing point. Hand-painted matte gouache with 3 to 5 grouped readable value shapes, subtle irregular opaque brush strokes, thin muted dark brown/olive outlines and upper-left lighting. Favor weathered soft earthy colors and a confident thumbnail silhouette. This is a landscape decoration at the small in-game scale of a house or smaller, with readable large shapes at 32–90 pixels. One complete isolated subject, empty transparent RGBA at all four corners, and broad clear transparent margins around the silhouette. No ground patch, backdrop, visible base platform, drop shadow detached from the silhouette, vignette, letters, labels, UI, border, other objects, people, weapons, photorealism or 3D rendering.",
+  "post_processing": "按 Alpha 有效区裁切，清掉极低透明度的散点，等比缩至最长边 512 像素内并外加 5 像素透明边。源图保留。贴图导入启用 mipmap。",
+  "assets": [
+    {
+      "id": "round_broadleaf",
+      "title": "圆冠阔叶树",
+      "path": "assets/art/scenery/yongchang_scenery_01/round_broadleaf.png",
+      "prompt": "A single mature low rounded leafy tree for the grassy side of an irrigation canal. Broad irregular dome of 6–8 interlocking rounded leaf masses, muted warm olive upper lobes and deep olive underneath, broad paint shapes rather than strokes for each leaf. Shape feels sheltered and dense, with subtly asymmetrical sides. Very short weathered split trunk just visible beneath the front rim, not over a fifth of the occupied silhouette. Broad silhouette that roughly fills a square, natural soft corners, low saturation green close to the screenshot, tiny contact at trunk at most. No exposed root fan, flowers, fruit, individual leaf outlines or shrub separately.",
+      "source_file": "exec-cfd16275-e853-4d16-8e05-6ddc5e9a38cc.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_sha256": "bf95d27e30897adf451ec40d77ccf86edcb2d8f413818fa739fa231ab42f3bda",
+      "trimmed_source": [
+        127,
+        219,
+        1000,
+        815
+      ],
+      "pixels": [
+        512,
+        419
+      ],
+      "sha256": "d5d2486d6a41b04426666ddbd095db05f330514e4111cd1bca99b37310b0142a"
+    },
+    {
+      "id": "leaning_broadleaf",
+      "title": "偏冠阔叶树",
+      "path": "assets/art/scenery/yongchang_scenery_01/leaning_broadleaf.png",
+      "prompt": "One smaller natural broadleaf tree for the same map, with a slightly leaning forked trunk and an irregular open three-crown silhouette. A prominent muted gray-sage canopy to the left, smaller olive canopy to the upper right, a small lower mass, modest gaps between lobes. In comparison to a typical round tree this one is asymmetrical and spaced, with some visible winding warm-gray branches, and slender short trunk still subordinate to the top-down crown. Cool dusty gray green with low-contrast warm light on upper-left. No blossoms, hanging fruit, extra grass, dead tree atmosphere, foliage strokes at every leaf, bonsai pot or object.",
+      "source_file": "exec-1a1b56d9-309b-4438-869b-b341af96dea8.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "source_sha256": "a87dde87087445fd0fcde37606f8d884519b3e4d8f0711853da1678f1780b23f",
+      "trimmed_source": [
+        361,
+        199,
+        791,
+        607
+      ],
+      "pixels": [
+        512,
+        395
+      ],
+      "sha256": "85e5a7a85d56f6a657e18120331d64d28bc7ad6660434030535acb406c08a2b8"
+    },
+    {
+      "id": "bamboo_clump",
+      "title": "竹丛",
+      "path": "assets/art/scenery/yongchang_scenery_01/bamboo_clump.png",
+      "prompt": "One small compact naturally growing clump of bamboo, seen from a high angle in 2D. Four or five very thin bamboo culms visible below the canopy, slightly staggered and fanning a little, narrow tapered pointed leaves painted as roughly 8–12 grouped angular sprays, clear delicate shape with broken tips rather than a blob. Warm dull olive-green mostly, subtle gray-green top faces, understated dark stems and lower shadows, upper-left light. Low in visual weight so it fits next to one game house, tall-pointed sprays distinct from rounded trees and reed grass. No grass ground, flowers, pot, fence, sticks outside the clump or separately arranged plants.",
+      "source_file": "exec-20c73748-959a-4196-9284-d04762f8c813.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "source_sha256": "9161a77826abc4b2b67f486b538d6ace8faf9ee315a1db708804e1b6ba956fd5",
+      "trimmed_source": [
+        455,
+        170,
+        613,
+        629
+      ],
+      "pixels": [
+        499,
+        512
+      ],
+      "sha256": "aa2fdfea003c0c2738717adfcb2844871a7d530d647ffe08fc6fd5e0326dd73c"
+    },
+    {
+      "id": "river_reeds",
+      "title": "岸边芦苇",
+      "path": "assets/art/scenery/yongchang_scenery_01/river_reeds.png",
+      "prompt": "One low, naturally tapered shore clump of reeds and coarse wet grass with six to nine short upright wheat-olive blades and three long curving leaves, a few very small bronze reed tips for scale. Shape is wide and low, asymmetrical, sits as a patch beside a canal embankment. High overhead view reveals folded leaf surfaces; muted yellow olive and brown dark base, lightly inked edge, simple silhouettes that read at 18–34 pixels. Sparse openings between the leaves, everything very low relative to a house. Exclude water, bank, soil mound, stones, lily pads, brown background, tall cattail forest, vivid green or pale glowing tips.",
+      "source_file": "exec-3e45e191-6cb9-4e24-91ff-321c0d941c16.png",
+      "source_size": [
+        1774,
+        887
+      ],
+      "source_sha256": "25b7eb676cbc120fb5036c36ec9a9e5a6fd0cf0d2efc6531bd52b44a3c7a94ac",
+      "trimmed_source": [
+        377,
+        224,
+        1015,
+        399
+      ],
+      "pixels": [
+        512,
+        207
+      ],
+      "sha256": "6ab169342d0a4a1c6eda19da65c29a32c805b8a7d6c9ff779d9df90c4f76631f"
+    },
+    {
+      "id": "moored_fishing_boat",
+      "title": "系岸木船",
+      "path": "assets/art/scenery/yongchang_scenery_01/moored_fishing_boat.png",
+      "prompt": "One small empty civilian flat-bottom wooden fishing skiff for an old Chinese canal village, axis gently slants up right, bow toward the right; high overhead so the inside plank floor, single thwart and low rim are clearly visible, only a thin outside south side. Muted weathered warm brown timber with restrained gray grain and fine dark contour. Slim hull with rounded pointed bow and blunted left stern, flared sides, about 3.3 times as long as it is wide when viewed from above. A short coil of natural rope lies INSIDE near the bow; exterior is a clean boat outline. Modest civilian craft, low in profile. No canopy, sail, waving flag, oar off the hull, fishing net, crate, human, water, ripples, foam, jetty or ladder. Dark interior shadow is integral to the hull.",
+      "source_file": "exec-f0f49a58-9acc-4d78-a06e-ecf48cbd745a.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "source_sha256": "ddb7b339c568e847df14b4a13dff0d64449063fa4ba157f618f86ea6312d7ef5",
+      "trimmed_source": [
+        566,
+        208,
+        1066,
+        376
+      ],
+      "pixels": [
+        512,
+        187
+      ],
+      "sha256": "bfcf945e9b0f2de5b94d6a6f32818989d253f281acdfe8772e1ec6154d365b1f"
+    },
+    {
+      "id": "fishing_net_rack",
+      "title": "晾网架",
+      "path": "assets/art/scenery/yongchang_scenery_01/fishing_net_rack.png",
+      "prompt": "One low rustic fish-net drying rack from the same small Chinese canal fishing settlement as a plain warm brown wooden skiff. Simple slender timber ends and one horizontal crossbar left-to-right, broad fiber net hangs down gently with one sag, near overhead lets the net read as a compact oblong trapezoid. A few large rhombus mesh strokes suggest the net gently, it uses muted sandy light-gray flax twine and soft weathered wood, darker fine outlines only for timber. Two embedded short legs barely extend below and there is open transparent space between posts and through mesh. Asset broad and small, no tall building height, no floor, fishing rods, fish, boat, pier, bundled objects, sign, fence row, white glare or dense fine grid.",
+      "source_file": "exec-b86a80fe-7d74-4967-9586-d43a5b9b4554.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "source_sha256": "9b10eb9c9221417515ef42e8a2c39bd7c7464c59be1feea229840df714ffa712",
+      "trimmed_source": [
+        322,
+        303,
+        891,
+        439
+      ],
+      "pixels": [
+        512,
+        257
+      ],
+      "sha256": "c9f8aed6dbe717f66867d67d38364ecd7883d5dcd3f5af40fdc91035d5d5522b"
+    }
+  ],
+  "trial": {
+    "atlas_size": [
+      3840,
+      2688
+    ],
+    "atlas_origin": [
+      -768,
+      -640
+    ],
+    "placements": [
+      {
+        "sprite": "round_broadleaf",
+        "center": [
+          165,
+          255
+        ],
+        "width": 94
+      },
+      {
+        "sprite": "leaning_broadleaf",
+        "center": [
+          241,
+          280
+        ],
+        "width": 78,
+        "flip_h": true
+      },
+      {
+        "sprite": "bamboo_clump",
+        "center": [
+          274,
+          221
+        ],
+        "width": 61
+      },
+      {
+        "sprite": "leaning_broadleaf",
+        "center": [
+          154,
+          995
+        ],
+        "width": 74
+      },
+      {
+        "sprite": "bamboo_clump",
+        "center": [
+          220,
+          1038
+        ],
+        "width": 56,
+        "flip_h": true
+      },
+      {
+        "sprite": "round_broadleaf",
+        "center": [
+          282,
+          1008
+        ],
+        "width": 86
+      },
+      {
+        "sprite": "round_broadleaf",
+        "center": [
+          144,
+          2364
+        ],
+        "width": 106,
+        "flip_h": true
+      },
+      {
+        "sprite": "leaning_broadleaf",
+        "center": [
+          238,
+          2322
+        ],
+        "width": 82,
+        "flip_h": true
+      },
+      {
+        "sprite": "bamboo_clump",
+        "center": [
+          215,
+          2416
+        ],
+        "width": 62
+      },
+      {
+        "sprite": "river_reeds",
+        "center": [
+          394,
+          696
+        ],
+        "width": 27,
+        "rotation": -6
+      },
+      {
+        "sprite": "river_reeds",
+        "center": [
+          397,
+          1056
+        ],
+        "width": 29,
+        "flip_h": true
+      },
+      {
+        "sprite": "river_reeds",
+        "center": [
+          395,
+          1604
+        ],
+        "width": 34,
+        "rotation": 9
+      },
+      {
+        "sprite": "river_reeds",
+        "center": [
+          397,
+          2255
+        ],
+        "width": 28,
+        "flip_h": true
+      },
+      {
+        "sprite": "river_reeds",
+        "center": [
+          2630,
+          2417
+        ],
+        "width": 32,
+        "rotation": -6
+      },
+      {
+        "sprite": "river_reeds",
+        "center": [
+          2700,
+          2393
+        ],
+        "width": 27,
+        "flip_h": true
+      },
+      {
+        "sprite": "moored_fishing_boat",
+        "center": [
+          2506,
+          2521
+        ],
+        "width": 76
+      },
+      {
+        "sprite": "fishing_net_rack",
+        "center": [
+          2572,
+          2425
+        ],
+        "width": 58
+      }
+    ],
+    "coordinates": "中心与宽度以 3840×2688 地图像素计。镜像与角度为试铺摆位。",
+    "scope": "默认战场上叠加可逆预览，用于确认西渠三组树竹、岸边少量芦苇和河口渔具。"
+  },
+  "verification": {
+    "import": "Godot 4.7.2 成功加载六张 PNG，四角 Alpha 全为 0，mipmap 全部启用。",
+    "trial": "由正常主菜单开启紧凑战局并临时叠加景致，在 Compatibility 渲染器检查 17 个摆位。目视确认西渠桥面、田地和河口水路清晰，木船落在水面、晾网架落在岸上。"
+  }
+}

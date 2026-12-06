@@ -1,0 +1,195 @@
+{
+  "date": "2026-12-04",
+  "scope": "永昌堡五款可部署设施手绘贴图。按现有 1×1 格与 3×3 格逻辑占地规划辨识轮廓，交付独立透明 PNG。",
+  "tool": "OpenAI Codex 内置 ImageGen；调用未返回具体模型标识。",
+  "art_references": [
+    "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+    "docs/media/inner_housing_revision_20261204/yongchang_buildings_preview.png"
+  ],
+  "layout_reference": "docs/BUILDING_FOOTPRINTS.md",
+  "shared_prompt": "Paint exactly ONE original isolated 2D gameplay sprite for the user's original Godot tower-defense map game 烽火相望, set in a historical Chinese coastal village. Reference image 1 is the approved hand-painted sprite style: warm near-black charcoal-brown outlines, desaturated blue-gray clay tiles, weathered walnut timber, warm limestone and ivory plaster, sparse broad strokes. Reference image 2 is the existing map only for viewing angle, subdued palette and size readability. Make a new asset, no map reproduction. Matte painterly gouache, clean contiguous mid-tone shapes, soft mottling inside the silhouettes, sparse detailing. Same orthographic elevated game camera from front and a very slight side, straight vertical posts and parallel plan lines; show the roofs/top planes and short near/front faces. Upper-left soft daylight. Strong recognisable identity at very small map zoom. Use the asset silhouette only, center it on genuine RGBA alpha canvas with margin, full silhouette visible. No scenery, arbitrary base pad extending past the object, exterior cast shadow, fancy decoration, lettering, symbols, figures, interface, text, isolated labels, frame, checkerboard, floor patch beyond architectural footprint, 3D-rendered, or photorealistic. Work at the intended tiny on-map scale rather than inventing needless fine detail.",
+  "assets": [
+    {
+      "name": "箭塔",
+      "path": "assets/art/buildings/yongchang_deployables_01/arrow_tower.png",
+      "imagegen_output_filename": "exec-9dc0d2d1-901b-4d5d-9eb4-44c7f8de4510.png",
+      "subject_prompt": "Asset: a single deployable arrow tower (箭塔) with one compact square base on ONE map cell. It is a tall narrow brown timber tower with a broad raised open shooting gallery below a small charcoal-blue clay-tile roof and a shallow timber safety rail. The silhouette is roughly 0.65 as wide as it is high. Roof broad and readable but no elaborate palace eaves, frontal geometry mostly horizontal at the roof ridge so the tower reads with the same angle as the map houses. Use two or three visible supporting posts, shaded under-gallery opening and integrated very small stone footings. No garrison, person, bow, built-in cannon, flying object, flame or flag. The silhouette should read as an occupied roofed wooden firing gallery at map scale, with a small dark shape open under its roof.",
+      "canvas_px": [
+        1024,
+        1536
+      ],
+      "source_rect": [
+        191,
+        221,
+        637,
+        1074
+      ],
+      "visible_rect": [
+        199,
+        229,
+        621,
+        1058
+      ],
+      "native_preview_px": [
+        32,
+        54
+      ],
+      "logical_footprint_cells": [
+        1,
+        1
+      ],
+      "max_corner_alpha_255": 0,
+      "mipmaps": true,
+      "sha256": "cc26de52ba9b7b6259a972c7f3343359b91de2bab875565e9e41dfc83090a218"
+    },
+    {
+      "name": "信号塔",
+      "path": "assets/art/buildings/yongchang_deployables_01/signal_tower.png",
+      "imagegen_output_filename": "exec-5c969701-5ea2-4f8a-847a-c82d3fd038cf.png",
+      "subject_prompt": "Asset: one deployable beacon signal tower (信号塔) with a compact square base on ONE map cell. A small tall tapered warm-gray stone beacon pedestal with a simple dark timber platform and a wide shallow dark brazier that is clearly visible at the top, completely open to the sky. Simpler and less wide on top than a gatehouse. One small restrained amber flame centered directly over the bowl, clearly seen in the silhouette; no plume, glow, smoke or particles beyond the tiny flame. A modest plank platform edge and one soft brown inset break up the stone mass, only a handful of broad masonry seams. Height similar to a roofed arrow tower; distinctive profile of open bowl and flame above and stone below. No roof, roofed room, banner, lanterns or ladder attachment outside the square base.",
+      "canvas_px": [
+        1536,
+        1024
+      ],
+      "source_rect": [
+        549,
+        152,
+        443,
+        716
+      ],
+      "visible_rect": [
+        557,
+        160,
+        427,
+        700
+      ],
+      "native_preview_px": [
+        33,
+        54
+      ],
+      "logical_footprint_cells": [
+        1,
+        1
+      ],
+      "max_corner_alpha_255": 0,
+      "mipmaps": true,
+      "sha256": "02bf0f12da37b5e3c1dd06c57b2001d8fbd60fe160f12f372ff2ccf1e9300e0d"
+    },
+    {
+      "name": "兵营",
+      "path": "assets/art/buildings/yongchang_deployables_01/barracks.png",
+      "imagegen_output_filename": "exec-8e78dfb3-3540-4af4-a7fe-7ed59186cb4f.png",
+      "subject_prompt": "Asset: ONE compact deployable barracks (兵营) compound with 3×3 square map cells of ground plan, showing clearly open access on the RIGHT side of the image, corresponding to the east side. A low, sturdy wide one-story troop hall with long dark slate tile roof along the rear/northern edge, a modest short service wing on the left, a small connected paved training yard at front and right, and a short straight low timber fence segment around part of the yard. East side opening between the right fence end and the hall stays visibly open, with pale stone threshold, simple and conspicuous. A single small desaturated dark-blue cloth tab near main door distinguishes this from a domestic farm and temple. Gray stone plinth, cream plaster, practical warm timber, low outline. Nearly square ground-plan silhouette, drawn wider than it is tall in this elevated map view, without giant domes or double-story pagoda. Integrated yard paving confined to its own compact square ground plan, transparent outside the compound. No workers, soldiers, weapons storage, flags on poles, stage lettering, land/grass or detached props.",
+      "canvas_px": [
+        1312,
+        1199
+      ],
+      "source_rect": [
+        230,
+        216,
+        853,
+        796
+      ],
+      "visible_rect": [
+        238,
+        224,
+        837,
+        780
+      ],
+      "native_preview_px": [
+        101,
+        94
+      ],
+      "logical_footprint_cells": [
+        3,
+        3
+      ],
+      "max_corner_alpha_255": 1,
+      "mipmaps": true,
+      "sha256": "ecee177052b6d3ecd82d50ba0caa70eb74a72e720b0ae28232dd1bb1b889091a"
+    },
+    {
+      "name": "拒马",
+      "path": "assets/art/buildings/yongchang_deployables_01/barricade.png",
+      "imagegen_output_filename": "exec-da18cb1f-0eed-48cf-82a6-2a424263e162.png",
+      "subject_prompt": "Asset: a single small fictional historical game obstacle, a low wooden barricade (木拒马), with just one compact map-cell footprint. Render a simple squat horizontal silhouette across the map east-west, recognizable from its few crossed dark-brown timber shapes and one continuous darker center beam, with restrained warm fiber ties hinted as broad paint strokes. Its overall width should be about 1.8 times the visible height. Keep the wood worn, medium brown, and slightly lighter on the bevels with a simple dark perimeter. Look down from the same elevated scene camera so the top members and small front edge are clear. A decorative sprite in broad brush shapes, no construction diagram or component views. No metal detailing, ground, sparks, traps, characters, chests, extra standalone obstacle or surroundings.",
+      "canvas_px": [
+        1695,
+        928
+      ],
+      "source_rect": [
+        266,
+        274,
+        1164,
+        425
+      ],
+      "visible_rect": [
+        274,
+        282,
+        1148,
+        409
+      ],
+      "native_preview_px": [
+        31,
+        11
+      ],
+      "logical_footprint_cells": [
+        1,
+        1
+      ],
+      "max_corner_alpha_255": 0,
+      "mipmaps": true,
+      "sha256": "811d3fc10fa803816bcc1d327fc0f945f5505677f6bf5f5289861e266f9ff043"
+    },
+    {
+      "name": "前沿哨站",
+      "path": "assets/art/buildings/yongchang_deployables_01/frontier_outpost.png",
+      "imagegen_output_filename": "exec-11e999e0-0763-479e-8394-f2bd2d543cd4.png",
+      "subject_prompt": "Asset: one compact LOW frontier scouting outpost (前沿哨站) on ONE square map cell. A squat timber observation hut with short square stone sill, simple gray-blue shallow tile roof, one dark open viewing aperture or porch below its eave, and a short narrow muted blue cloth marker attached to a post at one side but inside the footprint. Its front face and small side angle appear like the house reference, but with a compact viewing opening, dark wood outer frame and marker to distinguish it from ordinary housing. Visual footprint almost square; visibly much lower than both towers. Less roof curvature and cream plaster than the village house, modest frontier station. No one looking out, no flame, no tall open tower supports, no fence or objects outside footprint.",
+      "canvas_px": [
+        1536,
+        1024
+      ],
+      "source_rect": [
+        433,
+        309,
+        666,
+        525
+      ],
+      "visible_rect": [
+        441,
+        317,
+        650,
+        509
+      ],
+      "native_preview_px": [
+        35,
+        28
+      ],
+      "logical_footprint_cells": [
+        1,
+        1
+      ],
+      "max_corner_alpha_255": 0,
+      "mipmaps": true,
+      "sha256": "b592c9dfe8f5ffac09b4c41de41b31c22a9e254e8ec6edcaa1ea397aab8d639e"
+    }
+  ],
+  "preview": {
+    "path": "docs/media/deployable_buildings_20261204/deployable_buildings_preview.png",
+    "canvas_px": [
+      1050,
+      428
+    ],
+    "note": "上排为放大观察，下排按地图相对尺度展示。两排从左至右依次为箭塔、信号塔、兵营、拒马、前沿哨站。落脚占格以建筑占位表为准。",
+    "sha256": "1953eb49de9c79e8c4c7e94be6543d09657ab34f0ec0def3a0ee409fe1aa07f7"
+  },
+  "implementation_notes": [
+    "保留五张生成 PNG 的完整画布，另记录 Alpha ≥ 32/255 的可见矩形及向外加 8 像素后的推荐取样区。",
+    "信号塔为火盆点亮造型，兵营院落东侧留口。"
+  ],
+  "verification": "Godot 4.7.2 Compatibility 独立导入并读取五张 PNG，验证透明通道、纹理 mipmap 和可见取样区。预览通过独立导入，目视比对放大与地图比例下的轮廓。",
+  "status": "美术素材首稿，玩法接入待定。",
+  "alpha_threshold_255": 32,
+  "sprite_rect_padding_px": 8
+}

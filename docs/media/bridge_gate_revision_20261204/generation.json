@@ -1,0 +1,117 @@
+{
+  "completed": "2026-12-04",
+  "source_art_date": "2026-12-03",
+  "scope": "重新绘制全图石桥，连上四处水门的墙顶并保留底图水道，错开门楼立面与墙体，拉开贴门炮台距离。",
+  "layout": {
+    "path": "data/maps/yongchang_compact_layout.json",
+    "bounds": [
+      -768,
+      -640,
+      3840,
+      2688
+    ],
+    "grid": [
+      120,
+      84
+    ]
+  },
+  "sources": {
+    "base": {
+      "path": "assets/art/terrain/yongchang_base_landscape_03.png",
+      "sha256": "26e670c08bb9dcaf440d8930b5bca3b564431369f12bb65a03acc254e42bab6f"
+    },
+    "previous_surface": "docs/media/map_junctions_20261203/yongchang_surface_overlay_03.png",
+    "previous_fortifications": "docs/media/map_junctions_20261203/yongchang_fortifications_overlay_02.png",
+    "previous_preview": "docs/media/map_junctions_20261203/yongchang_junctions_detail.png",
+    "intent": "用户在已有预览上圈出修改位置。新桥由文字提示生成，未将旧桥图作为生成输入。"
+  },
+  "generated_sprites": {
+    "provider": "OpenAI 内置 ImageGen，具体模型未返回",
+    "common_prompt": "Paint ONE original standalone asset for 烽火相望, the user's hand-painted 2D Chinese historical fortress map. A new subdued blue-grey flagstone causeway bridge for irrigation canals, featuring a broad flat stone-slab deck, stone abutments and four squat square edge posts. Only the sprite, exactly one bridge, with true transparent RGBA all around. Work in opaque gouache with softly uneven charcoal edges, a little hewn stone grain and matte natural earth-muted values. Use a near-top-down orthographic view with straight map axes, subtle fixed upper-left lighting and very little vertical face. Keep the portal's route clear and flat. Use a slate cool grey central paving that is modestly lighter than the sides, occasional muted warm-gray edge blocks, and short restrained low edge coping only along the middle part of the stream span. The mouth of the deck is clear of physical objects and joins a tan ground road flush, with two slightly eased shoulder returns. Paint a NEW bridge style. Squared stone slab structure, no long high ivory rails, no outward bowed beige guardrail, no wooden plank texture, no oversized semicircular arch front, no tall curving profile, no glow, no cast shadow. No separate background, no embankment, water, hills, grass, path beyond the abutments, trees, characters, signage, lettering or UI. Keep all bridge edges within the canvas. The four outside corners and everything outside the crisp bridge silhouette are real zero alpha. No baked checkerboard.",
+    "transparent_background": true,
+    "assets": [
+      {
+        "path": "assets/art/terrain/yongchang_bridges_02/bridge_east_west.png",
+        "pixels": [
+          1254,
+          1254
+        ],
+        "sha256": "4ebd03f4167c415d370d6fe702e59773fdfce59418f5e86a6eea3263fb1eedb0",
+        "prompt_suffix": "The bridge's road flow is horizontal LEFT to RIGHT. Left and right abutment entrances are both broad open ends, straight across the screenshot vertically, no transverse rails. Stretch it a little along the crossing, target silhouette width about 1.4–1.55 times height. Stone courses lie in believable irregular rectangular rows. Use two restrained short straight rail/curb fragments along the top and bottom sides only, with small squat posts, ending before the left/right approach. The deck is truly the upper visible surface and covers most of the silhouette. Very thin south-facing masonry riser with an understated central darkness hinting a shallow water opening, no big frontal arch and no perspective convergence. Cool grey blue palette, no pale beige. Use a square canvas with room around the centered bridge."
+      },
+      {
+        "path": "assets/art/terrain/yongchang_bridges_02/bridge_north_south.png",
+        "pixels": [
+          1254,
+          1254
+        ],
+        "sha256": "84d190ae34067e2bda3c46a9ec1115aaca0180c9fbed2eae27c29b2cd91d0d92",
+        "prompt_suffix": "The bridge's road flow is vertical TOP to BOTTOM. North and south abutment entrances are open flush ends, straight across the screenshot horizontally, no transverse bars. Stretch along the vertical crossing so the visible deck height is about 1.4–1.55 times width. From near overhead, dominant painted feature is the flat stone-slab pavement. Small low squared kerbs and posts run along LEFT and RIGHT edges only, ending early before the upper/lower approaches. No rail across either end. Keep cool grey slab color and a slightly darker stone outer edge, 4 petite box-hewn terminal edge posts, subdued simple water-town engineering matching the other bridge orientation. Tiny consistent top-left light on edge stones, a subtle thin edge face near the lower/right side only. This is a fixed north-south map orientation, not a three-dimensional angle or a tall façade. Use a square canvas with room around the centered bridge."
+      }
+    ],
+    "export": "保留两张采用稿的原始 PNG 像素。试铺时按方向、跨距和路宽取样摆放。"
+  },
+  "bridge_trial": {
+    "total": 29,
+    "east_west": 23,
+    "north_south": 6,
+    "surface_rework": "清掉上一版的桥体及桥头局部铺面，从原道路纹理回铺桥头，仅摆放本轮新生成的两款青灰石板桥。旧版保留为历史。",
+    "shoreline_check": "所有桥的中心线抽样水面都被新桥面覆盖。单独复核内城小桥 RefugeBranchBridge，竖向桥面范围 y1015–1077，抽样水段 y1035–1057，坐标为 3840×2688 图内像素。"
+  },
+  "visual_fort": {
+    "water_gates": [
+      "WaterNorthUpper",
+      "WaterNorthLower",
+      "WaterSouthUpper",
+      "WaterSouthLower"
+    ],
+    "water_mask_note": "四段墙顶以城防叠层遮盖水门跨口。底图文件哈希与前版一致，水路连续。沿四条墙顶抽取 52、52、51、51 个水面像素，叠层最低 alpha 252。两处西侧出耕口中心透明。",
+    "gate_screen_y_offsets": {
+      "GateNorth": 22,
+      "GateSouth": 18,
+      "GateEast": 10,
+      "GateWest": 10,
+      "GateEastOuter": 18
+    },
+    "bastion_screen_x_offsets": {
+      "Bastion_North_02": 44,
+      "Bastion_South_02": 44
+    },
+    "note": "门楼、炮台偏移属于美术试铺。门洞入口与道路相接，近门炮台继续与墙顶铺石相连。"
+  },
+  "artifacts": [
+    {
+      "path": "docs/media/bridge_gate_revision_20261204/yongchang_surface_overlay_04.png",
+      "pixels": [
+        3840,
+        2688
+      ],
+      "sha256": "2ee705ccefe4480f32bc82085c8c41b0b1b16295c7196e98b0054f9dce40023e"
+    },
+    {
+      "path": "docs/media/bridge_gate_revision_20261204/yongchang_fortifications_overlay_03.png",
+      "pixels": [
+        3840,
+        2688
+      ],
+      "sha256": "e1bdff600bd3f30f9a0c7457cb7f1f5c8e73e375c379515b5f35cf0a54eb19c2"
+    },
+    {
+      "path": "docs/media/bridge_gate_revision_20261204/yongchang_bridge_gate_preview.png",
+      "pixels": [
+        1536,
+        1075
+      ],
+      "sha256": "aacf2b1f38cf2f123ff5deebb08a603b501a8c5953abc1d9f880c11fe20b076b"
+    },
+    {
+      "path": "docs/media/bridge_gate_revision_20261204/yongchang_bridge_gate_detail.png",
+      "pixels": [
+        1088,
+        1248
+      ],
+      "sha256": "8217f2fd928fbbc28b2985f7a1d379bd2d3f6948f9ea9cd3e0a930da4fdd53a0"
+    }
+  ],
+  "validation": "Godot 4.7.2 Compatibility 独立工程重新验证两张新桥源素材的透明度与 mipmap，导入并加载两张新叠层和两张预览。已核对尺寸、透明度和水口遮挡。未改运行场景与地图数据，尚未接入主关卡。"
+}

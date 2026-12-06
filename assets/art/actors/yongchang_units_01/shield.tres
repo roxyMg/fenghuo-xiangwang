@@ -1,0 +1,159 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://cgt6o5wkpbdvr"]
+
+[ext_resource type="Texture2D" uid="uid://jh0m7lebtbgp" path="res://assets/art/actors/yongchang_units_01/shield.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="Frame_1_5"]
+atlas = ExtResource("1")
+region = Rect2(1600, 320, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_1_6"]
+atlas = ExtResource("1")
+region = Rect2(1920, 320, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_2_5"]
+atlas = ExtResource("1")
+region = Rect2(1600, 640, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_2_6"]
+atlas = ExtResource("1")
+region = Rect2(1920, 640, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_0_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_0_2"]
+atlas = ExtResource("1")
+region = Rect2(640, 0, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_0_3"]
+atlas = ExtResource("1")
+region = Rect2(960, 0, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_0_1"]
+atlas = ExtResource("1")
+region = Rect2(320, 0, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_1_1"]
+atlas = ExtResource("1")
+region = Rect2(320, 320, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_1_2"]
+atlas = ExtResource("1")
+region = Rect2(640, 320, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_1_3"]
+atlas = ExtResource("1")
+region = Rect2(960, 320, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_1_4"]
+atlas = ExtResource("1")
+region = Rect2(1280, 320, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_2_1"]
+atlas = ExtResource("1")
+region = Rect2(320, 640, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_2_2"]
+atlas = ExtResource("1")
+region = Rect2(640, 640, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_2_3"]
+atlas = ExtResource("1")
+region = Rect2(960, 640, 320, 320)
+
+[sub_resource type="AtlasTexture" id="Frame_2_4"]
+atlas = ExtResource("1")
+region = Rect2(1280, 640, 320, 320)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_1_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_1_6")
+}],
+"loop": 0,
+"name": &"attack_left",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_2_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_2_6")
+}],
+"loop": 0,
+"name": &"attack_right",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_0_0")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_0_2")
+}],
+"loop": 1,
+"name": &"idle_left",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_0_3")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_0_1")
+}],
+"loop": 1,
+"name": &"idle_up",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_1_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_1_4")
+}],
+"loop": 1,
+"name": &"walk_left",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_2_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_2_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_2_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_2_4")
+}],
+"loop": 1,
+"name": &"walk_right",
+"speed": 8.0
+}]
+metadata/render_scales = Vector3(0.15, 0.15, 0.15)

@@ -1,0 +1,3162 @@
+{
+	"date": "2026-12-06",
+	"foot_anchor": [
+		160.0,
+		288.0
+	],
+	"frame_size": [
+		320.0,
+		320.0
+	],
+	"notes": [
+		"Original PNGs retained in art; derived files use English names.",
+		"Alpha-connected silhouettes separate overlapping weapon extents.",
+		"Each source row has one scale; each frame is anchored by its lower silhouette.",
+		"Idle source order: down, up, left, right. Side row: idle, walk1-4, attack1-2.",
+		"Enemy spear right sheet has a semi-transparent white field; core alpha >= 0.5 removes it.",
+		"SpriteFrames render_scales compensate canvas fitting to keep idle/walk body size stable."
+	],
+	"provider": "User supplied; original author/tool unconfirmed",
+	"units": {
+		"archer": [
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							102,
+							18
+						],
+						"source_bounds": [
+							154,
+							27,
+							315,
+							646
+						],
+						"source_foot": [
+							294.489868164063,
+							673.0
+						]
+					},
+					{
+						"atlas_position": [
+							405,
+							18
+						],
+						"source_bounds": [
+							656,
+							26,
+							319,
+							646
+						],
+						"source_foot": [
+							836.291870117188,
+							672.0
+						]
+					},
+					{
+						"atlas_position": [
+							753,
+							13
+						],
+						"source_bounds": [
+							1219,
+							28,
+							285,
+							660
+						],
+						"source_foot": [
+							1332.48706054688,
+							688.0
+						]
+					},
+					{
+						"atlas_position": [
+							1065,
+							13
+						],
+						"source_bounds": [
+							1717,
+							28,
+							267,
+							660
+						],
+						"source_foot": [
+							1848.92175292969,
+							688.0
+						]
+					}
+				],
+				"scale": 0.417956656346749,
+				"sha256": "4f60dde6ebf8d219eb063dae489bcddbef3e3881071b9b9e49313525781cc3fb",
+				"source": "art/人物/弓手/四向弓手精灵图.png",
+				"render_scale": 0.1500000000000001
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							111,
+							338
+						],
+						"source_bounds": [
+							55,
+							85,
+							240,
+							552
+						],
+						"source_foot": [
+							156.978668212891,
+							637.0
+						]
+					},
+					{
+						"atlas_position": [
+							431,
+							349
+						],
+						"source_bounds": [
+							333,
+							86,
+							232,
+							531
+						],
+						"source_foot": [
+							434.519104003906,
+							617.0
+						]
+					},
+					{
+						"atlas_position": [
+							745,
+							349
+						],
+						"source_bounds": [
+							624,
+							86,
+							235,
+							531
+						],
+						"source_foot": [
+							736.634216308594,
+							617.0
+						]
+					},
+					{
+						"atlas_position": [
+							1064,
+							345
+						],
+						"source_bounds": [
+							890,
+							90,
+							226,
+							538
+						],
+						"source_foot": [
+							1005.95190429688,
+							628.0
+						]
+					},
+					{
+						"atlas_position": [
+							1387,
+							340
+						],
+						"source_bounds": [
+							1174,
+							86,
+							221,
+							548
+						],
+						"source_foot": [
+							1283.458984375,
+							634.0
+						]
+					},
+					{
+						"atlas_position": [
+							1664,
+							342
+						],
+						"source_bounds": [
+							1411,
+							83,
+							330,
+							545
+						],
+						"source_foot": [
+							1608.71313476563,
+							628.0
+						]
+					},
+					{
+						"atlas_position": [
+							2000,
+							342
+						],
+						"source_bounds": [
+							1844,
+							83,
+							304,
+							545
+						],
+						"source_foot": [
+							2008.26342773438,
+							628.0
+						]
+					}
+				],
+				"scale": 0.489130434782609,
+				"sha256": "94ba547c208d6db44674875a40fd35f9b86f9b16d7879cedfda730b2e94044d5",
+				"source": "art/人物/弓手/向左图.png",
+				"render_scale": 0.1499999999999999
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							105,
+							658
+						],
+						"source_bounds": [
+							40,
+							87,
+							224,
+							549
+						],
+						"source_foot": [
+							152.866287231445,
+							636.0
+						]
+					},
+					{
+						"atlas_position": [
+							414,
+							664
+						],
+						"source_bounds": [
+							311,
+							92,
+							221,
+							537
+						],
+						"source_foot": [
+							445.335021972656,
+							629.0
+						]
+					},
+					{
+						"atlas_position": [
+							745,
+							672
+						],
+						"source_bounds": [
+							590,
+							93,
+							217,
+							521
+						],
+						"source_foot": [
+							703.53125,
+							614.0
+						]
+					},
+					{
+						"atlas_position": [
+							1069,
+							665
+						],
+						"source_bounds": [
+							865,
+							95,
+							215,
+							535
+						],
+						"source_foot": [
+							970.122314453125,
+							630.0
+						]
+					},
+					{
+						"atlas_position": [
+							1400,
+							666
+						],
+						"source_bounds": [
+							1130,
+							95,
+							222,
+							534
+						],
+						"source_foot": [
+							1211.63330078125,
+							629.0
+						]
+					},
+					{
+						"atlas_position": [
+							1695,
+							661
+						],
+						"source_bounds": [
+							1395,
+							92,
+							316,
+							544
+						],
+						"source_foot": [
+							1528.09460449219,
+							636.0
+						]
+					},
+					{
+						"atlas_position": [
+							2018,
+							658
+						],
+						"source_bounds": [
+							1735,
+							89,
+							308,
+							549
+						],
+						"source_foot": [
+							1861.75268554688,
+							638.0
+						]
+					}
+				],
+				"scale": 0.491803278688525,
+				"sha256": "f1635b6dab5628dccb1518b521569bb6e8f09c64d2a9f65ef19675e8c64979cc",
+				"source": "art/人物/弓手/向右图.png",
+				"render_scale": 0.14999999999999988
+			}
+		],
+		"commander": [
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							97,
+							18
+						],
+						"source_bounds": [
+							196,
+							53,
+							320,
+							605
+						],
+						"source_foot": [
+							337.992980957031,
+							658.0
+						]
+					},
+					{
+						"atlas_position": [
+							407,
+							19
+						],
+						"source_bounds": [
+							682,
+							54,
+							287,
+							603
+						],
+						"source_foot": [
+							846.601257324219,
+							657.0
+						]
+					},
+					{
+						"atlas_position": [
+							752,
+							14
+						],
+						"source_bounds": [
+							1218,
+							55,
+							241,
+							614
+						],
+						"source_foot": [
+							1326.45776367188,
+							669.0
+						]
+					},
+					{
+						"atlas_position": [
+							1068,
+							14
+						],
+						"source_bounds": [
+							1693,
+							54,
+							246,
+							616
+						],
+						"source_foot": [
+							1811.07678222656,
+							670.0
+						]
+					}
+				],
+				"scale": 0.446280991735537,
+				"sha256": "49a8968ee4edba7adbe6b003b498de1b1f17cbf4ce2dca7a8f0ac7472429bc3c",
+				"source": "art/人物/指挥官/四视指挥官.png",
+				"render_scale": 0.15000000000000005
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							110,
+							338
+						],
+						"source_bounds": [
+							99,
+							84,
+							203,
+							546
+						],
+						"source_foot": [
+							200.210784912109,
+							630.0
+						]
+					},
+					{
+						"atlas_position": [
+							435,
+							344
+						],
+						"source_bounds": [
+							364,
+							88,
+							216,
+							535
+						],
+						"source_foot": [
+							457.016143798828,
+							623.0
+						]
+					},
+					{
+						"atlas_position": [
+							745,
+							343
+						],
+						"source_bounds": [
+							637,
+							87,
+							232,
+							536
+						],
+						"source_foot": [
+							749.660278320313,
+							623.0
+						]
+					},
+					{
+						"atlas_position": [
+							1070,
+							340
+						],
+						"source_bounds": [
+							909,
+							83,
+							225,
+							542
+						],
+						"source_foot": [
+							1011.75726318359,
+							625.0
+						]
+					},
+					{
+						"atlas_position": [
+							1384,
+							340
+						],
+						"source_bounds": [
+							1194,
+							85,
+							216,
+							542
+						],
+						"source_foot": [
+							1307.94482421875,
+							627.0
+						]
+					},
+					{
+						"atlas_position": [
+							1671,
+							343
+						],
+						"source_bounds": [
+							1464,
+							90,
+							317,
+							537
+						],
+						"source_foot": [
+							1645.01818847656,
+							627.0
+						]
+					},
+					{
+						"atlas_position": [
+							1990,
+							344
+						],
+						"source_bounds": [
+							1826,
+							90,
+							334,
+							535
+						],
+						"source_foot": [
+							2009.56359863281,
+							625.0
+						]
+					}
+				],
+				"scale": 0.494505494505495,
+				"sha256": "2cc26724f23530078cf81be4cc2a08f4cfca2383b9d539354b6fad69aaf999aa",
+				"source": "art/人物/指挥官/向左图.png",
+				"render_scale": 0.14999999999999986
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							106,
+							658
+						],
+						"source_bounds": [
+							58,
+							94,
+							219,
+							519
+						],
+						"source_foot": [
+							161.950012207031,
+							613.0
+						]
+					},
+					{
+						"atlas_position": [
+							432,
+							663
+						],
+						"source_bounds": [
+							351,
+							95,
+							217,
+							510
+						],
+						"source_foot": [
+							443.696197509766,
+							605.0
+						]
+					},
+					{
+						"atlas_position": [
+							753,
+							663
+						],
+						"source_bounds": [
+							631,
+							103,
+							213,
+							510
+						],
+						"source_foot": [
+							722.450012207031,
+							613.0
+						]
+					},
+					{
+						"atlas_position": [
+							1070,
+							668
+						],
+						"source_bounds": [
+							912,
+							101,
+							207,
+							500
+						],
+						"source_foot": [
+							1009.53283691406,
+							601.0
+						]
+					},
+					{
+						"atlas_position": [
+							1401,
+							664
+						],
+						"source_bounds": [
+							1190,
+							103,
+							208,
+							508
+						],
+						"source_foot": [
+							1265.19848632813,
+							611.0
+						]
+					},
+					{
+						"atlas_position": [
+							1705,
+							663
+						],
+						"source_bounds": [
+							1472,
+							102,
+							277,
+							511
+						],
+						"source_foot": [
+							1578.25146484375,
+							613.0
+						]
+					},
+					{
+						"atlas_position": [
+							2007,
+							664
+						],
+						"source_bounds": [
+							1790,
+							103,
+							331,
+							509
+						],
+						"source_foot": [
+							1931.07836914063,
+							612.0
+						]
+					}
+				],
+				"scale": 0.520231213872832,
+				"sha256": "dc84c3318257cd25b24d271fe06d0b4fc01a67b04c1e014b4cf4f2c5c7d4bcad",
+				"source": "art/人物/指挥官/向右弓箭指挥官精灵图.png",
+				"render_scale": 0.1500000000000001
+			}
+		],
+		"elite_swordsman": [
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							76,
+							18
+						],
+						"source_bounds": [
+							82,
+							24,
+							379,
+							668
+						],
+						"source_foot": [
+							290.461669921875,
+							692.0
+						]
+					},
+					{
+						"atlas_position": [
+							425,
+							23
+						],
+						"source_bounds": [
+							686,
+							35,
+							384,
+							657
+						],
+						"source_foot": [
+							822.23779296875,
+							692.0
+						]
+					},
+					{
+						"atlas_position": [
+							699,
+							19
+						],
+						"source_bounds": [
+							1098,
+							31,
+							408,
+							666
+						],
+						"source_foot": [
+							1349.23706054688,
+							697.0
+						]
+					},
+					{
+						"atlas_position": [
+							1051,
+							19
+						],
+						"source_bounds": [
+							1681,
+							31,
+							406,
+							666
+						],
+						"source_foot": [
+							1852.22509765625,
+							697.0
+						]
+					}
+				],
+				"scale": 0.404191616766467,
+				"sha256": "59d424a18f62f328af5bd80e6ceafedb17e35e541a36705924141541ce8f6340",
+				"source": "art/人物/精锐刀手/四面立姿精灵图.png",
+				"render_scale": 0.15000000000000002
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							55,
+							338
+						],
+						"source_bounds": [
+							25,
+							132,
+							277,
+							451
+						],
+						"source_foot": [
+							200.897857666016,
+							583.0
+						]
+					},
+					{
+						"atlas_position": [
+							370,
+							342
+						],
+						"source_bounds": [
+							307,
+							139,
+							275,
+							445
+						],
+						"source_foot": [
+							491.504699707031,
+							584.0
+						]
+					},
+					{
+						"atlas_position": [
+							706,
+							346
+						],
+						"source_bounds": [
+							589,
+							144,
+							266,
+							438
+						],
+						"source_foot": [
+							746.747802734375,
+							582.0
+						]
+					},
+					{
+						"atlas_position": [
+							1035,
+							349
+						],
+						"source_bounds": [
+							869,
+							142,
+							261,
+							434
+						],
+						"source_foot": [
+							1012.00024414063,
+							576.0
+						]
+					},
+					{
+						"atlas_position": [
+							1326,
+							352
+						],
+						"source_bounds": [
+							1139,
+							140,
+							269,
+							428
+						],
+						"source_foot": [
+							1331.07495117188,
+							568.0
+						]
+					},
+					{
+						"atlas_position": [
+							1668,
+							350
+						],
+						"source_bounds": [
+							1493,
+							152,
+							279,
+							432
+						],
+						"source_foot": [
+							1646.99780273438,
+							584.0
+						]
+					},
+					{
+						"atlas_position": [
+							1977,
+							367
+						],
+						"source_bounds": [
+							1798,
+							176,
+							350,
+							403
+						],
+						"source_foot": [
+							1971.2841796875,
+							579.0
+						]
+					}
+				],
+				"scale": 0.598669623059867,
+				"sha256": "5dd04b5b8322688f932de2a58e4eb7037e294cf3172b0ceefdfb8c6695b63666",
+				"source": "art/人物/精锐刀手/向左剑术动作图.png",
+				"render_scale": 0.14999999999999997
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							115,
+							733
+						],
+						"source_bounds": [
+							61,
+							184,
+							236,
+							415
+						],
+						"source_foot": [
+							157.469482421875,
+							599.0
+						]
+					},
+					{
+						"atlas_position": [
+							441,
+							737
+						],
+						"source_bounds": [
+							350,
+							189,
+							232,
+							407
+						],
+						"source_foot": [
+							433.180297851563,
+							596.0
+						]
+					},
+					{
+						"atlas_position": [
+							749,
+							736
+						],
+						"source_bounds": [
+							608,
+							189,
+							248,
+							408
+						],
+						"source_foot": [
+							717.016296386719,
+							597.0
+						]
+					},
+					{
+						"atlas_position": [
+							1084,
+							736
+						],
+						"source_bounds": [
+							907,
+							188,
+							212,
+							409
+						],
+						"source_foot": [
+							984.046691894531,
+							597.0
+						]
+					},
+					{
+						"atlas_position": [
+							1405,
+							734
+						],
+						"source_bounds": [
+							1174,
+							185,
+							222,
+							413
+						],
+						"source_foot": [
+							1249.24401855469,
+							598.0
+						]
+					},
+					{
+						"atlas_position": [
+							1713,
+							727
+						],
+						"source_bounds": [
+							1430,
+							168,
+							240,
+							427
+						],
+						"source_foot": [
+							1530.45288085938,
+							595.0
+						]
+					},
+					{
+						"atlas_position": [
+							2025,
+							744
+						],
+						"source_bounds": [
+							1704,
+							205,
+							448,
+							391
+						],
+						"source_foot": [
+							1821.2265625,
+							596.0
+						]
+					}
+				],
+				"scale": 0.471621908878339,
+				"sha256": "f86c050a54dc6e6b40677a7e07d970657b0a65191523b6a6bb0cd1b35a04420a",
+				"source": "art/人物/精锐刀手/向右剑术动作图.png",
+				"render_scale": 0.20692499565569977
+			}
+		],
+		"enemy_archer": [
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							102.0,
+							18.0
+						],
+						"source_bounds": [
+							130.0,
+							20.0,
+							326.0,
+							659.0
+						],
+						"source_foot": [
+							272.884948730469,
+							679.0
+						]
+					},
+					{
+						"atlas_position": [
+							408.0,
+							20.0
+						],
+						"source_bounds": [
+							647.0,
+							23.0,
+							313.0,
+							656.0
+						],
+						"source_foot": [
+							823.234252929688,
+							679.0
+						]
+					},
+					{
+						"atlas_position": [
+							756.0,
+							22.0
+						],
+						"source_bounds": [
+							1223.0,
+							30.0,
+							236.0,
+							651.0
+						],
+						"source_foot": [
+							1330.837890625,
+							681.0
+						]
+					},
+					{
+						"atlas_position": [
+							1072.0,
+							23.0
+						],
+						"source_bounds": [
+							1729.0,
+							33.0,
+							257.0,
+							649.0
+						],
+						"source_foot": [
+							1846.2529296875,
+							682.0
+						]
+					}
+				],
+				"render_scale": 0.15,
+				"scale": 0.409711684370258,
+				"sha256": "1013a3e83bf170cbce2c1e758924a9f1a114b85c561f95e8c4f7622094697ba8",
+				"source": "art/人物/敌军弓手/弓手战士四视图.png"
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							94.0,
+							338.0
+						],
+						"source_bounds": [
+							24.0,
+							178.0,
+							217.0,
+							457.0
+						],
+						"source_foot": [
+							135.857940673828,
+							635.0
+						]
+					},
+					{
+						"atlas_position": [
+							415.0,
+							344.0
+						],
+						"source_bounds": [
+							286.0,
+							181.0,
+							209.0,
+							447.0
+						],
+						"source_foot": [
+							397.030944824219,
+							628.0
+						]
+					},
+					{
+						"atlas_position": [
+							742.0,
+							340.0
+						],
+						"source_bounds": [
+							542.0,
+							181.0,
+							212.0,
+							454.0
+						],
+						"source_foot": [
+							641.84521484375,
+							635.0
+						]
+					},
+					{
+						"atlas_position": [
+							1058.0,
+							342.0
+						],
+						"source_bounds": [
+							790.0,
+							181.0,
+							207.0,
+							451.0
+						],
+						"source_foot": [
+							895.72802734375,
+							632.0
+						]
+					},
+					{
+						"atlas_position": [
+							1364.0,
+							341.0
+						],
+						"source_bounds": [
+							1030.0,
+							181.0,
+							210.0,
+							453.0
+						],
+						"source_foot": [
+							1159.77954101563,
+							634.0
+						]
+					},
+					{
+						"atlas_position": [
+							1674.0,
+							341.0
+						],
+						"source_bounds": [
+							1295.0,
+							178.0,
+							267.0,
+							452.0
+						],
+						"source_foot": [
+							1441.08666992188,
+							630.0
+						]
+					},
+					{
+						"atlas_position": [
+							1995.0,
+							341.0
+						],
+						"source_bounds": [
+							1607.0,
+							178.0,
+							288.0,
+							453.0
+						],
+						"source_foot": [
+							1751.16357421875,
+							631.0
+						]
+					}
+				],
+				"render_scale": 0.15,
+				"scale": 0.590809628008753,
+				"sha256": "5f009d2f39dd9ce5ae9d756420ff604ece2b5787a8867155e38669f83df390d4",
+				"source": "art/人物/敌军弓手/向左图.png"
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							104.0,
+							658.0
+						],
+						"source_bounds": [
+							23.0,
+							86.0,
+							230.0,
+							523.0
+						],
+						"source_foot": [
+							132.275482177734,
+							609.0
+						]
+					},
+					{
+						"atlas_position": [
+							437.0,
+							661.0
+						],
+						"source_bounds": [
+							327.0,
+							90.0,
+							223.0,
+							519.0
+						],
+						"source_foot": [
+							411.584197998047,
+							609.0
+						]
+					},
+					{
+						"atlas_position": [
+							730.0,
+							664.0
+						],
+						"source_bounds": [
+							576.0,
+							92.0,
+							273.0,
+							513.0
+						],
+						"source_foot": [
+							711.780639648438,
+							605.0
+						]
+					},
+					{
+						"atlas_position": [
+							1079.0,
+							669.0
+						],
+						"source_bounds": [
+							909.0,
+							90.0,
+							224.0,
+							503.0
+						],
+						"source_foot": [
+							990.217529296875,
+							593.0
+						]
+					},
+					{
+						"atlas_position": [
+							1401.0,
+							662.0
+						],
+						"source_bounds": [
+							1191.0,
+							90.0,
+							231.0,
+							516.0
+						],
+						"source_foot": [
+							1268.19897460938,
+							606.0
+						]
+					},
+					{
+						"atlas_position": [
+							1700.0,
+							664.0
+						],
+						"source_bounds": [
+							1457.0,
+							95.0,
+							286.0,
+							512.0
+						],
+						"source_foot": [
+							1574.33679199219,
+							607.0
+						]
+					},
+					{
+						"atlas_position": [
+							2010.0,
+							667.0
+						],
+						"source_bounds": [
+							1790.0,
+							99.0,
+							339.0,
+							507.0
+						],
+						"source_foot": [
+							1926.84655761719,
+							606.0
+						]
+					}
+				],
+				"render_scale": 0.15,
+				"scale": 0.516252390057361,
+				"sha256": "f854cab4cb6310bd48192ea606c066746c2c36e50695ce298d56d315d91b7d4c",
+				"source": "art/人物/敌军弓手/向右图.png"
+			}
+		],
+		"enemy_spearman": [
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							90,
+							18
+						],
+						"source_bounds": [
+							189,
+							28,
+							322,
+							658
+						],
+						"source_foot": [
+							361.041870117188,
+							686.0
+						]
+					},
+					{
+						"atlas_position": [
+							420,
+							20
+						],
+						"source_bounds": [
+							664,
+							26,
+							325,
+							655
+						],
+						"source_foot": [
+							810.863159179688,
+							681.0
+						]
+					},
+					{
+						"atlas_position": [
+							768,
+							21
+						],
+						"source_bounds": [
+							1249,
+							35,
+							247,
+							653
+						],
+						"source_foot": [
+							1327.81323242188,
+							688.0
+						]
+					},
+					{
+						"atlas_position": [
+							1050,
+							19
+						],
+						"source_bounds": [
+							1673,
+							31,
+							313,
+							657
+						],
+						"source_foot": [
+							1845.28540039063,
+							688.0
+						]
+					}
+				],
+				"scale": 0.410334346504559,
+				"sha256": "260e70a7535224be6a3ee7604203a4b9dda907d603177ccc69a24603a3e48dcf",
+				"source": "art/人物/敌军长枪手/四向待机图.png",
+				"render_scale": 0.1500000000000001
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							115,
+							368
+						],
+						"source_bounds": [
+							67,
+							121,
+							213,
+							455
+						],
+						"source_foot": [
+							153.365112304688,
+							576.0
+						]
+					},
+					{
+						"atlas_position": [
+							432,
+							369
+						],
+						"source_bounds": [
+							339,
+							121,
+							207,
+							453
+						],
+						"source_foot": [
+							430.344055175781,
+							574.0
+						]
+					},
+					{
+						"atlas_position": [
+							749,
+							369
+						],
+						"source_bounds": [
+							611,
+							122,
+							209,
+							453
+						],
+						"source_foot": [
+							707.452697753906,
+							575.0
+						]
+					},
+					{
+						"atlas_position": [
+							1071,
+							368
+						],
+						"source_bounds": [
+							882,
+							122,
+							206,
+							454
+						],
+						"source_foot": [
+							975.031677246094,
+							576.0
+						]
+					},
+					{
+						"atlas_position": [
+							1392,
+							369
+						],
+						"source_bounds": [
+							1156,
+							123,
+							208,
+							453
+						],
+						"source_foot": [
+							1247.06640625,
+							576.0
+						]
+					},
+					{
+						"atlas_position": [
+							1700,
+							420
+						],
+						"source_bounds": [
+							1434,
+							219,
+							296,
+							356
+						],
+						"source_foot": [
+							1547.8466796875,
+							575.0
+						]
+					},
+					{
+						"atlas_position": [
+							1924,
+							426
+						],
+						"source_bounds": [
+							1696,
+							231,
+							429,
+							344
+						],
+						"source_foot": [
+							1990.74597167969,
+							575.0
+						]
+					}
+				],
+				"scale": 0.529269319987625,
+				"sha256": "198ae64870a538ea407a56fd4f53d6141d6d8a67b0cf0cde6570c268857fd550",
+				"source": "art/人物/敌军长枪手/向左攻击图.png",
+				"render_scale": 0.16817711824496118
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							96,
+							677
+						],
+						"source_bounds": [
+							61,
+							108,
+							201,
+							441
+						],
+						"source_foot": [
+							173.853149414063,
+							549.0
+						]
+					},
+					{
+						"atlas_position": [
+							418,
+							676
+						],
+						"source_bounds": [
+							336,
+							107,
+							204,
+							443
+						],
+						"source_foot": [
+							445.050811767578,
+							550.0
+						]
+					},
+					{
+						"atlas_position": [
+							742,
+							678
+						],
+						"source_bounds": [
+							615,
+							109,
+							205,
+							439
+						],
+						"source_foot": [
+							718.165466308594,
+							548.0
+						]
+					},
+					{
+						"atlas_position": [
+							1062,
+							675
+						],
+						"source_bounds": [
+							892,
+							106,
+							206,
+							444
+						],
+						"source_foot": [
+							993.894592285156,
+							550.0
+						]
+					},
+					{
+						"atlas_position": [
+							1379,
+							676
+						],
+						"source_bounds": [
+							1168,
+							106,
+							206,
+							442
+						],
+						"source_foot": [
+							1275.08947753906,
+							548.0
+						]
+					},
+					{
+						"atlas_position": [
+							1684,
+							736
+						],
+						"source_bounds": [
+							1427,
+							209,
+							250,
+							338
+						],
+						"source_foot": [
+							1560.90295410156,
+							547.0
+						]
+					},
+					{
+						"atlas_position": [
+							2001,
+							741
+						],
+						"source_bounds": [
+							1751,
+							215,
+							412,
+							329
+						],
+						"source_foot": [
+							1889.63317871094,
+							544.0
+						]
+					}
+				],
+				"scale": 0.570661791597024,
+				"sha256": "c9b1c434d6db8652252fe945e4e66adca05986795b9c72ede6e5aa004623e69d",
+				"source": "art/人物/敌军长枪手/向右攻击图.png",
+				"render_scale": 0.1609302323130275
+			}
+		],
+		"matchlock_gunner": [
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							79,
+							18
+						],
+						"source_bounds": [
+							140,
+							116,
+							356,
+							518
+						],
+						"source_foot": [
+							296.6275634765625,
+							634.0
+						]
+					},
+					{
+						"atlas_position": [
+							382,
+							25
+						],
+						"source_bounds": [
+							651,
+							127,
+							355,
+							506
+						],
+						"source_foot": [
+							840.9219970703125,
+							633.0
+						]
+					},
+					{
+						"atlas_position": [
+							695,
+							18
+						],
+						"source_bounds": [
+							1175,
+							122,
+							313,
+							518
+						],
+						"source_foot": [
+							1377.2977294921875,
+							640.0
+						]
+					},
+					{
+						"atlas_position": [
+							1066,
+							18
+						],
+						"source_bounds": [
+							1766,
+							122,
+							347,
+							518
+						],
+						"source_foot": [
+							1869.9195556640625,
+							640.0
+						]
+					}
+				],
+				"render_scale": 0.15,
+				"scale": 0.5212355212355212,
+				"sha256": "b541e47c3567fe037aab17867fd2a8f3a77060fa17a18e018f7e6601b33abbce",
+				"source": "art/人物/敌军鸟铳手/四向图.png"
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							64,
+							338
+						],
+						"source_bounds": [
+							25,
+							154,
+							233,
+							406
+						],
+						"source_foot": [
+							170.78456115722656,
+							560.0
+						]
+					},
+					{
+						"atlas_position": [
+							387,
+							350
+						],
+						"source_bounds": [
+							308,
+							157,
+							230,
+							388
+						],
+						"source_foot": [
+							448.1650390625,
+							545.0
+						]
+					},
+					{
+						"atlas_position": [
+							713,
+							357
+						],
+						"source_bounds": [
+							616,
+							168,
+							219,
+							378
+						],
+						"source_foot": [
+							747.5255737304688,
+							546.0
+						]
+					},
+					{
+						"atlas_position": [
+							1033,
+							352
+						],
+						"source_bounds": [
+							910,
+							164,
+							250,
+							385
+						],
+						"source_foot": [
+							1041.3349609375,
+							549.0
+						]
+					},
+					{
+						"atlas_position": [
+							1328,
+							352
+						],
+						"source_bounds": [
+							1218,
+							161,
+							247,
+							385
+						],
+						"source_foot": [
+							1387.544921875,
+							546.0
+						]
+					},
+					{
+						"atlas_position": [
+							1634,
+							337
+						],
+						"source_bounds": [
+							1490,
+							157,
+							270,
+							409
+						],
+						"source_foot": [
+							1679.9852294921875,
+							566.0
+						]
+					},
+					{
+						"atlas_position": [
+							1938,
+							349
+						],
+						"source_bounds": [
+							1800,
+							157,
+							325,
+							390
+						],
+						"source_foot": [
+							2014.3173828125,
+							547.0
+						]
+					}
+				],
+				"render_scale": 0.15,
+				"scale": 0.6650246305418719,
+				"sha256": "1bafe6e75324abe24267e84ff7fb34952d9a1b0335b44ca5f77ff992a2ac7cb7",
+				"source": "art/人物/敌军鸟铳手/向左图.png"
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							106,
+							697
+						],
+						"source_bounds": [
+							41,
+							167,
+							253,
+							397
+						],
+						"source_foot": [
+							134.1870880126953,
+							564.0
+						]
+					},
+					{
+						"atlas_position": [
+							449,
+							701
+						],
+						"source_bounds": [
+							343,
+							170,
+							248,
+							391
+						],
+						"source_foot": [
+							397.6208190917969,
+							561.0
+						]
+					},
+					{
+						"atlas_position": [
+							743,
+							698
+						],
+						"source_bounds": [
+							623,
+							170,
+							250,
+							395
+						],
+						"source_foot": [
+							722.2654418945312,
+							565.0
+						]
+					},
+					{
+						"atlas_position": [
+							1069,
+							709
+						],
+						"source_bounds": [
+							908,
+							174,
+							234,
+							376
+						],
+						"source_foot": [
+							997.21923828125,
+							550.0
+						]
+					},
+					{
+						"atlas_position": [
+							1396,
+							702
+						],
+						"source_bounds": [
+							1198,
+							170,
+							214,
+							389
+						],
+						"source_foot": [
+							1274.6551513671875,
+							559.0
+						]
+					},
+					{
+						"atlas_position": [
+							1707,
+							698
+						],
+						"source_bounds": [
+							1480,
+							165,
+							298,
+							396
+						],
+						"source_foot": [
+							1570.968505859375,
+							561.0
+						]
+					},
+					{
+						"atlas_position": [
+							2033,
+							703
+						],
+						"source_bounds": [
+							1792,
+							175,
+							350,
+							387
+						],
+						"source_foot": [
+							1874.2822265625,
+							562.0
+						]
+					}
+				],
+				"render_scale": 0.17507217309660192,
+				"scale": 0.5827031877523774,
+				"sha256": "e538eb00ef315cea88149d86ef0ea721abcba9fd0a413c82fa9ac5a043b0cc30",
+				"source": "art/人物/敌军鸟铳手/向右图.png"
+			}
+		],
+		"shield": [
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							74,
+							18
+						],
+						"source_bounds": [
+							73,
+							45,
+							384,
+							634
+						],
+						"source_foot": [
+							276.081512451172,
+							679.0
+						]
+					},
+					{
+						"atlas_position": [
+							416,
+							26
+						],
+						"source_bounds": [
+							663,
+							62,
+							319,
+							616
+						],
+						"source_foot": [
+							815.115356445313,
+							678.0
+						]
+					},
+					{
+						"atlas_position": [
+							726,
+							19
+						],
+						"source_bounds": [
+							1158,
+							50,
+							346,
+							633
+						],
+						"source_foot": [
+							1332.39099121094,
+							683.0
+						]
+					},
+					{
+						"atlas_position": [
+							1049,
+							19
+						],
+						"source_bounds": [
+							1729,
+							51,
+							285,
+							632
+						],
+						"source_foot": [
+							1895.91137695313,
+							683.0
+						]
+					}
+				],
+				"scale": 0.425867507886435,
+				"sha256": "f642f0058c4fcc1ae59d0294865e085968e486df47223d459e730026276350a6",
+				"source": "art/人物/长盾手/四姿守卫图.png",
+				"render_scale": 0.15000000000000013
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							84,
+							338
+						],
+						"source_bounds": [
+							45,
+							145,
+							227,
+							458
+						],
+						"source_foot": [
+							174.069351196289,
+							603.0
+						]
+					},
+					{
+						"atlas_position": [
+							384,
+							343
+						],
+						"source_bounds": [
+							314,
+							152,
+							271,
+							450
+						],
+						"source_foot": [
+							476.869689941406,
+							602.0
+						]
+					},
+					{
+						"atlas_position": [
+							724,
+							339
+						],
+						"source_bounds": [
+							630,
+							146,
+							222,
+							457
+						],
+						"source_foot": [
+							759.917663574219,
+							603.0
+						]
+					},
+					{
+						"atlas_position": [
+							1016,
+							347
+						],
+						"source_bounds": [
+							877,
+							159,
+							262,
+							444
+						],
+						"source_foot": [
+							1054.63525390625,
+							603.0
+						]
+					},
+					{
+						"atlas_position": [
+							1352,
+							344
+						],
+						"source_bounds": [
+							1170,
+							155,
+							238,
+							449
+						],
+						"source_foot": [
+							1319.748046875,
+							604.0
+						]
+					},
+					{
+						"atlas_position": [
+							1661,
+							347
+						],
+						"source_bounds": [
+							1447,
+							160,
+							287,
+							443
+						],
+						"source_foot": [
+							1615.92993164063,
+							603.0
+						]
+					},
+					{
+						"atlas_position": [
+							1932,
+							349
+						],
+						"source_bounds": [
+							1736,
+							163,
+							391,
+							440
+						],
+						"source_foot": [
+							1987.48168945313,
+							603.0
+						]
+					}
+				],
+				"scale": 0.589519650655022,
+				"sha256": "523e01eab5b0a9d4eb32afd9690f1cce5b9baa8995ec3b4849b77722433ec670",
+				"source": "art/人物/长盾手/向左动作图.png",
+				"render_scale": 0.14999999999999997
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							97,
+							658
+						],
+						"source_bounds": [
+							57,
+							94,
+							230,
+							524
+						],
+						"source_foot": [
+							179.271209716797,
+							618.0
+						]
+					},
+					{
+						"atlas_position": [
+							423,
+							663
+						],
+						"source_bounds": [
+							340,
+							100,
+							230,
+							515
+						],
+						"source_foot": [
+							450.628662109375,
+							615.0
+						]
+					},
+					{
+						"atlas_position": [
+							746,
+							661
+						],
+						"source_bounds": [
+							620,
+							102,
+							233,
+							520
+						],
+						"source_foot": [
+							726.404907226563,
+							622.0
+						]
+					},
+					{
+						"atlas_position": [
+							1060,
+							660
+						],
+						"source_bounds": [
+							909,
+							99,
+							222,
+							521
+						],
+						"source_foot": [
+							1027.00024414063,
+							620.0
+						]
+					},
+					{
+						"atlas_position": [
+							1383,
+							658
+						],
+						"source_bounds": [
+							1182,
+							99,
+							222,
+							524
+						],
+						"source_foot": [
+							1293.96423339844,
+							623.0
+						]
+					},
+					{
+						"atlas_position": [
+							1693,
+							673
+						],
+						"source_bounds": [
+							1438,
+							125,
+							302,
+							496
+						],
+						"source_foot": [
+							1568.70434570313,
+							621.0
+						]
+					},
+					{
+						"atlas_position": [
+							2006,
+							680
+						],
+						"source_bounds": [
+							1745,
+							141,
+							438,
+							482
+						],
+						"source_foot": [
+							1888.69140625,
+							623.0
+						]
+					}
+				],
+				"scale": 0.515267175572519,
+				"sha256": "c9bbc6ab70d5d62773233e8839af70f51243b2e3d5332724332269e34ee6f0ba",
+				"source": "art/人物/长盾手/向右动作图.png",
+				"render_scale": 0.15000000000000002
+			}
+		],
+		"spear": [
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							93,
+							18
+						],
+						"source_bounds": [
+							151,
+							37,
+							342,
+							634
+						],
+						"source_foot": [
+							309.614807128906,
+							671.0
+						]
+					},
+					{
+						"atlas_position": [
+							410,
+							18
+						],
+						"source_bounds": [
+							655,
+							37,
+							309,
+							634
+						],
+						"source_foot": [
+							819.801025390625,
+							671.0
+						]
+					},
+					{
+						"atlas_position": [
+							737,
+							16
+						],
+						"source_bounds": [
+							1170,
+							33,
+							301,
+							639
+						],
+						"source_foot": [
+							1319.04284667969,
+							672.0
+						]
+					},
+					{
+						"atlas_position": [
+							1058,
+							18
+						],
+						"source_bounds": [
+							1681,
+							35,
+							310,
+							636
+						],
+						"source_foot": [
+							1828.84875488281,
+							671.0
+						]
+					}
+				],
+				"scale": 0.425867507886435,
+				"sha256": "1ca3487552128c03afd09912bc912c5551a2117245c4313093a4003bd25fad1a",
+				"source": "art/人物/长枪手/明代村兵四视图角色设定.png",
+				"render_scale": 0.15000000000000013
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							112,
+							423
+						],
+						"source_bounds": [
+							58,
+							148,
+							203,
+							432
+						],
+						"source_foot": [
+							171.428970336914,
+							580.0
+						]
+					},
+					{
+						"atlas_position": [
+							434,
+							425
+						],
+						"source_bounds": [
+							313,
+							154,
+							201,
+							427
+						],
+						"source_foot": [
+							420.741882324219,
+							581.0
+						]
+					},
+					{
+						"atlas_position": [
+							748,
+							427
+						],
+						"source_bounds": [
+							564,
+							159,
+							203,
+							422
+						],
+						"source_foot": [
+							685.430847167969,
+							581.0
+						]
+					},
+					{
+						"atlas_position": [
+							1061,
+							428
+						],
+						"source_bounds": [
+							820,
+							158,
+							213,
+							420
+						],
+						"source_foot": [
+							957.49462890625,
+							578.0
+						]
+					},
+					{
+						"atlas_position": [
+							1386,
+							424
+						],
+						"source_bounds": [
+							1084,
+							148,
+							203,
+							430
+						],
+						"source_foot": [
+							1210.10620117188,
+							578.0
+						]
+					},
+					{
+						"atlas_position": [
+							1680,
+							442
+						],
+						"source_bounds": [
+							1350,
+							195,
+							309,
+							386
+						],
+						"source_foot": [
+							1536.45812988281,
+							581.0
+						]
+					},
+					{
+						"atlas_position": [
+							1924,
+							442
+						],
+						"source_bounds": [
+							1663,
+							194,
+							497,
+							387
+						],
+						"source_foot": [
+							2025.66369628906,
+							581.0
+						]
+					}
+				],
+				"scale": 0.430150581920004,
+				"sha256": "3abc0c3611e30135e5ef442e834a4743c84ff0837be5676daf96eb273e478020",
+				"source": "art/人物/长枪手/向左动作图.png",
+				"render_scale": 0.21794693286602337
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							125,
+							745
+						],
+						"source_bounds": [
+							38,
+							136,
+							227,
+							436
+						],
+						"source_foot": [
+							122.18335723877,
+							572.0
+						]
+					},
+					{
+						"atlas_position": [
+							452,
+							744
+						],
+						"source_bounds": [
+							317,
+							139,
+							211,
+							438
+						],
+						"source_foot": [
+							384.600555419922,
+							577.0
+						]
+					},
+					{
+						"atlas_position": [
+							768,
+							746
+						],
+						"source_bounds": [
+							576,
+							140,
+							215,
+							433
+						],
+						"source_foot": [
+							653.489807128906,
+							573.0
+						]
+					},
+					{
+						"atlas_position": [
+							1103,
+							747
+						],
+						"source_bounds": [
+							846,
+							138,
+							205,
+							432
+						],
+						"source_foot": [
+							888.458923339844,
+							570.0
+						]
+					},
+					{
+						"atlas_position": [
+							1417,
+							744
+						],
+						"source_bounds": [
+							1094,
+							137,
+							202,
+							438
+						],
+						"source_foot": [
+							1149.70300292969,
+							575.0
+						]
+					},
+					{
+						"atlas_position": [
+							1712,
+							775
+						],
+						"source_bounds": [
+							1305,
+							214,
+							377,
+							365
+						],
+						"source_foot": [
+							1419.67932128906,
+							579.0
+						]
+					},
+					{
+						"atlas_position": [
+							2035,
+							783
+						],
+						"source_bounds": [
+							1683,
+							230,
+							480,
+							345
+						],
+						"source_foot": [
+							1792.27465820313,
+							575.0
+						]
+					}
+				],
+				"scale": 0.420796698827981,
+				"sha256": "900d054c09ca69354d47e268ffe7d404256d59f9047693633734eaf9eb50c4e2",
+				"source": "art/人物/长枪手/向右动作图.png",
+				"render_scale": 0.2207477114616185
+			}
+		],
+		"sword_raider": [
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							89,
+							18
+						],
+						"source_bounds": [
+							125,
+							34,
+							329,
+							634
+						],
+						"source_foot": [
+							291.782409667969,
+							668.0
+						]
+					},
+					{
+						"atlas_position": [
+							415,
+							24
+						],
+						"source_bounds": [
+							704,
+							44,
+							325,
+							621
+						],
+						"source_foot": [
+							857.880493164063,
+							665.0
+						]
+					},
+					{
+						"atlas_position": [
+							758,
+							21
+						],
+						"source_bounds": [
+							1243,
+							45,
+							242,
+							629
+						],
+						"source_foot": [
+							1343.91223144531,
+							674.0
+						]
+					},
+					{
+						"atlas_position": [
+							1060,
+							21
+						],
+						"source_bounds": [
+							1742,
+							47,
+							254,
+							627
+						],
+						"source_foot": [
+							1883.95263671875,
+							674.0
+						]
+					}
+				],
+				"scale": 0.425867507886435,
+				"sha256": "657b7c5f9d43ffec1df142d3b927231d8329981140018b18efd555d9115af929",
+				"source": "art/人物/刀手/四向待机图.png",
+				"render_scale": 0.15000000000000013
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							112,
+							338
+						],
+						"source_bounds": [
+							101,
+							134,
+							175,
+							451
+						],
+						"source_foot": [
+							182.355285644531,
+							585.0
+						]
+					},
+					{
+						"atlas_position": [
+							410,
+							343
+						],
+						"source_bounds": [
+							357,
+							136,
+							216,
+							444
+						],
+						"source_foot": [
+							474.063598632813,
+							580.0
+						]
+					},
+					{
+						"atlas_position": [
+							741,
+							340
+						],
+						"source_bounds": [
+							654,
+							137,
+							185,
+							448
+						],
+						"source_foot": [
+							752.615112304688,
+							585.0
+						]
+					},
+					{
+						"atlas_position": [
+							1051,
+							343
+						],
+						"source_bounds": [
+							901,
+							137,
+							231,
+							443
+						],
+						"source_foot": [
+							1016.4326171875,
+							580.0
+						]
+					},
+					{
+						"atlas_position": [
+							1385,
+							340
+						],
+						"source_bounds": [
+							1223,
+							135,
+							174,
+							449
+						],
+						"source_foot": [
+							1315.24194335938,
+							584.0
+						]
+					},
+					{
+						"atlas_position": [
+							1679,
+							349
+						],
+						"source_bounds": [
+							1478,
+							150,
+							271,
+							433
+						],
+						"source_foot": [
+							1614.10107421875,
+							583.0
+						]
+					},
+					{
+						"atlas_position": [
+							1928,
+							358
+						],
+						"source_bounds": [
+							1738,
+							161,
+							398,
+							419
+						],
+						"source_foot": [
+							1992.47033691406,
+							580.0
+						]
+					}
+				],
+				"scale": 0.598669623059867,
+				"sha256": "3046e64c3a9f7bf3a21ac3f118a30bcee0d318aa1c4ef53b04a0fd51d935f733",
+				"source": "art/人物/刀手/左向刀手七帧动作精灵图.png",
+				"render_scale": 0.14999999999999997
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							101,
+							669
+						],
+						"source_bounds": [
+							67,
+							123,
+							196,
+							470
+						],
+						"source_foot": [
+							175.455932617188,
+							593.0
+						]
+					},
+					{
+						"atlas_position": [
+							424,
+							670
+						],
+						"source_bounds": [
+							361,
+							123,
+							207,
+							469
+						],
+						"source_foot": [
+							463.878540039063,
+							592.0
+						]
+					},
+					{
+						"atlas_position": [
+							748,
+							670
+						],
+						"source_bounds": [
+							640,
+							123,
+							185,
+							469
+						],
+						"source_foot": [
+							734.685607910156,
+							592.0
+						]
+					},
+					{
+						"atlas_position": [
+							1066,
+							670
+						],
+						"source_bounds": [
+							914,
+							123,
+							183,
+							469
+						],
+						"source_foot": [
+							1013.3505859375,
+							592.0
+						]
+					},
+					{
+						"atlas_position": [
+							1391,
+							669
+						],
+						"source_bounds": [
+							1186,
+							123,
+							189,
+							470
+						],
+						"source_foot": [
+							1275.78747558594,
+							593.0
+						]
+					},
+					{
+						"atlas_position": [
+							1687,
+							681
+						],
+						"source_bounds": [
+							1440,
+							144,
+							264,
+							449
+						],
+						"source_foot": [
+							1573.49353027344,
+							593.0
+						]
+					},
+					{
+						"atlas_position": [
+							2009,
+							687
+						],
+						"source_bounds": [
+							1757,
+							153,
+							413,
+							437
+						],
+						"source_foot": [
+							1887.27478027344,
+							590.0
+						]
+					}
+				],
+				"scale": 0.551772495396326,
+				"sha256": "39c3b39cad4667dc85c9f62dad0a257f4169cbf03ce1ebe16f1fb37029c76ebc",
+				"source": "art/人物/刀手/向右行走与挥刀动作.png",
+				"render_scale": 0.1561698226803844
+			}
+		],
+		"villager": [
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							98,
+							18
+						],
+						"source_bounds": [
+							237,
+							30,
+							295,
+							627
+						],
+						"source_foot": [
+							383.2387390136719,
+							657.0
+						]
+					},
+					{
+						"atlas_position": [
+							417,
+							18
+						],
+						"source_bounds": [
+							704,
+							29,
+							294,
+							627
+						],
+						"source_foot": [
+							852.4898071289062,
+							656.0
+						]
+					},
+					{
+						"atlas_position": [
+							753,
+							14
+						],
+						"source_bounds": [
+							1188,
+							27,
+							207,
+							638
+						],
+						"source_foot": [
+							1298.0877685546875,
+							665.0
+						]
+					},
+					{
+						"atlas_position": [
+							1078,
+							13
+						],
+						"source_bounds": [
+							1646,
+							27,
+							197,
+							639
+						],
+						"source_foot": [
+							1745.1339111328125,
+							666.0
+						]
+					}
+				],
+				"render_scale": 0.15,
+				"scale": 0.430622009569378,
+				"sha256": "5bc13cd7f4a3e0e2fc998020698432c11e216bbda89b180869fcf09c64441ed3",
+				"source": "art/人物/乡民/四象图.png"
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							112,
+							338
+						],
+						"source_bounds": [
+							82,
+							68,
+							181,
+							566
+						],
+						"source_foot": [
+							183.23867797851562,
+							634.0
+						]
+					},
+					{
+						"atlas_position": [
+							428,
+							344
+						],
+						"source_bounds": [
+							383,
+							72,
+							211,
+							554
+						],
+						"source_foot": [
+							493.92950439453125,
+							626.0
+						]
+					},
+					{
+						"atlas_position": [
+							747,
+							343
+						],
+						"source_bounds": [
+							672,
+							76,
+							234,
+							557
+						],
+						"source_foot": [
+							783.3199462890625,
+							633.0
+						]
+					},
+					{
+						"atlas_position": [
+							1061,
+							345
+						],
+						"source_bounds": [
+							977,
+							74,
+							197,
+							552
+						],
+						"source_foot": [
+							1101.14697265625,
+							626.0
+						]
+					},
+					{
+						"atlas_position": [
+							1390,
+							340
+						],
+						"source_bounds": [
+							1284,
+							71,
+							186,
+							562
+						],
+						"source_foot": [
+							1389.5224609375,
+							633.0
+						]
+					},
+					{
+						"atlas_position": [
+							1696,
+							354
+						],
+						"source_bounds": [
+							1558,
+							101,
+							248,
+							533
+						],
+						"source_foot": [
+							1692.4765625,
+							634.0
+						]
+					},
+					{
+						"atlas_position": [
+							1997,
+							364
+						],
+						"source_bounds": [
+							1843,
+							121,
+							286,
+							513
+						],
+						"source_foot": [
+							2017.598876953125,
+							634.0
+						]
+					}
+				],
+				"render_scale": 0.15,
+				"scale": 0.47703180212014135,
+				"sha256": "33778f68f0c35bf6771b6f2f0fe03a3c9f99d1dd5f8086c18cd2cc015dcfcadc",
+				"source": "art/人物/乡民/向左图.png"
+			},
+			{
+				"frames": [
+					{
+						"atlas_position": [
+							108,
+							658
+						],
+						"source_bounds": [
+							73,
+							126,
+							180,
+							512
+						],
+						"source_foot": [
+							173.176513671875,
+							638.0
+						]
+					},
+					{
+						"atlas_position": [
+							429,
+							669
+						],
+						"source_bounds": [
+							335,
+							129,
+							213,
+							493
+						],
+						"source_foot": [
+							433.44378662109375,
+							622.0
+						]
+					},
+					{
+						"atlas_position": [
+							732,
+							668
+						],
+						"source_bounds": [
+							618,
+							136,
+							228,
+							494
+						],
+						"source_foot": [
+							747.3988647460938,
+							630.0
+						]
+					},
+					{
+						"atlas_position": [
+							1083,
+							663
+						],
+						"source_bounds": [
+							939,
+							126,
+							172,
+							504
+						],
+						"source_foot": [
+							1010.8069458007812,
+							630.0
+						]
+					},
+					{
+						"atlas_position": [
+							1390,
+							670
+						],
+						"source_bounds": [
+							1197,
+							130,
+							219,
+							491
+						],
+						"source_foot": [
+							1292.9764404296875,
+							621.0
+						]
+					},
+					{
+						"atlas_position": [
+							1687,
+							681
+						],
+						"source_bounds": [
+							1481,
+							157,
+							290,
+							469
+						],
+						"source_foot": [
+							1619.578857421875,
+							626.0
+						]
+					},
+					{
+						"atlas_position": [
+							1996,
+							688
+						],
+						"source_bounds": [
+							1810,
+							176,
+							321,
+							456
+						],
+						"source_foot": [
+							1969.6839599609375,
+							632.0
+						]
+					}
+				],
+				"render_scale": 0.15,
+				"scale": 0.52734375,
+				"sha256": "e70663ee5348486c28e4328ad195c8dcb469d0308d9e360a9945f2cf00aa2803",
+				"source": "art/人物/乡民/向右图.png"
+			}
+		]
+	}
+}

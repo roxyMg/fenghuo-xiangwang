@@ -1,0 +1,195 @@
+{
+  "date": "2026-12-04",
+  "scope": "在东门瓮城和东侧道路周围试铺五款可部署设施。",
+  "tool": "Godot 4.7.2 Compatibility，按透明区域和脚底坐标合成。",
+  "art_sources": "docs/media/deployable_buildings_20261204/generation.json",
+  "map_sources": [
+    "assets/art/terrain/yongchang_base_landscape_03.png",
+    "docs/media/bridge_gate_revision_20261204/yongchang_surface_overlay_04.png",
+    "docs/media/bridge_gate_revision_20261204/yongchang_fortifications_overlay_03.png",
+    "docs/media/inner_housing_revision_20261204/yongchang_buildings_overlay.png"
+  ],
+  "layout": "data/maps/yongchang_compact_layout.json",
+  "footprint_reference": "docs/BUILDING_FOOTPRINTS.md",
+  "note": "每种建筑放置一款。兵营在东门瓮城西北空地，右侧留出兵空间。信号塔在瓮城东侧。箭塔、拒马和哨站在东侧来路周围，拒马设于未占用的路格。信号塔使用点亮造型作美术预览。",
+  "rect_convention": "图像矩形以 3840×2688 原幅左上为原点，顺序为 x、y、宽、高。占格从建筑西北格开始。",
+  "verification": [
+    "按建筑占位表和当前地图的地形与固定占用数据核对五处共 13 格，兵营东侧留空。拒马与门洞、桥位和村口集合点有间隔。",
+    "检查贴图有效像素与城防层、已有建筑层、水面格、桥面格和其他可部署贴图的重合，结果均为零。",
+    "Godot 4.7.2 隔离导入三张输出，核对尺寸及透明叠层。全图和东门近景已目视检查。"
+  ],
+  "outputs": [
+    {
+      "path": "docs/media/deployable_trial_20261204/yongchang_deployables_overlay.png",
+      "size": [
+        3840,
+        2688
+      ],
+      "transparent": true,
+      "sha256": "def37c6b3841b023c886853dde8ce39ea0d62fb470b807e622404a66ee33c05c"
+    },
+    {
+      "path": "docs/media/deployable_trial_20261204/yongchang_deployables_map_preview.png",
+      "size": [
+        1536,
+        1075
+      ],
+      "transparent": false,
+      "sha256": "c4e88195ff8e12d4b9e3cc789b84ccf5f9f3ad2fd311e0aaa7563f829e8efc35"
+    },
+    {
+      "path": "docs/media/deployable_trial_20261204/yongchang_deployables_east_gate_detail.png",
+      "size": [
+        1106,
+        770
+      ],
+      "transparent": false,
+      "sha256": "cd6d2b11fa691582e4d0cf434be4ca48584f2a506185e723ca74637a81b9847b"
+    }
+  ],
+  "status": "美术试铺，待接入建造流程。",
+  "canvas_px": [
+    3840,
+    2688
+  ],
+  "detail_source_rect": [
+    1456,
+    1064,
+    790,
+    550
+  ],
+  "map_bounds_xywh": [
+    -768,
+    -640,
+    3840,
+    2688
+  ],
+  "new_sprites_overlap_existing_art_pixels": 0,
+  "placements": [
+    {
+      "asset": "assets/art/buildings/yongchang_deployables_01/barracks.png",
+      "footprint_cells": [
+        3,
+        3
+      ],
+      "ground_rect_px": [
+        1568,
+        1152,
+        96,
+        96
+      ],
+      "kind": "barracks",
+      "name": "兵营",
+      "northwest_cell": [
+        25,
+        16
+      ],
+      "sprite_rect_px": [
+        1568,
+        1153,
+        96,
+        90
+      ]
+    },
+    {
+      "asset": "assets/art/buildings/yongchang_deployables_01/signal_tower.png",
+      "footprint_cells": [
+        1,
+        1
+      ],
+      "ground_rect_px": [
+        1696,
+        1344,
+        32,
+        32
+      ],
+      "kind": "signal",
+      "name": "信号塔",
+      "northwest_cell": [
+        29,
+        22
+      ],
+      "sprite_rect_px": [
+        1696,
+        1319,
+        33,
+        54
+      ]
+    },
+    {
+      "asset": "assets/art/buildings/yongchang_deployables_01/barricade.png",
+      "footprint_cells": [
+        1,
+        1
+      ],
+      "ground_rect_px": [
+        1984,
+        1504,
+        32,
+        32
+      ],
+      "kind": "barricade",
+      "name": "拒马",
+      "northwest_cell": [
+        38,
+        27
+      ],
+      "sprite_rect_px": [
+        1985,
+        1515,
+        31,
+        11
+      ]
+    },
+    {
+      "asset": "assets/art/buildings/yongchang_deployables_01/frontier_outpost.png",
+      "footprint_cells": [
+        1,
+        1
+      ],
+      "ground_rect_px": [
+        2080,
+        1504,
+        32,
+        32
+      ],
+      "kind": "outpost",
+      "name": "前沿哨站",
+      "northwest_cell": [
+        41,
+        27
+      ],
+      "sprite_rect_px": [
+        2079,
+        1505,
+        35,
+        28
+      ]
+    },
+    {
+      "asset": "assets/art/buildings/yongchang_deployables_01/arrow_tower.png",
+      "footprint_cells": [
+        1,
+        1
+      ],
+      "ground_rect_px": [
+        1920,
+        1536,
+        32,
+        32
+      ],
+      "kind": "arrow",
+      "name": "箭塔",
+      "northwest_cell": [
+        36,
+        28
+      ],
+      "sprite_rect_px": [
+        1920,
+        1511,
+        32,
+        54
+      ]
+    }
+  ]
+}

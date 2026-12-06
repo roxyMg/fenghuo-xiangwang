@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-03",
+  "provider": "OpenAI 内置 image_gen",
+  "model": "工具未返回具体模型",
+  "style_reference": "docs/media/art_direction_20261203/yongchang_wartime_map_preview.png",
+  "layout_source": "data/maps/yongchang_compact_layout.json",
+  "layout_guide": "复用 bake_ground 在内存中计算水面格。去掉盐田和桥面覆盖，保留桥下水面。生成 1920×1344 的临时水陆位置参考。",
+  "generations": [
+    {
+      "purpose": "移除参考图的上层内容，生成地图底板。",
+      "prompt": "精确编辑所附的《烽火相望》横幅地图参考图，制作一张可以沿同一构图继续叠图层的地形底板 PNG。把附件当作原构图和美术基准，像在原画中隐藏道路、生产区、建筑、道具层并手绘补齐遮挡区。保持原图的画布比例约 10:7、完整边界、100% 正俯视和原有布局；不裁切、不改变水路的相对位置、宽度和转角。\n\n底板画面只包含自然草地、河渠/护城河/河口水面、岸缘。保留原参考的地表美术：低饱和暖灰橄榄绿草地，柔和细小的水粉色块和很稀疏的浅淡短笔纹理，低饱和灰蓝青水面和少量细短横向灰蓝波纹，土褐与苔绿相间的很窄手绘岸线。底板比原参考更干净安静，草地和水面以大片均匀的平涂质感为主，有手绘微微不齐的细线、质感和轻度色差。岸沿贴水，一个窄岸边，局部薄薄的深浅变化，不画成高崖或厚石砌墙。画面无物体投影或整体明暗渐变。\n\n尽可能在原有像素位置复画每条真正的水路，按附件的拓扑（不要凭空添连通或换比例）：靠左约 11.5% 处的笔直细外渠，上边进入、在底边以上结束，并与 y=83% 附近的南侧横渠相交；左中环绕城址的窄护城河轮廓，位于约 x=18%-43%、y=20%-75%，保留东面中段绕瓮城向右凸出的折形（最外伸至 x=49%），护城河两横边与两竖边完整；堡内约 x=26% 和 34% 两条细直南北水渠及原有少量短而直的支渠；x=59% 主干渠从上边入画直通下方河口，约 y=30% 向右经横渠转向 x=84% 南下，依照参考再接南侧横渠，保留约 x=70% 的东部中间细纵渠及对应短支渠；右下角开阔蓝灰河口，原来沿右下部斜斜弯曲的土岸、南部接水小渠及半岛轮廓均在原位。把原桥、码头、闸位置露出的被遮挡河段按两端同宽连贯补画水纹，让连续水道真正连续。保留靠左上单独短分渠。沟渠以接近直角的手绘转弯，海岸则自然细微曲折。\n\n移除全部浅色道路、石板路、田埂和农田、右上八座蓝色矩形盐田及盐堆、城墙城台城门、房屋、围墙院子、桥、栈桥/码头、旗帜、船、所有角色、树木/树林、灌木、独立石头、道具、烟和阴影。空处补与周围同色、同笔触的连贯草地，包括原先左边树林带、右上盐田区和原城墙基底。盐田不是本层保留的水路，其八个位置直接补平滑草地。桥位和覆盖河道的设施移除后补回连续蓝色水面。清除被移除物件的轮廓、遮罩边界、地块印迹和栅格。纯地图画面，满幅，无边框、无发光、无装饰、无说明、无标记、无文字。不要重想地图，只把这张参考图还原到裸地形的状态。"
+    },
+    {
+      "purpose": "补回四段在第一版中简化的短支渠。",
+      "prompt": "以第一张图为唯一编辑底稿：它是已完成的手绘地形底板。第二张是带道路和建筑的原图，仅用于核对几条短支水渠的端点。对第一张图做极小范围的补画，像手工修图只画以下五条遗漏的短蓝色支渠，其他像素、画面比例、纹理、地形和渠线尽可能原样保留。以下坐标是第一张图按画幅约 1500×1050 显示时的像素位置，可以按比例换算：\n1. 左边城内西纵渠（x=388），在 y=706 向左画一条约 45 像素的短水平蓝色死端支渠，直达约 x=342，与 y=656 已有的左短支渠平行。\n2. 左边城内东纵渠（x=512），在 y=655 向右画一条约 40 像素的短水平蓝色死端支渠，直达约 x=552，位于已有 y=555 与 y=706 右短支渠之间。\n3. 画面右边最外侧的纵渠（x=1260），在 y=470 向左补约 80 像素长的水平死端支渠，左端约 x=1180。\n4. 同一最右纵渠（x=1260），在 y=670 向左补约 80 像素长的水平死端支渠，左端约 x=1180。\n5. 参照第二张图逐一核对这四个新增短支渠。第一张已存在的东部中间渠向右的 y=470、670 两条保持其原样；右侧每个长方形的两个短支渠的端头中间都要留一段完整的草地（约 x=1140 至 x=1180），不能相连。第一张已存在的全部水系与海岸照旧，尤其保留沿画布底部的连通水网和两个独立长条。不要另加第五条水渠。\n\n新增线段与近邻已有短支渠完全一致，窄、横平、宽约 10 至 12 像素，有深一线窄岸、灰蓝水色和淡小水纹，端头近直角、与水干线自然并口。严格只编辑这四个微小部位。原完成稿只含橄榄绿草地、灰蓝水面和窄土褐岸缘，仍然只保留这三项。不要从第二张图带回任何道路、农田、盐田、城墙、屋舍、桥、树、石头、人物或物体投影。保持第一张图满幅同画布比例、整体笔触和颜色。"
+    },
+    {
+      "purpose": "使用项目水陆位置参考和第二版手绘风格，生成最终采用的底板。",
+      "prompt": "Create the production base landscape of the Godot map in image one. Image 1 is the exact pixel registration master, a two-color map exported from the current project, with an exact 10:7 aspect ratio. Edit this image in place visually; Image 2 is a hand-painted style sample, not the geometry to copy. Apply the painting and gouache style from image 2 while matching every land/water silhouette and absolute position from image 1. Follow image 1 literally, as if its blue pixels form a selection mask for painting water and its olive pixels a selection mask for painting grass. Keep the outer edges in their full extent, no crop, no margin, no translation, no perspective, no turn. Cartographic true top-down. Rendering in the largest available exact 10:7. This is a real 120 by 84 tile map, do not print any grid, but do not shift or grow/shrink any channel, split, right angle, narrower passage, coast contour, isolated northwestern canal, or dead-end branch. Preserve exactly where every color goes at sides and intersections. Some details intentionally differ from the style sample. Give the west inner north-south canal the short lateral sections of Image 1 including the one above its middle. The east side's main river and small grid drainage run through precisely the same pixels as Image 1. Keep all land in Image 1 as land. Put a hairline hand-painted brown bank along the boundary; it can subtly round the staircase corners only on the scale of a tiny brush, so the coastline still follows the geometry master. Slightly irregular ink line, thin bank rather than a retaining wall. Apply desaturated olive-grey textured gouache grass with very sparse tiny flat grass pen marks on the land, desaturated grey-blue painted water with faint short horizontal ripples, and longer faint ripples only in the wide lower-right estuary. Gentle, restrained detail for a backdrop. Match the low-saturation color and painterly feel of the Image 2 example. Keep the map purely grassland, water and narrow bank. No farmland, salt pans, gates, roads, villages, buildings, cliffs, rocks, bushes, ships, bridges, figures, shadows from objects, text, or labels. Do not introduce any terrain features from the style image that do not exist in the first image. Preserve Image 1's geometry as the highest priority."
+    }
+  ],
+  "selected_asset": "assets/art/terrain/yongchang_base_landscape_01.png",
+  "generated_pixels": [
+    1499,
+    1049
+  ],
+  "final_pixels": [
+    3840,
+    2688
+  ],
+  "map_top_left": [
+    -768,
+    -640
+  ],
+  "project_grid": [
+    120,
+    84
+  ],
+  "pixels_per_cell": [
+    32,
+    32
+  ],
+  "export": "高质量双三次等比重采样，居中裁去合计约 0.43 个源像素的左右超宽部分，保存为不透明 RGB PNG。",
+  "sha256": "40d0a25b747da9e358b6ac6e1ce3651023c5811e14d0790ba608c65942fbd9cd",
+  "validation": {
+    "image": "目视检查全图，画面为草地、水面和河岸。",
+    "godot": "Godot 4.7.2 Compatibility 在独立工程无界面导入并验证纹理尺寸、图层覆盖矩形与 mipmap。成品尚未引用到玩法场景。",
+    "approximate_land_water": "用格心像素的蓝红通道差估算水陆，与项目底层参考有 9,860 / 10,080 格同类。手绘水岸有局部偏移，正式接入时仍需对照关卡校准。"
+  }
+}

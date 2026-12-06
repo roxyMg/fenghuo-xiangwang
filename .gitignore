@@ -3,6 +3,10 @@
 /builds/
 *.tmp
 
+# Python authoring-tool caches
+__pycache__/
+*.py[cod]
+
 # Local MCP tools, bridge captures and machine-specific connection settings
 .tools/
 .mcp/
@@ -12,3 +16,7 @@
 .DS_Store
 Thumbs.db
 *.bak
+
+.agent/
+
+.agents/

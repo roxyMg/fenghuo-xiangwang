@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-04",
+  "scope": "按用户指定的已确认整图风格简化六款建筑。",
+  "references": {
+    "style": {
+      "path": "docs/media/art_direction_20261203/yongchang_wartime_map_preview.png",
+      "sha256": "cbca153c46b3936c6c7bad938af0c6565d967aafa1d8cde7ce87c2dab1f5b93c",
+      "crop_regions_xywh": [
+        [
+          347,
+          18,
+          64,
+          67
+        ],
+        [
+          639,
+          195,
+          64,
+          67
+        ],
+        [
+          312,
+          275,
+          64,
+          67
+        ]
+      ],
+      "role": "从用户附件放大两处房屋和一处宗祠示意，作为色块、线条和细节密度参考。"
+    },
+    "previous_art": "docs/media/building_art_20261204/generation.json",
+    "previous_shapes": "每张 v1 图分别用于保持建筑类别、形制和朝向。"
+  },
+  "generation": {
+    "provider": "OpenAI 内置 ImageGen，工具未返回具体模型",
+    "common_prompt": "Precisely redraw the ONE isolated building from Image 1 as a very simple hand-painted miniature game sprite. Image 1 gives the existing building function, orientation, roof silhouette, and footprint. Image 2, the three small blue-roof map building close-ups, is the STRICT authority for visible detail, simple value masses, color and graphic treatment. The user has rejected the existing level of detail. Make a dramatically simpler new painting, like the buildings in Image 2 as displayed at an actual footprint of only about 35 screen pixels, while preserving the original building identity and camera. Draw blue charcoal-grey roof and pale warm cream wall using big uninterrupted matte gouache blocks separated by a dark slate-brown hand-drawn contour. The visible roof is an almost plain blue-gray fill, with just a dark band under the ridge and 4 to 6 straight/slightly bowed broad continuous vertical ribs across the whole front-facing slope. No individual tile shapes, no repeated cross-row seams or scallops, no roof texture hatch or roof speckles. The ridgeline is one restrained continuous dark/gray line with subtly upswept ends, like Image 2. Front wall should have 2 or 3 flat ivory blocks, simple large chocolate-brown posts, flat dark-brown door and optional little flat square charcoal window only if indicated. No tiny windows, lattice, handles, boards grains, cracked plaster, stains, bricks or visible grit. Stone base is one thin simple gray swipe if needed. Only a few muted colors. Slight modeled secondary tone on the side and a little human unevenness in the contours, readable rather than weathered realism. Orthographic top-down-ish fixed game map camera. The actual composition should follow Image 1 north orientation and silhouette; Image 2's surroundings are only a style context. Export only the single new sprite on genuine fully transparent RGBA, with no exterior shadow, halo, backdrop, ground, extra props, text, grass, characters, platform or water. Leave real clear alpha at the four corners. Every shape is comfortably within the canvas.",
+    "export": "保留六张生成稿原始像素与透明度。试铺取实际轮廓并等比摆放。",
+    "assets": {
+      "village_house_wide_front": {
+        "input": "assets/art/buildings/yongchang_buildings_01/village_house_wide_front.png",
+        "path": "assets/art/buildings/yongchang_buildings_02/village_house_wide_front.png",
+        "pixels": [
+          1536,
+          1024
+        ],
+        "sha256": "2c5b2f33463f29bacb3d1339c6b2f5300b638efcf5b5ad6f783ce930297f0cdf",
+        "prompt_suffix": "Retain the broad, low single-story three-bay silhouette and square stone foot of the old house. Front at screen bottom, long roof ridge east–west. Draw two ivory flanking bays, one unadorned simple timber door in the middle, at most two single tiny dark window marks with no interior lines. Use six or fewer continuous roof ribs. Reference Image 2's small village house rendering should be recognizable immediately. Broad roughly 1.6:1 silhouette."
+      },
+      "village_house_compact_front": {
+        "input": "assets/art/buildings/yongchang_buildings_01/village_house_compact_front.png",
+        "path": "assets/art/buildings/yongchang_buildings_02/village_house_compact_front.png",
+        "pixels": [
+          1374,
+          1145
+        ],
+        "sha256": "010603a8687de42cdee7877cec95cbf9c0c6c44e9e0b6c0a9946f80ba19e8f7b",
+        "prompt_suffix": "Keep one smaller, two-bay rural house front toward bottom, slightly short slate-blue gabled roof, crisp shape similar in simplicity to the middle house in Image 2. Bottom has one off-center flat dark warm wood door and one square window in pale cream wall, two or three brown support strokes. Use 4–5 broad uninterrupted roof ribs. No little trim lines. Blocky but plausible traditional compact proportions, about 1.2–1.3:1."
+      },
+      "village_house_rear": {
+        "input": "assets/art/buildings/yongchang_buildings_01/village_house_rear.png",
+        "path": "assets/art/buildings/yongchang_buildings_02/village_house_rear.png",
+        "pixels": [
+          1536,
+          1024
+        ],
+        "sha256": "a9dff66dc13605519b34b442f544a96d85d2031f9f4ec631cb661e6cbdf6aeb3",
+        "prompt_suffix": "This northern-facing building's door is away from viewer. Show a broad East–West slate roof and only the short cream rear wall, one tiny dark square high opening and a quiet ground line at bottom. Keep 5–6 uninterrupted broad roof ribs. The rear visible wall is a nearly unbroken light color with at most thin end posts. Keep same gray-blue roof and style as the reference houses; do not flip camera or draw a door or porch."
+      },
+      "salt_work_shed": {
+        "input": "assets/art/buildings/yongchang_buildings_01/salt_work_shed.png",
+        "path": "assets/art/buildings/yongchang_buildings_02/salt_work_shed.png",
+        "pixels": [
+          1402,
+          1122
+        ],
+        "sha256": "1f59ed58aed0b7ca4d51d963d290b26234bd0f6f93d65e440b8d78ada8596a95",
+        "prompt_suffix": "Keep the squat salt workshop footprint. Make a simple blue-grey roof with only 4–5 broad uninterrupted ribs, two large timber posts, and one dark recessed square work bay beside the solid warm cream wall. A single subdued ochre gray L-shaped stroke in the closed bay can suggest a stove. Bare shapes only. No hearth brick joints, flame smoke, objects, or separate roof. Use just softly irregular contour and flat hues."
+      },
+      "ancestral_hall": {
+        "input": "assets/art/buildings/yongchang_buildings_01/ancestral_hall.png",
+        "path": "assets/art/buildings/yongchang_buildings_02/ancestral_hall.png",
+        "pixels": [
+          1731,
+          909
+        ],
+        "sha256": "f7544025b973ba802e2debee99f1766b699740015b7b999f552a5f1bb260b398",
+        "prompt_suffix": "Keep the wider three-bay main hall and restrained upswept dark slate-blue eave, with only 5–6 uninterrupted broad roof ribs, short porch posts in soft brown, plain deep brown center door and light cream panels at both sides. Like the rightmost ancestral structure in Image 2, wide, plain, hand-painted and legible from high top view. One gray short sill shape. No carved trim, layered roof, brick line or lattice. More established than a small house through width and strong entry, with the same very simple detail level. Shape roughly 1.9:1."
+      },
+      "ancestral_wing_side": {
+        "input": "assets/art/buildings/yongchang_buildings_01/ancestral_wing_side.png",
+        "path": "assets/art/buildings/yongchang_buildings_02/ancestral_wing_side.png",
+        "pixels": [
+          1055,
+          1491
+        ],
+        "sha256": "b51d34ed8449533e3d7ee1d303f1ccd5adcaa14564266a451ada4f617c92759e",
+        "prompt_suffix": "Keep the distinctly slender side-wing building, long from top to bottom, with right-facing short visible front. Roof ridge must stay vertical on screen. The simplicity rule for this side orientation is 3–4 broad lengthwise muted roof bands with no tile marks or repeating seams. Quiet narrow cream wall band, two short brown posts and one little plain dark right-side entry block. Very slim grey-blue roof and a small beige south gable. Maintain slim straight nearly rectangular footprint and top-down angle. No projecting step or sloped isometric skew."
+      }
+    }
+  },
+  "art_direction": "灰蓝屋面归并为大色块和少数连续瓦垄，暖灰白墙与旧木色柱保留基本形体，用少量门窗和工作间形状区分建筑。",
+  "trial": {
+    "layout": "data/maps/yongchang_compact_layout.json",
+    "world_rect": [
+      -768,
+      -640,
+      3840,
+      2688
+    ],
+    "grid": [
+      120,
+      84
+    ],
+    "unchanged_underlay": [
+      "assets/art/terrain/yongchang_base_landscape_03.png",
+      "docs/media/bridge_gate_revision_20261204/yongchang_surface_overlay_04.png",
+      "docs/media/bridge_gate_revision_20261204/yongchang_fortifications_overlay_03.png"
+    ],
+    "total_building_placements": 19,
+    "refuge_perimeter_walls": 5,
+    "placement_note": "位置和朝向按既有布局核对。五段宗祠低墙采用 v1 原像素，入口保持透明。东南临渠小屋继续使用视觉收檐，右沿不越过图中 x2233。",
+    "visual_verification": "用与 v1 相同画幅和裁区目视比较，灰蓝屋面和门窗在整图缩放下仍能区分。19 处建筑在抽样中未覆盖水面、道路、院墙或城防。"
+  },
+  "outputs": [
+    {
+      "path": "docs/media/building_style_revision_20261204/yongchang_buildings_overlay.png",
+      "pixels": [
+        3840,
+        2688
+      ],
+      "sha256": "d4c2320bb87102c097d606603e2a33751c96185cb1943aab9fff53b8e4ffe347"
+    },
+    {
+      "path": "docs/media/building_style_revision_20261204/yongchang_buildings_preview.png",
+      "pixels": [
+        1536,
+        1075
+      ],
+      "sha256": "e22165956816872799aa992ed9e0ca86f35f8685dd20afe8c1102f017697a249"
+    },
+    {
+      "path": "docs/media/building_style_revision_20261204/yongchang_buildings_detail.png",
+      "pixels": [
+        1180,
+        872
+      ],
+      "sha256": "748ae7fe3e9a16714e2484924c84518e07ae921f7f1bd17fcea642a7f2acb312"
+    }
+  ],
+  "validation": "Godot 4.7.2 Compatibility 独立工程完成六张源 PNG 的加载、透明通道及 mipmap 核对，并导入建筑叠层和两张预览。未改真实场景、碰撞或布局数据。"
+}

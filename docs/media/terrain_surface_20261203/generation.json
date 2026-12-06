@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-03",
+  "provider": "OpenAI 内置 ImageGen",
+  "model": "工具未返回具体模型",
+  "inputs": {
+    "project_art_reference": "docs/media/art_direction_20261203/yongchang_wartime_map_preview.png",
+    "project_art_reference_sha256": "cbca153c46b3936c6c7bad938af0c6565d967aafa1d8cde7ce87c2dab1f5b93c",
+    "layering_base": "assets/art/terrain/yongchang_base_landscape_01.png",
+    "layering_base_generation": "docs/media/art_direction_20261203/yongchang_base_landscape_generation.json",
+    "attached_base_note": "附件中的底图为生成原稿，整图试铺使用项目内等比重采样后的 3840×2688 版本。",
+    "attached_base_sha256": "bd5bf0a0577152342f1d15166de7293811cf9f74b0af683145cecaecd8028bc5",
+    "bridge_detail_reference": "docs/media/terrain_revision_20261203/bridge_reference_enlarged.png",
+    "salt_detail_reference": "docs/media/terrain_revision_20261203/salt_reference.png"
+  },
+  "generation": {
+    "transparent_background": true,
+    "common_prompt": "Create ONE isolated environment sprite for the original 2D Chinese historical strategy game 烽火相望. Image 1 is a project-owned overview reference. Follow its simple hand-painted ink-and-gouache style, extremely low-saturation earthy palette, flat orthographic view from straight overhead, playful slightly irregular edges and fine restrained texture. Image 2 fixes the muted olive-grey and slate-blue palette that the asset will be layered on. Use these images only for artistic reference, not as backgrounds. Preserve a real fully transparent RGBA background all around, with plenty of clean transparent margin. Keep every extremity fully inside the image. Output only one sprite, centered and large in the canvas. Matte painterly colors, subtle texture, small-scale game readability. No checkerboard pattern baked into the image, no opaque background, no landscape around the sprite, no halo, no cast shadow outside the sprite, no diffuse gradient to the background, no UI or text.",
+    "assets": {
+      "road": {
+        "output": "assets/art/terrain/yongchang_surface_01/road_horizontal.png",
+        "pixels": [
+          2172,
+          724
+        ],
+        "sha256": "e606ab6eb1891afe292d53d722edfc21c02efd942b090a1378e1282a64dd4734",
+        "first_generation_prompt_suffix": "Asset: a single long, horizontally aligned, flat, pale dusty sandy-tan old road strip like the broad main roads in Image 1. The paintable road shape occupies about 6:1 width-to-height. The top and bottom edges have very slight linear brush irregularities, but stay generally straight and parallel, constant thickness. Cut both ends square, straight vertical boundaries, full-width with identical color at the ends, suitable for cropping and joining into corners and t-junctions. Do not round, taper, or cap the ends. The center reads as one coherent solid road surface. Include a few faint engraved, slightly irregular paving seams in a thin sandy tint as in the reference, with even feature size throughout. Avoid conspicuous rows of cobbles, glowing highlights, borders or raised curbs, stepping stones, perspective, chunky outlines, cracks, plants, and grass. True overhead. Select a very wide output canvas about 3:1, with safe alpha margin around the road. It will be fitted to a 64-world-unit main road, so keep line texture readable and very low contrast at small size.",
+        "selected_generation": "首轮稿"
+      },
+      "bridge": {
+        "output": "assets/art/terrain/yongchang_surface_01/stone_bridge_horizontal.png",
+        "pixels": [
+          1254,
+          1254
+        ],
+        "sha256": "6220e0ea363d979a3c5c7450180a768142b02730f18cd86afe645bd22d23e109",
+        "first_generation_prompt_suffix": "Asset: one very compact historical Chinese pale taupe stone footbridge as it appears in Image 1 over the vertical canals. The deck goes horizontally LEFT to RIGHT, a road-width entrance on each side. Close to rectangular and slightly broader across the span than front-to-back (target total visible deck and railing silhouette about 1.3:1). True orthographic straight overhead, so the whole walking deck is visible and its two entrances are identical and level. A few flat warm greige flagstones, a very thin delicate dark oatmeal edge, and one low shallow curved hand-painted slim parapet along the TOP edge and one along the BOTTOM edge only. Tops of parapets resemble short antique masonry strokes. A slight bow in the two rails is enough to suggest an arch. Show NO large arch opening or underside facade, no isometric piers, no projection shadow, no bulging steps, no vertical end caps across the entrances. Bridge is just the compact sprite; no river, no road outside it, no riverbed, no grass, no wood object, no travelers. It needs to match the dusty beige roads in the project reference and to look natural rotated a quarter turn.",
+        "selected_generation": "局部参考修订稿",
+        "selected_prompt": "Redraw the isolated top-down pale greige stone bridge in Image 1 to match the small compact silhouette in the project close-up Image 2. Image 2 is an object-shape and color reference only. The new design is very compact: visible sprite body width only 1.25 times total visible height, like a 5×4 rectangle. Use a SQUARE image canvas. Roughly place the sprite x 20% to 80% and y 26% to 74%, no longer. Build two slender slightly bowed parallel rails, one on top and one on bottom, which both span nearly the entire length of the warm beige deck. Their ends align just inside the left and right entrances. Shorten or entirely remove the long protruding approaches beyond the rails seen in Image 1; at most a very small landing just beyond each parapet (5% of the bridge). Cross horizontally left to right. Open entrances connect directly to a 2D road, no sill at either end, no gate, no horizontal curb at the ends. Same hand-painted faded limestone and gently irregular understated outlines, true overhead. A hairline darker edge can show the bridge's thickness without an obvious front-facing arch or deep shadows. Keep transparent pixels everywhere outside the shape, no road, water, grass, text, props, borders framing the canvas, or other objects. Only one new compact sprite."
+      },
+      "rice_field": {
+        "output": "assets/art/terrain/yongchang_surface_01/rice_field.png",
+        "pixels": [
+          1448,
+          1086
+        ],
+        "sha256": "db6a35b008d3c836e65999a59c3cfcf89a23d1efa3445a370ed72d8d56c1ac80",
+        "first_generation_prompt_suffix": "Asset: one isolated rectangular crop plot like the many ochre farm plots immediately east of the walled fort in Image 1. Full plot proportion near 4:3, edges parallel to the screen, direct overhead. Paint a cohesive muted yellow-ochre harvest plot with around eight compatible diagonal rows (bottom-left to top-right) of low simplified rice leaves, lightly brushed fine grains and olive-brown grooves, same low contrast, muted warm-gold value and one thin slightly irregular earth rim as Image 1. No tall standing stalks, no bunches of wheat, no hay bales, no fence, no surrounding green lawn. A few tiny harvest tips may extend just beyond the thin earth rim. Use natural clipped alpha, with no dark border or blurry soft outline. Keep the rows delicate and close to the texture of the reference, so this reads as working farmland when seen from a distance, and can be reused at different map footprints. The subject is one flat crop plot only.",
+        "selected_generation": "首轮稿"
+      },
+      "salt_pan": {
+        "output": "assets/art/terrain/yongchang_surface_01/salt_pan.png",
+        "pixels": [
+          1254,
+          1254
+        ],
+        "sha256": "88601c95da691cc1fd34537719e4b082eb82e8c120f27f788e146b1511c35a72",
+        "first_generation_prompt_suffix": "Asset: one individual horizontal rectangular saltern from the row at the upper-right of Image 1, about 7:4 wide relative to depth, straight overhead. A single simple shallow slate-blue saltwater pool in a hairline muted sandy grey-brown earthen/stone berm extremely close to the reference. Very few horizontal desaturated water strokes. Exactly one small off-white salt pile, drawn as a single humble cream triangular/rounded painted mound within near the lower-right inside edge, far smaller than the pool (width about one-fifth of pool), with soft matte shading. Outer edge rectangular, corners only slightly rounded with restrained hand-drawn ink edges, ultra-thin shallow berm, no terrace relief or deep basin walls. No exterior grass pad, surrounding ground, levee road, extra heaps, other pools, basket, sign, long shadow, bright blue neon, border white outline, glints or isometric wall. Slate-blue water harmonious with Image 2. The whole one-pan sprite can be repeated as eight separate pieces.",
+        "selected_generation": "局部参考修订稿",
+        "selected_prompt": "Redraw one isolated salt evaporation pan in the style of the sample sprite in Image 1, but use the exact 7:4 overall object proportions and much thinner rim of one blue rectangular pan from Image 2. Image 2 is the actual project reference. Use a SQUARE transparent canvas, and put the visible salt pool and its rim from x=12% to 88%, and from y=28.3% to 71.7%; the actual subject ratio MUST be between 1.70 and 1.80 width to depth. Do not draw an elongated banner. The hand-painted earth rim is a very thin muted straw grey-brown line, with only a minimal dark contour. Match the flat desaturated grey-blue water and restrained tiny horizontal ripples of the map. Paint a single low ivory salt pile in the lower right INSIDE the pool, about 16% of the pool width, with no circular wake. Maintain direct orthographic top-down view, simple antique China 2D game art with gouache texture. Everything outside the rim is completely transparent RGBA. No exterior grass, no white background, no shadow, no road, no village, and no second pan. Only one new sprite."
+      }
+    },
+    "processing": "四张独立采用稿原样复制。素材自带 RGBA 透明度。试铺另按有效 Alpha 边界取样、旋转和缩放。"
+  },
+  "trial_placement": {
+    "layout": "data/maps/yongchang_compact_layout.json",
+    "world_rect": [
+      -768,
+      -640,
+      3840,
+      2688
+    ],
+    "grid": [
+      120,
+      84
+    ],
+    "px_per_world_unit": 1,
+    "road_widths": [
+      32,
+      40,
+      48,
+      64
+    ],
+    "field_count": 32,
+    "road_count": 52,
+    "bridge_count": 29,
+    "north_south_bridges": 6,
+    "salt_pan_count": 8,
+    "salt_pan_footprint": [
+      224,
+      128
+    ],
+    "preview_note": "按当前地图数据排布道路、桥、农田和盐池，以手绘底图的蓝色水面约束田、路覆盖。盐池等比放入占地。桥面按道路轴向摆放，试铺微调部分跨度和一处桥面位置，使桥头接到手绘河岸。",
+    "overlay": {
+      "path": "docs/media/terrain_surface_20261203/yongchang_surface_overlay.png",
+      "pixels": [
+        3840,
+        2688
+      ],
+      "sha256": "94c43e4a0bb2bd3ff0c588d76988f46ec6149bd2ef754f3420144e64618a2e7e"
+    },
+    "preview": {
+      "path": "docs/media/terrain_surface_20261203/yongchang_surface_preview.png",
+      "pixels": [
+        1536,
+        1075
+      ],
+      "sha256": "4c160f94b35cca9ebfdc4a49e899bf7980270390a804ab687a3510b98d840fa3"
+    },
+    "water_check": "14 处原桥位的名义跨度短于底图上抽样的水面跨度。试铺校准后，29 座桥的中心线检查均覆盖对应水面。这是视觉校验，正式接入需核对桥面与通行格。"
+  },
+  "verification": {
+    "engine": "Godot 4.7.2 Compatibility 独立工程无界面导入。四张源素材通过加载、真实 Alpha、多级纹理验证，试铺 PNG 与叠放预览均通过导入。",
+    "base_sha256": "40d0a25b747da9e358b6ac6e1ce3651023c5811e14d0790ba608c65942fbd9cd",
+    "runtime": "本轮只生产素材并制作叠放预览，未引用到主地图。"
+  }
+}

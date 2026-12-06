@@ -1,0 +1,597 @@
+{
+  "date": "2026-12-04",
+  "scope": "按照圈注在内城补 8 处民房并重排外村组团，生成南北向屋脊的民房，按用户纠正移除两侧墙面。",
+  "tool": "OpenAI Codex 内置 ImageGen；具体模型标识未返回。Godot 4.7.2 Compatibility 用于合成与验证。",
+  "source_asset": {
+    "path": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+    "imagegen_output_filename": "exec-06451140-8f79-47f0-958f-87adf258563c.png",
+    "canvas_px": [
+      1086,
+      1448
+    ],
+    "transparent": true,
+    "sprite_rect": [
+      271,
+      103,
+      540,
+      1242
+    ],
+    "notes": "屋脊沿南北方向。贴图只露两片屋瓦与下方带门的正面山墙。正式素材保存生成原图。",
+    "sha256": "48c43ee75c5642193c788ca4c7894f31fb6169b0168034ece20c8d138ad85e3d"
+  },
+  "generation": {
+    "inputs": [
+      "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+      "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+      "codex-clipboard-d92ccd44-3256-4b2e-aa23-3f9fa8efc475.png"
+    ],
+    "first_prompt": "Draw precisely ONE new original 2D Godot map sprite, a vertical north–south farmhouse companion to the ordinary houses for the user's historic Zhejiang village game 烽火相望. Reference images 1 and 2 define the exact approved art style, color, size category, proportions of wall height to facade and outline. Reference image 3 is solely a placement/orientation example: use the direction of the roof ridge of the upper house in that image, with a near gable end toward the bottom and the ridge extending up the canvas. Do not copy any specific structure, detail, props or textures from that scene. The new building is firmly rotated in the world so the dominant long axis is VERTICAL (north–south) in screen space from top to bottom. The ridge runs up and down the image, within about 4 degrees of truly vertical, not diagonal or horizontal. Read as a long, narrow, one-storey house, roof visible from the same elevated orthographic map camera: clear shallow gable on the lower short end, a small recessed wooden plank doorway centered in that gable (faces bottom toward a lane), and an understated small shutter on the visible long side if required. Keep posts vertical. Broad slate blue-gray roof slopes, only 4–7 softly painted grooves, low ridge curl, warm creamy plaster and muted walnut columns, short understated gray-beige stone base, hand-drawn strong round dark warm-brown contours. The style is the same soft matte gouache and simplified color planes as references 1 and 2; avoid delicate repeated tile, brick, embroidery or ornament. Main silhouette should visibly read as north-south; target visible width about 70–76% of total height, enough to sit next to a crosswise house as a village pair. Footing projects only slightly forward. Straight parallel orthographic projection, gentle upper-left light, suitable for a continuous map and clear at about 37 screen pixels long. Center the entire full-roof building inside a genuine RGBA transparent canvas with clear border around its silhouette. One structure only, alpha 0 beyond the building. No ground patch, dirt, oversized platform, shadow outside footprint, courtyard, tools, ornaments, props, garden, other buildings, signage, letters, 3D look, photorealism or painterly fog.",
+    "edit_reference": "exec-5ce7faea-a8a0-4539-8b5f-7fc94df52ad7.png",
+    "final_prompt": "Edit the attached original vertical farmhouse sprite to remove the visible side wall. This is a focused viewpoint repair for the user's 2D hand-painted Godot map. View from exactly on the main north–south ridge line centered above the bottom end of the house, straight along that long axis, no camera yaw. The architectural rule is absolute: only show two roof slopes and the SINGLE short front gable facade low on the screen. On BOTH LEFT and RIGHT under the long sides of the roof, the next pixels are transparent. Remove the entire cream return wall, the window, and the diagonal side foundation/stone strips on the right. Do not show an equivalent return wall, corner strip, plaster wedge, door or side base on either side, including a tiny strip. No left or right long side faces are visible at all. Continue the dark hand-drawn roof contour smoothly, keep balanced roof slopes, center the vertical ridge precisely, and keep the doorway, small step and foundation centered across the single front facade with a horizontal bottom. Keep the recognizable old front gable, warm ivory plaster, timber color, muted gray-blue roof, few broad tile marks, handpainted gouache shading and outlines. Make only a modest projection adjustment if needed for the short face and roof to be centered: target a slender visible overall width about 60–70% of its height, with roof still clearly projecting far up the canvas. Left-right symmetry in overall structural silhouette, subtle asymmetry only in painted surface marks. Architecturally one building, rendered at the elevated Godot map angle, no perspective vanishing points. Actual transparent RGBA surrounds even the narrow long side eaves: no exterior shadow, ground, background or outlines outside the object. No red annotation, props, text or extra items."
+  },
+  "map": {
+    "previous_trial": "docs/media/courtyard_revision_20261204/generation.json",
+    "layout": "data/maps/yongchang_compact_layout.json",
+    "references": [
+      "用户提供的圈注试铺图（全图画幅 1536×1075）",
+      "codex-clipboard-d92ccd44-3256-4b2e-aa23-3f9fa8efc475.png",
+      "codex-clipboard-4dcb5e7d-11b9-4335-84c5-cdf397f624cc.png"
+    ],
+    "marked_centers_in_preview_px": [
+      [
+        331,
+        337
+      ],
+      [
+        365,
+        367
+      ],
+      [
+        560,
+        399
+      ],
+      [
+        556,
+        463
+      ],
+      [
+        568,
+        595
+      ],
+      [
+        367,
+        633
+      ],
+      [
+        347,
+        736
+      ],
+      [
+        570,
+        737
+      ]
+    ],
+    "underlay_order": [
+      "assets/art/terrain/yongchang_base_landscape_03.png",
+      "docs/media/bridge_gate_revision_20261204/yongchang_surface_overlay_04.png",
+      "docs/media/bridge_gate_revision_20261204/yongchang_fortifications_overlay_03.png"
+    ],
+    "placement_notes": [
+      "横屋常用 100×70 像素，竖屋常用 68×96 像素，正殿试铺为 118×63 像素。以投影主轴长度对齐体量，狭窄渠岸与宗祠院内按可用宽度收窄。",
+      "15 栋外村民房沿现有村路用横竖前后组合，相邻屋檐部分叠压并保留门阶。使用原盐作棚素材。",
+      "8 处圈注均有摆位。六处在院外；院内西侧用竖屋替代原试铺西厢房，东侧标记处补竖屋，旗台向西移，南院门净宽保留 64 像素。",
+      "布置坐标以 3840×2688 原幅叠层左上为原点，矩形顺序为 x、y、宽、高。"
+    ],
+    "outputs": [
+      {
+        "path": "docs/media/inner_housing_revision_20261204/yongchang_buildings_overlay.png",
+        "size": [
+          3840,
+          2688
+        ],
+        "transparent": true,
+        "sha256": "005b56e8cd030efc30d65b8d8cae41533148a89e53e37d317bfbbd05ae8a99f5"
+      },
+      {
+        "path": "docs/media/inner_housing_revision_20261204/yongchang_buildings_preview.png",
+        "size": [
+          1536,
+          1075
+        ],
+        "transparent": false,
+        "sha256": "960f04dd66586939319736e82a2d855b189a40a9fa9068bac084557fe7b1f4ca"
+      },
+      {
+        "path": "docs/media/inner_housing_revision_20261204/yongchang_inner_city_detail.png",
+        "size": [
+          1088,
+          1248
+        ],
+        "transparent": false,
+        "sha256": "37f377e3f625ca013556d1c14f374cd089bcd7643d0c671d764fef58a53e57e2"
+      },
+      {
+        "path": "docs/media/inner_housing_revision_20261204/yongchang_courtyard_detail.png",
+        "size": [
+          492,
+          632
+        ],
+        "transparent": false,
+        "sha256": "5412ca7a2b7f682c5fe11b294bcfb26308a1a8019c85c542e933f0ac4ba9950d"
+      },
+      {
+        "path": "docs/media/inner_housing_revision_20261204/yongchang_village_groups_detail.png",
+        "size": [
+          1008,
+          488
+        ],
+        "transparent": false,
+        "sha256": "445baaf3fd844aa23d12b0527d389db7021e87248d3664e5ff900432e0afe125"
+      }
+    ],
+    "world_bounds_xywh": [
+      -768.0,
+      -640.0,
+      3840.0,
+      2688.0
+    ],
+    "counts": {
+      "city_house": 6,
+      "courtyard_heritage": 3,
+      "courtyard_house": 2,
+      "exterior_house": 15,
+      "retained_shed": 1
+    },
+    "artwork_source_rects": {
+      "assets/art/buildings/yongchang_buildings_03/salt_work_shed.png": [
+        186,
+        260,
+        1052,
+        637
+      ],
+      "assets/art/buildings/yongchang_buildings_04/ancestral_courtyard_flag.png": [
+        219,
+        71,
+        582,
+        1387
+      ],
+      "assets/art/buildings/yongchang_buildings_04/ancestral_courtyard_low_wall.png": [
+        78.0,
+        312.0,
+        2016.0,
+        98.0
+      ],
+      "assets/art/buildings/yongchang_buildings_04/ancestral_courtyard_paving.png": [
+        1.0,
+        0.0,
+        991.0,
+        1586.0
+      ],
+      "assets/art/buildings/yongchang_buildings_04/ancestral_hall_front.png": [
+        229,
+        252,
+        1074,
+        577
+      ],
+      "assets/art/buildings/yongchang_buildings_04/ancestral_side_room_front.png": [
+        238,
+        289,
+        835,
+        687
+      ],
+      "assets/art/buildings/yongchang_buildings_04/ancestral_wing_front.png": [
+        322,
+        337,
+        894,
+        492
+      ],
+      "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png": [
+        375,
+        252,
+        790,
+        628
+      ],
+      "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png": [
+        350,
+        209,
+        834,
+        621
+      ],
+      "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png": [
+        271,
+        103,
+        540,
+        1242
+      ]
+    },
+    "placements": [
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "NorthHouse02",
+        "rect": [
+          1297,
+          150,
+          68,
+          96
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "NorthHouse01",
+        "rect": [
+          888,
+          154,
+          68,
+          96
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "NorthHouse03",
+        "rect": [
+          945,
+          224,
+          100,
+          70
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "NorthHouse04",
+        "rect": [
+          1206,
+          225,
+          100,
+          70
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "NorthEastHouse01",
+        "rect": [
+          1710,
+          277,
+          68,
+          96
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "NorthEastHouse02",
+        "rect": [
+          1768,
+          325,
+          100,
+          70
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "NorthEastHouse03",
+        "rect": [
+          1879,
+          499,
+          68,
+          96
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_03/salt_work_shed.png",
+        "kind": "retained_shed",
+        "mirror": false,
+        "name": "NorthEastHouse04",
+        "rect": [
+          1861,
+          593,
+          70,
+          43
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/ancestral_hall_front.png",
+        "kind": "courtyard_heritage",
+        "mirror": false,
+        "name": "AncestralHall",
+        "rect": [
+          821,
+          721,
+          118,
+          63
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/ancestral_side_room_front.png",
+        "kind": "courtyard_heritage",
+        "mirror": false,
+        "name": "EastShelterWing",
+        "rect": [
+          916,
+          819,
+          34,
+          28
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "courtyard_house",
+        "marked_center_preview": [
+          331.0,
+          337.0
+        ],
+        "mirror": false,
+        "name": "WestShelterWing",
+        "rect": [
+          808,
+          800,
+          40,
+          90
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "courtyard_house",
+        "marked_center_preview": [
+          365.0,
+          367.0
+        ],
+        "mirror": false,
+        "name": "CourtyardEastHouse",
+        "rect": [
+          912,
+          851,
+          40,
+          84
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/ancestral_courtyard_flag.png",
+        "kind": "courtyard_heritage",
+        "mirror": false,
+        "name": "RefugeFlag",
+        "rect": [
+          815,
+          891,
+          23,
+          54
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "city_house",
+        "marked_center_preview": [
+          560.0,
+          399.0
+        ],
+        "mirror": false,
+        "name": "InnerEastLaneNorth",
+        "rect": [
+          1361,
+          965,
+          65,
+          86
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "kind": "city_house",
+        "marked_center_preview": [
+          556.0,
+          463.0
+        ],
+        "mirror": false,
+        "name": "InnerEastLaneSouth",
+        "rect": [
+          1349,
+          1125,
+          99,
+          69
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "city_house",
+        "marked_center_preview": [
+          568.0,
+          595.0
+        ],
+        "mirror": false,
+        "name": "InnerEastCentral",
+        "rect": [
+          1390,
+          1442,
+          65,
+          91
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "city_house",
+        "marked_center_preview": [
+          367.0,
+          633.0
+        ],
+        "mirror": false,
+        "name": "InnerWestCentral",
+        "rect": [
+          898,
+          1528,
+          59,
+          88
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "SouthEastHouse02",
+        "rect": [
+          2052,
+          1650,
+          100,
+          70
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "SouthEastHouse03",
+        "rect": [
+          2158,
+          1633,
+          67,
+          92
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "SouthEastHouse01",
+        "rect": [
+          1807,
+          1779,
+          68,
+          96
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "kind": "city_house",
+        "marked_center_preview": [
+          347.0,
+          736.0
+        ],
+        "mirror": false,
+        "name": "InnerSouthWest",
+        "rect": [
+          817,
+          1826,
+          99,
+          69
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "kind": "city_house",
+        "marked_center_preview": [
+          570.0,
+          737.0
+        ],
+        "mirror": false,
+        "name": "InnerSouthEast",
+        "rect": [
+          1375,
+          1827,
+          100,
+          69
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "SouthEastHouse04",
+        "rect": [
+          1837,
+          1864,
+          100,
+          70
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "SouthHouse01",
+        "rect": [
+          1327,
+          2297,
+          68,
+          96
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_right.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "SouthHouse03",
+        "rect": [
+          1240,
+          2374,
+          100,
+          70
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_vertical.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "SouthHouse02",
+        "rect": [
+          1604,
+          2469,
+          68,
+          96
+        ]
+      },
+      {
+        "asset": "assets/art/buildings/yongchang_buildings_04/village_house_face_left.png",
+        "kind": "exterior_house",
+        "mirror": false,
+        "name": "SouthHouse04",
+        "rect": [
+          1664,
+          2513,
+          100,
+          70
+        ]
+      }
+    ],
+    "courtyard_paving_rect": [
+      800,
+      704,
+      160,
+      256
+    ],
+    "home_mask_overlap_pixels": {
+      "bridge": 0,
+      "field": 0,
+      "fort": 0,
+      "road": 0,
+      "water": 0
+    },
+    "inner_city_detail_source_rect": [
+      630,
+      500,
+      1360,
+      1560
+    ],
+    "north_village_detail_source_rect": [
+      785,
+      39,
+      1260,
+      610
+    ]
+  },
+  "verification": [
+    "Godot 4.7.2 独立导入并加载竖屋和五张输出，验证尺寸、透明通道、源纹理 mipmap 及南院门入口净空。",
+    "21 栋院外与村落住宅的贴图掩膜在水面格、道路格、桥面格、田块格和城防像素上重合数均为零。院内两处竖屋贴院侧摆放。",
+    "目视检查竖屋像素边缘、内城圈注区域、石板院落通路及村落搭配。"
+  ],
+  "status": "美术试铺，正式关卡待接入。"
+}

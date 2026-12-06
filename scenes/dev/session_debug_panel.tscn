@@ -1,0 +1,62 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/dev/session_debug_panel.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.19, 0.25, 0.22, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="SessionDebugPanel" type="PanelContainer"]
+offset_right = 900.0
+offset_bottom = 56.0
+theme_override_styles/panel = SubResource("StyleBox_panel")
+script = ExtResource("1")
+
+[node name="Content" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Status" type="VBoxContainer" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="PhaseLabel" type="Label" parent="Content/Status"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.90, 0.86, 1)
+theme_override_font_sizes/font_size = 15
+text = "第 1 / 5 日 · 白天部署"
+
+[node name="MaterialsLabel" type="Label" parent="Content/Status"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.78, 0.59, 1)
+theme_override_font_sizes/font_size = 12
+text = "工料 12  /  开发回合验证"
+
+[node name="NextPhase" type="Button" parent="Content"]
+custom_minimum_size = Vector2(128, 44)
+layout_mode = 2
+focus_mode = 0
+text = "开始夜晚"
+
+[node name="ClearNight" type="Button" parent="Content"]
+custom_minimum_size = Vector2(168, 44)
+layout_mode = 2
+tooltip_text = "开发验证：手动报告本夜敌军已清空。当前未接入实际刷怪与战斗，不代表真实波次结束。"
+focus_mode = 0
+disabled = true
+text = "测试：本夜已清空"
+
+[node name="ResetRun" type="Button" parent="Content"]
+custom_minimum_size = Vector2(112, 44)
+layout_mode = 2
+tooltip_text = "重新载入地图验证场景，重置日数、工料、玩家、镜头与预演开关。Home 仅将角色归位。"
+focus_mode = 0
+text = "重置整局"

@@ -1,0 +1,352 @@
+{
+  "date": "2026-12-06",
+  "godot": "4.7.2 Compatibility",
+  "source_png_count": 48,
+  "suites": [
+    {
+      "name": "art-sprites",
+      "script": "res://tests/test_art_sprites.gd",
+      "checks": 695,
+      "failures": 0
+    },
+    {
+      "name": "user-art",
+      "script": "res://tests/test_user_art.gd",
+      "checks": 81,
+      "failures": 0
+    },
+    {
+      "name": "session",
+      "script": "res://tests/test_game_session.gd",
+      "checks": 52,
+      "failures": 0
+    },
+    {
+      "name": "lumber-manager",
+      "script": "res://tests/test_lumber_manager.gd",
+      "checks": 26,
+      "failures": 0
+    },
+    {
+      "name": "ally-recovery",
+      "script": "res://tests/test_ally_recovery.gd",
+      "checks": 23,
+      "failures": 0
+    },
+    {
+      "name": "rule-closeout",
+      "script": "res://tests/test_rule_closeout.gd",
+      "checks": 15,
+      "failures": 0
+    },
+    {
+      "name": "map",
+      "script": "res://tests/test_yongchang_map.gd",
+      "checks": 57,
+      "failures": 0
+    },
+    {
+      "name": "compact-map",
+      "script": "res://tests/test_yongchang_compact_map.gd",
+      "checks": 169,
+      "failures": 0
+    },
+    {
+      "name": "map-session",
+      "script": "res://tests/test_yongchang_session.gd",
+      "checks": 99,
+      "failures": 0
+    },
+    {
+      "name": "combat-prototype",
+      "script": "res://tests/test_combat_prototype.gd",
+      "checks": 58,
+      "failures": 0
+    },
+    {
+      "name": "signal-defense",
+      "script": "res://tests/test_signal_defense.gd",
+      "checks": 29,
+      "failures": 0
+    },
+    {
+      "name": "platform-battery",
+      "script": "res://tests/test_platform_battery.gd",
+      "checks": 35,
+      "failures": 0
+    },
+    {
+      "name": "gates",
+      "script": "res://tests/test_gates.gd",
+      "checks": 26,
+      "failures": 0
+    },
+    {
+      "name": "scout-intel",
+      "script": "res://tests/test_scout_intel.gd",
+      "checks": 28,
+      "failures": 0
+    },
+    {
+      "name": "player-health",
+      "script": "res://tests/test_player_health.gd",
+      "checks": 17,
+      "failures": 0
+    },
+    {
+      "name": "combat-debug-panel",
+      "script": "res://tests/test_combat_debug_panel.gd",
+      "checks": 18,
+      "failures": 0
+    },
+    {
+      "name": "gameplay-stages",
+      "script": "res://tests/test_gameplay_stages.gd",
+      "checks": 33,
+      "failures": 0
+    },
+    {
+      "name": "evacuation",
+      "script": "res://tests/test_evacuation.gd",
+      "checks": 44,
+      "failures": 0
+    },
+    {
+      "name": "civilian-gates",
+      "script": "res://tests/test_civilian_gates.gd",
+      "checks": 27,
+      "failures": 0
+    },
+    {
+      "name": "evacuation-integration",
+      "script": "res://tests/test_evacuation_integration.gd",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "roadblock",
+      "script": "res://tests/test_roadblock.gd",
+      "checks": 38,
+      "failures": 0
+    },
+    {
+      "name": "night-evacuation",
+      "script": "res://tests/test_night_evacuation.gd",
+      "checks": 29,
+      "failures": 0
+    },
+    {
+      "name": "follower-orders",
+      "script": "res://tests/test_follower_orders.gd",
+      "checks": 25,
+      "failures": 0
+    },
+    {
+      "name": "unit-selection",
+      "script": "res://tests/test_unit_selection.gd",
+      "checks": 36,
+      "failures": 0
+    },
+    {
+      "name": "ally-spacing",
+      "script": "res://tests/test_ally_spacing.gd",
+      "checks": 17,
+      "failures": 0
+    },
+    {
+      "name": "bridge-traffic",
+      "script": "res://tests/test_bridge_traffic.gd",
+      "checks": 10,
+      "failures": 0
+    },
+    {
+      "name": "escort-orders",
+      "script": "res://tests/test_escort_orders.gd",
+      "checks": 35,
+      "failures": 0
+    },
+    {
+      "name": "civilian-enemy-passage",
+      "script": "res://tests/test_civilian_enemy_passage.gd",
+      "checks": 17,
+      "failures": 0
+    },
+    {
+      "name": "east-expansion",
+      "script": "res://tests/test_east_expansion.gd",
+      "checks": 42,
+      "failures": 0
+    },
+    {
+      "name": "sword-raider",
+      "script": "res://tests/test_sword_raider.gd",
+      "checks": 36,
+      "failures": 0
+    },
+    {
+      "name": "elite-swordsman",
+      "script": "res://tests/test_elite_swordsman.gd",
+      "checks": 35,
+      "failures": 0
+    },
+    {
+      "name": "spearman",
+      "script": "res://tests/test_spearman.gd",
+      "checks": 49,
+      "failures": 0
+    },
+    {
+      "name": "ranged-raiders",
+      "script": "res://tests/test_ranged_raiders.gd",
+      "checks": 44,
+      "failures": 0
+    },
+    {
+      "name": "ranged-bridge",
+      "script": "res://tests/test_ranged_bridge.gd",
+      "checks": 12,
+      "failures": 0
+    },
+    {
+      "name": "ranged-integration",
+      "script": "res://tests/test_ranged_integration.gd",
+      "checks": 15,
+      "failures": 0
+    },
+    {
+      "name": "ground-soldier",
+      "script": "res://tests/test_ground_soldier.gd",
+      "checks": 19,
+      "failures": 0
+    },
+    {
+      "name": "ground-interception",
+      "script": "res://tests/test_ground_interception.gd",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "barracks-footprints",
+      "script": "res://tests/test_barracks_footprints.gd",
+      "checks": 24,
+      "failures": 0
+    },
+    {
+      "name": "barracks-integration",
+      "script": "res://tests/test_barracks_integration.gd",
+      "checks": 11,
+      "failures": 0
+    },
+    {
+      "name": "assault-carrier-actor",
+      "script": "res://tests/test_assault_carrier_actor.gd",
+      "checks": 25,
+      "failures": 0
+    },
+    {
+      "name": "assault-routes",
+      "script": "res://tests/test_assault_routes.gd",
+      "checks": 20,
+      "failures": 0
+    },
+    {
+      "name": "assault-carriers",
+      "script": "res://tests/test_assault_carriers.gd",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "carrier-projectiles",
+      "script": "res://tests/test_carrier_projectiles.gd",
+      "checks": 7,
+      "failures": 0
+    },
+    {
+      "name": "tutorial-outcome",
+      "script": "res://tests/test_tutorial_outcome.gd",
+      "checks": 39,
+      "failures": 0
+    },
+    {
+      "name": "main-menu",
+      "script": "res://tests/test_main_menu.gd",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "camera-bounds",
+      "script": "res://tests/test_map_camera_bounds.gd",
+      "checks": 18,
+      "failures": 0
+    },
+    {
+      "name": "battle-hud",
+      "script": "res://tests/test_battle_hud.gd",
+      "checks": 32,
+      "failures": 0
+    },
+    {
+      "name": "wave-schedule",
+      "script": "res://tests/test_wave_schedule.gd",
+      "checks": 29,
+      "failures": 0
+    },
+    {
+      "name": "wave-editor",
+      "script": "res://tests/test_wave_editor.gd",
+      "checks": 15,
+      "failures": 0
+    },
+    {
+      "name": "tiger-emplacement",
+      "script": "res://tests/test_tiger_emplacement.gd",
+      "checks": 16,
+      "failures": 0
+    },
+    {
+      "name": "defense-command",
+      "script": "res://tests/test_defense_command.gd",
+      "checks": 25,
+      "failures": 0
+    },
+    {
+      "name": "day-night-lighting",
+      "script": "res://tests/test_day_night_lighting.gd",
+      "checks": 25,
+      "failures": 0
+    },
+    {
+      "name": "building-demolition",
+      "script": "res://tests/test_building_demolition.gd",
+      "checks": 26,
+      "failures": 0
+    },
+    {
+      "name": "offscreen-warning",
+      "script": "res://tests/test_offscreen_enemy_warning.gd",
+      "checks": 24,
+      "failures": 0
+    },
+    {
+      "name": "supplied-world-art",
+      "script": "res://tests/test_supplied_world_art.gd",
+      "checks": 9,
+      "failures": 0
+    },
+    {
+      "name": "dawn-arrow-rules",
+      "script": "res://tests/test_dawn_and_arrow_rules.gd",
+      "checks": 16,
+      "failures": 0
+    }
+  ],
+  "suite_count": 56,
+  "assertions": 2472,
+  "native_checks": {
+    "menu_build_priority_dawn": 17,
+    "civilian_and_group_details": 4,
+    "real_ladder_span": 1
+  },
+  "map_rebuilt": false,
+  "screenshots": "original Godot viewport PNG; no edits"
+}
